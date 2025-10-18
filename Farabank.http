@@ -1,0 +1,6 @@
+@Farabank_HostAddress = http://localhost:5195
+
+GET {{Farabank_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

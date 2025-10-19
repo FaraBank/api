@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Farabank")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+31b4599a952a3300489895da00858baaf88184b9")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+343c3532bc48d8c4532512c9512ced323b05081b")]
 [assembly: System.Reflection.AssemblyProductAttribute("Farabank")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Farabank")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

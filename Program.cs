@@ -1,4 +1,7 @@
 
+using Autofac;
+using Autofac.Extensions.DependencyInjection;
+
 using System.Reflection;
 
 namespace Farabank;
@@ -8,6 +11,8 @@ namespace Farabank;
 /// </summary>
 public class Program
 {
+    private static IContainer? Container { get; set; }
+
     /// <summary>
     /// 
     /// </summary>
@@ -16,9 +21,10 @@ public class Program
     /// </param>
     public static void Main(string[] args)
     {
-        var builder = WebApplication.CreateBuilder(args);
+        var host = Host.CreateDefaultBuilder(args)
+                .UseServiceProviderFactory(new AutofacServiceProviderFactory());
 
-        // Add services to the container.
+        InitializeDependencyInjector();
 
         builder.Services.AddControllers();
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -32,29 +38,30 @@ public class Program
 
         });
 
+        var builder = WebApplication.CreateBuilder(args);
+        builder.Services.AddControllers();
+        builder.Services.AddSwaggerGen();
+
         var app = builder.Build();
 
 
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {
-            //app.MapOpenApi();
             app.UseSwagger();
-            app.UseSwaggerUI(options =>
-            {
-                //options.SwaggerEndpoint("/openapi/v1.json", "v1");
-            });
-            // The default Swagger UI is available at /swagger/index.html
             app.UseSwaggerUI();
         }
 
         app.UseHttpsRedirection();
-
         app.UseAuthorization();
-
-
         app.MapControllers();
 
         app.Run();
     }
+
+	private static void InitializeDependencyInjector()
+	{
+        var autofacBuilder = new ContainerBuilder();
+        Container = autofacBuilder.Build();
+	}
 }

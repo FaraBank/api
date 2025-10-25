@@ -1,7 +1,12 @@
 namespace No1.FaraBank.Api.Models;
 
-
+/// <summary>
+/// 
+/// </summary>
 public class BankAccountEntity
 {
-	public long ID{get; set;}
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual long ID { get; set; }
 }

@@ -1,7 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace Farabank.Controllers;
+namespace No1.FaraBank.Api.Controllers;
 
+/// <summary>
+/// 
+/// </summary>
+/// <param name="logger"></param>
 [ApiController]
 [Route("[controller]")]
 public class BankAccountsController(ILogger<BankAccountsController> logger) : ControllerBase

@@ -1,15 +1,15 @@
-
+using System.Reflection;
 using Autofac;
-using Autofac.Extensions.DependencyInjection;
 using FluentNHibernate.Automapping;
 using FluentNHibernate.Cfg;
 using FluentNHibernate.Cfg.Db;
 using Microsoft.OpenApi.Models;
 using NHibernate;
+using No1.FaraBank.Api.Repos;
 using Swashbuckle.AspNetCore.Filters;
-using System.Reflection;
+using ISession = Microsoft.AspNetCore.Http.ISession;
 
-namespace Farabank;
+namespace No1.FaraBank.Api;
 
 /// <summary>
 /// 
@@ -34,9 +34,12 @@ public class Program
             options.IncludeXmlComments(Assembly.GetExecutingAssembly());
 
             //options.ExampleFilters();
-            options.OperationFilter<AddHeaderOperationFilter>("correlationId", "Correlation Id for the request", false); // adds any string you like to the request headers - in this case, a correlation id
+            options.OperationFilter<AddHeaderOperationFilter>("correlationId", "Correlation Id for the request",
+                false); // adds any string you like to the request headers - in this case, a correlation id
             options.OperationFilter<AddResponseHeadersFilter>(); // [SwaggerResponseHeader]
-            options.OperationFilter<AppendAuthorizeToSummaryOperationFilter>(); // Adds "(Auth)" to the summary so that you can see which endpoints have Authorization
+            options
+                .OperationFilter<
+                    AppendAuthorizeToSummaryOperationFilter>(); // Adds "(Auth)" to the summary so that you can see which endpoints have Authorization
             options.OperationFilter<SecurityRequirementsOperationFilter>();
             options.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme
             {
@@ -45,7 +48,6 @@ public class Program
                 Name = "Authorization",
                 Type = SecuritySchemeType.ApiKey
             });
-
         });
 
         var sessionFactory = Fluently.Configure()
@@ -53,10 +55,11 @@ public class Program
             .Mappings(m => m.AutoMappings.Add(AutoMap.AssemblyOf<Program>().Where(t => t.Name.EndsWith("Entity"))))
             .BuildSessionFactory();
 
-        builder.Services.AddSingleton<ISessionFactory>(sessionFactory);
+        builder.Services.AddSingleton(sessionFactory);
+        builder.Services.AddScoped<NHibernate.ISession>(sp => sp.GetService<ISessionFactory>()!.OpenSession());
+        builder.Services.AddScoped<BankAccountRepo>(sp => new BankAccountRepo(sp.GetService<NHibernate.ISession>()!));
 
         var app = builder.Build();
-
 
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())

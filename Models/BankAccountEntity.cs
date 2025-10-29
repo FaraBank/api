@@ -10,3 +10,4 @@ public class BankAccountEntity
     /// </summary>
     public virtual long ID { get; set; }
 }
+

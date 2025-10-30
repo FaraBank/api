@@ -1,8 +1,23 @@
 ﻿services:
   pgdb:
     image: postgres:latest
+    container_name: fbpgdb
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_DATABASE_PASSWORD}
+      POSTGRES_DB: farabank
+    volumes:
+      - pgdata:/var/lib/postgresql
   pgmg:
     image: dpage/pgadmin4:latest
+    container_name: fbpgmg
+    ports:
+      - "7464:80"
+    depends_on:
+      - pgdb
     environment:
-      - PGADMIN_DEFAULT_PASSWORD=123456
-      
+      - PGADMIN_DEFAULT_EMAIL=pg@fb.ir
+      - PGADMIN_DEFAULT_PASSWORD=${POSTGRES_MANAGER_PASSWORD}
+volumes:
+  pgdata:

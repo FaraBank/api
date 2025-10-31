@@ -19,5 +19,18 @@
     environment:
       - PGADMIN_DEFAULT_EMAIL=pg@fb.ir
       - PGADMIN_DEFAULT_PASSWORD=${POSTGRES_MANAGER_PASSWORD}
+  api:
+    build: .
+    container_name: fbapi
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    depends_on:
+      - pgdb
+    environment:
+      - DB_HST=pgdb
+      - DB_PRT=5432
+      - DB_NME=fbdb
+      - DB_PWD=${POSTGRES_DATABASE_PASSWORD}
 volumes:
   pgdata:

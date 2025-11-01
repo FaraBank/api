@@ -28,6 +28,7 @@
     depends_on:
       - pgdb
     environment:
+      - DB__CS=Server=pgdb;Port=5432;Database=fbdb;uid=postgres;pwd=${POSTGRES_DATABASE_PASSWORD}
       - DB_HST=pgdb
       - DB_PRT=5432
       - DB_NME=fbdb

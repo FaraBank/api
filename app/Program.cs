@@ -49,9 +49,16 @@ public class Program
                 Type = SecuritySchemeType.ApiKey
             });
         });
+        
+        var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+        System.Console.WriteLine($"connectionString: {connectionString}");
+        var database = PostgreSQLConfiguration
+            .Standard
+            .ConnectionString(connectionString)
+            .Dialect<NHibernate.Dialect.PostgreSQLDialect>();
 
         var sessionFactory = Fluently.Configure()
-            .Database(SQLiteConfiguration.Standard.InMemory)
+            .Database(database)
             .Mappings(m => m.AutoMappings.Add(AutoMap.AssemblyOf<Program>().Where(t => t.Name.EndsWith("Entity"))))
             .BuildSessionFactory();
 

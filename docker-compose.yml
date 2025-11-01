@@ -8,6 +8,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_DATABASE_PASSWORD}
       POSTGRES_DB: farabank
     volumes:
+      - ./create-limited-user.sql:/docker-entrypoint-initdb.d/create-limited-user.sql
       - pgdata:/var/lib/postgresql
   pgmg:
     image: dpage/pgadmin4:latest
@@ -28,9 +29,15 @@ services:
     depends_on:
       - pgdb
     environment:
+      - ConnectionStrings__DefaultConnection=Server=pgdb;Port=5432;Database=fbdb;uid=fbapp;pwd=${POSTGRES_DATABASE_PASSWORD}
       - DB_HST=pgdb
       - DB_PRT=5432
       - DB_NME=fbdb
       - DB_PWD=${POSTGRES_DATABASE_PASSWORD}
 volumes:
   pgdata:
+    name: fbpgvl
+networks:
+  default:
+    name: fbnet
+    driver: bridge  

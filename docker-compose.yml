@@ -4,11 +4,15 @@ services:
     container_name: fbpgdb
     restart: always
     environment:
-      POSTGRES_USER: postgres
+      POSTGRES_USER: pg
       POSTGRES_PASSWORD: ${POSTGRES_DATABASE_PASSWORD}
-      POSTGRES_DB: farabank
+      POSTGRES_DB: fbdb
+      POSTGRES_FB_OWNER_PASSWORD: ${POSTGRES_FB_OWNER_PASSWORD}
+      POSTGRES_FB_DDL_FLYWAY_PASSWORD: ${POSTGRES_FB_DDL_FLYWAY_PASSWORD}
+      POSTGRES_FB_DML_API_PASSWORD: ${POSTGRES_FB_DML_API_PASSWORD}
     volumes:
-      - ./create-limited-user.sql:/docker-entrypoint-initdb.d/create-limited-user.sql
+      - ./db/pg/init.sh:/docker-entrypoint-initdb.d/10-init-db.sh
+      - ./db/pg/init.sql:/docker-entrypoint-initdb.d/create-limited-user.sql
       - pgdata:/var/lib/postgresql
   pgmg:
     image: dpage/pgadmin4:latest
@@ -20,6 +24,10 @@ services:
     environment:
       - PGADMIN_DEFAULT_EMAIL=pg@fb.ir
       - PGADMIN_DEFAULT_PASSWORD=${POSTGRES_MANAGER_PASSWORD}
+      - PGADMIN_SETUP_SERVERS=/servers.json
+      - POSTGRES_FB_OWNER_PASSWORD=${POSTGRES_DATABASE_PASSWORD}
+    volumes:
+      - ./db/pg/srv.json:/servers.json
   fbapi:
     build: ./app/
     container_name: fbapi

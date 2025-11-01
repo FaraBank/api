@@ -19,8 +19,8 @@ services:
     environment:
       - PGADMIN_DEFAULT_EMAIL=pg@fb.ir
       - PGADMIN_DEFAULT_PASSWORD=${POSTGRES_MANAGER_PASSWORD}
-  api:
-    build: ./app/Dockerfile
+  fbapi:
+    build: ./app/
     container_name: fbapi
     ports:
       - "8080:8080"

@@ -1,7 +1,7 @@
 {
   "Servers": {
     "1": {
-      "Name": "Docker Postgres (fbdb)",
+      "Name": "Docker Postgres (fb)",
       "Group": "Servers",
       "Host": "pgdb",
       "Port": 5432,

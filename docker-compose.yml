@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_USER: pg
       POSTGRES_PASSWORD: ${POSTGRES_DATABASE_PASSWORD}
-      POSTGRES_DB: fbdb
+      POSTGRES_DB: pg
       POSTGRES_FB_OWNER_PASSWORD: ${POSTGRES_FB_OWNER_PASSWORD}
       POSTGRES_FB_DDL_FLYWAY_PASSWORD: ${POSTGRES_FB_DDL_FLYWAY_PASSWORD}
       POSTGRES_FB_DML_API_PASSWORD: ${POSTGRES_FB_DML_API_PASSWORD}
@@ -15,7 +15,7 @@ services:
       - ./db/pg/init.sql:/docker-entrypoint-initdb.d/create-limited-user.sql
       - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pg -d fbdb"]
+      test: ["CMD-SHELL", "pg_isready -U pg -d fb"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -37,6 +37,25 @@ services:
       - ./db/pg/srv.sh:/srv.sh:ro
     entrypoint: ["/bin/sh", "/srv.sh"]
   
+  flyway:
+    image: flyway/flyway:latest
+    container_name: fbflyway
+    command: migrate
+    depends_on:
+      pgdb:
+        condition: service_healthy
+    environment:
+      - FLYWAY_URL=jdbc:postgresql://pgdb:5432/fb
+      - FLYWAY_USER=fb_ddl_flyway
+      - FLYWAY_PASSWORD=${POSTGRES_FB_DDL_FLYWAY_PASSWORD}
+      - FLYWAY_SCHEMAS=public
+      - FLYWAY_LOCATIONS=filesystem:/flyway/sql
+      - FLYWAY_VALIDATE_MIGRATION_NAMING=true
+    volumes:
+      - ./db/flyway/migrations:/flyway/sql
+    networks:
+      - default
+
   fbapi:
     build: ./app/
     container_name: fbapi
@@ -47,10 +66,10 @@ services:
     depends_on:
       - pgdb
     environment:
-      - ConnectionStrings__DefaultConnection=Server=pgdb;Port=5432;Database=fbdb;uid=fb_dml_api;pwd=${POSTGRES_FB_DML_API_PASSWORD}
+      - ConnectionStrings__DefaultConnection=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${POSTGRES_FB_DML_API_PASSWORD}
       - DB_HST=pgdb
       - DB_PRT=5432
-      - DB_NME=fbdb
+      - DB_NME=fb
       - DB_PWD=${POSTGRES_DATABASE_PASSWORD}
 volumes:
   pgdata:

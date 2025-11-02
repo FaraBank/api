@@ -1,10 +1,22 @@
 #!/bin/bash
 set -e
 
-# This script calls psql and passes all the environment variables as
-# psql variables, which can then be referenced in the .sql file.
-psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
-     -v owner_password="$POSTGRES_FB_OWNER_PASSWORD" \
-     -v ddl_password="$POSTGRES_FB_DDL_FLYWAY_PASSWORD" \
-     -v dml_password="$POSTGRES_FB_DML_API_PASSWORD" \
-     -f /docker-entrypoint-initdb.d/create-limited-user.sql
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-EOSQL
+    CREATE USER fb_owner WITH LOGIN PASSWORD '$POSTGRES_FB_OWNER_PASSWORD' NOSUPERUSER NOCREATEDB;
+    CREATE USER fb_ddl_flyway WITH LOGIN PASSWORD '$POSTGRES_FB_DDL_FLYWAY_PASSWORD' NOSUPERUSER NOCREATEDB;
+    CREATE USER fb_dml_api WITH LOGIN PASSWORD '$POSTGRES_FB_DML_API_PASSWORD' NOSUPERUSER NOCREATEDB;
+    
+    CREATE DATABASE fb OWNER fb_owner;
+    GRANT ALL PRIVILEGES ON DATABASE fb TO fb_owner;
+    GRANT CONNECT ON DATABASE fb TO fb_ddl_flyway;
+    GRANT CONNECT ON DATABASE fb TO fb_dml_api;
+EOSQL
+
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "fb" <<-EOSQL
+    GRANT ALL ON SCHEMA public TO fb_owner;
+    GRANT USAGE, CREATE ON SCHEMA public TO fb_ddl_flyway;
+    GRANT USAGE ON SCHEMA public TO fb_dml_api;
+    
+    ALTER DEFAULT PRIVILEGES FOR ROLE fb_owner IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO fb_dml_api;
+    ALTER DEFAULT PRIVILEGES FOR ROLE fb_ddl_flyway IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO fb_dml_api;
+EOSQL

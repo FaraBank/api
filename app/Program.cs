@@ -1,4 +1,3 @@
-using System.Reflection;
 using Autofac;
 using FluentNHibernate.Automapping;
 using FluentNHibernate.Cfg;
@@ -7,7 +6,9 @@ using Microsoft.OpenApi.Models;
 using NHibernate;
 using NHibernate.Dialect;
 using No1.FaraBank.Api.Repos;
+using No1.FaraBank.Api.Repos.Shared;
 using Swashbuckle.AspNetCore.Filters;
+using System.Reflection;
 using ISession = Microsoft.AspNetCore.Http.ISession;
 
 namespace No1.FaraBank.Api;
@@ -56,7 +57,12 @@ public class Program
 
         var sessionFactory = Fluently.Configure()
             .Database(database)
-            .Mappings(m => m.AutoMappings.Add(AutoMap.AssemblyOf<Program>().Where(t => t.Name.EndsWith("Entity"))))
+            .Mappings(m => m.AutoMappings.Add(AutoMap
+                .AssemblyOf<Program>()
+                .Where(t => t.Name.EndsWith("Entity"))
+                .Conventions
+                .Add<TableNameConvention>()
+             ))
             .BuildSessionFactory();
 
         builder.Services.AddSingleton(sessionFactory);

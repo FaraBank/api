@@ -1,7 +1,0 @@
-[flyway]
-locations = ["filesystem:migrations"]
- 
-[environments.default]
-url = "jdbc:sqlite:FlywayQuickStartCLI.db"
-user = ""
-password = ""

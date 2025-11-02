@@ -5,6 +5,7 @@ using FluentNHibernate.Cfg.Db;
 using Microsoft.OpenApi.Models;
 using NHibernate;
 using NHibernate.Dialect;
+using NHibernate.Tool.hbm2ddl;
 using No1.FaraBank.Api.Repos;
 using No1.FaraBank.Api.Repos.Shared;
 using Swashbuckle.AspNetCore.Filters;
@@ -57,12 +58,7 @@ public class Program
 
         var sessionFactory = Fluently.Configure()
             .Database(database)
-            .Mappings(m => m.AutoMappings.Add(AutoMap
-                .AssemblyOf<Program>()
-                .Where(t => t.Name.EndsWith("Entity"))
-                .Conventions
-                .Add<TableNameConvention>()
-             ))
+            .Mappings(MapEntities)
             .BuildSessionFactory();
 
         builder.Services.AddSingleton(sessionFactory);
@@ -83,6 +79,16 @@ public class Program
         app.MapControllers();
 
         app.Run();
+    }
+
+    private static void MapEntities(MappingConfiguration m)
+    {
+        var autoPersistenceModel = AutoMap
+            .AssemblyOf<Program>()
+            .Where(t => t.Name.EndsWith("Entity"))
+            .Conventions
+            .Add<TableNameConvention>();
+        var autoMappingsContainer = m.AutoMappings.Add(autoPersistenceModel);
     }
 
     private static void InitializeDependencyInjector()

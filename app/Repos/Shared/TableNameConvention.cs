@@ -8,7 +8,7 @@ namespace No1.FaraBank.Api.Repos.Shared
     /// <summary>
     /// 
     /// </summary>
-    public class TableNameConvention : IClassConvention
+    public partial class TableNameConvention : IClassConvention
     {
         /// <summary>
         /// 
@@ -18,9 +18,11 @@ namespace No1.FaraBank.Api.Repos.Shared
         {
             string entityName = instance.EntityType.Name[..^"Entity".Length];
             string entityPlural = entityName;//.Pluralize();
-            string v = Regex.Replace(entityPlural, @"([A-Z])([A-Z][a-z])", "$1_$2");
-            string tableName = Regex.Replace(v, @"([a-z\d])([A-Z])", "$1_$2").ToLower();
+            string tableName = WordPattern().Replace(entityPlural, "$1_$2").ToLower();
             instance.Table(tableName);
         }
+
+        [GeneratedRegex(@"([a-z\d])([A-Z])")]
+        private static partial Regex WordPattern();
     }
 }

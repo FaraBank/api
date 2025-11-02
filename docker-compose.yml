@@ -14,30 +14,40 @@ services:
       - ./db/pg/init.sh:/docker-entrypoint-initdb.d/10-init-db.sh
       - ./db/pg/init.sql:/docker-entrypoint-initdb.d/create-limited-user.sql
       - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pg -d fbdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
   pgmg:
     image: dpage/pgadmin4:latest
     container_name: fbpgmg
     ports:
       - "7464:80"
     depends_on:
-      - pgdb
+      pgdb: 
+        condition: service_healthy
     environment:
       - PGADMIN_DEFAULT_EMAIL=pg@fb.ir
       - PGADMIN_DEFAULT_PASSWORD=${POSTGRES_MANAGER_PASSWORD}
-      - PGADMIN_SETUP_SERVERS=/servers.json
-      - POSTGRES_FB_OWNER_PASSWORD=${POSTGRES_DATABASE_PASSWORD}
+      - PGADMIN_SERVER_JSON_FILE=/var/lib/pgadmin/servers.json
+      - POSTGRES_DATABASE_PASSWORD=${POSTGRES_DATABASE_PASSWORD}
     volumes:
-      - ./db/pg/srv.json:/servers.json
+      - ./db/pg/srv.json:/tmp/servers.template.json:ro
+      - ./db/pg/srv.sh:/srv.sh:ro
+    entrypoint: ["/bin/sh", "/srv.sh"]
+  
   fbapi:
     build: ./app/
     container_name: fbapi
+    restart: always
     ports:
       - "8080:8080"
       - "8081:8081"
     depends_on:
       - pgdb
     environment:
-      - ConnectionStrings__DefaultConnection=Server=pgdb;Port=5432;Database=fbdb;uid=fbapp;pwd=${POSTGRES_DATABASE_PASSWORD}
+      - ConnectionStrings__DefaultConnection=Server=pgdb;Port=5432;Database=fbdb;uid=fb_dml_api;pwd=${POSTGRES_FB_DML_API_PASSWORD}
       - DB_HST=pgdb
       - DB_PRT=5432
       - DB_NME=fbdb

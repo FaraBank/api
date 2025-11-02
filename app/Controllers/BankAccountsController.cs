@@ -23,7 +23,7 @@ public class BankAccountsController(ILogger<BankAccountsController> logger, Bank
     public IEnumerable<string> Get()
     {
         return bankAccountRepo
-            .Paged(new Pagination<BankAccountEntity>(0, 10, new List<Sort<BankAccountEntity>>()))
+            .Paged(new Pagination<BankAccountEntity>(0, 10, []))
             .Select(x => x.ID.ToString());
     }
 }

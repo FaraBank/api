@@ -1,5 +1,7 @@
 <Solution>
   <Folder Name="/Solution Items/" />
   <Project Path="app/Farabank.csproj" />
-  <Project Path="docker-compose.dcproj" />
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
 </Solution>

@@ -5,6 +5,7 @@ using FluentNHibernate.Cfg;
 using FluentNHibernate.Cfg.Db;
 using Microsoft.OpenApi.Models;
 using NHibernate;
+using NHibernate.Dialect;
 using No1.FaraBank.Api.Repos;
 using Swashbuckle.AspNetCore.Filters;
 using ISession = Microsoft.AspNetCore.Http.ISession;
@@ -34,12 +35,9 @@ public class Program
             options.IncludeXmlComments(Assembly.GetExecutingAssembly());
 
             //options.ExampleFilters();
-            options.OperationFilter<AddHeaderOperationFilter>("correlationId", "Correlation Id for the request",
-                false); // adds any string you like to the request headers - in this case, a correlation id
+            options.OperationFilter<AddHeaderOperationFilter>("correlationId", "Correlation Id for the request", false);
             options.OperationFilter<AddResponseHeadersFilter>(); // [SwaggerResponseHeader]
-            options
-                .OperationFilter<
-                    AppendAuthorizeToSummaryOperationFilter>(); // Adds "(Auth)" to the summary so that you can see which endpoints have Authorization
+            options.OperationFilter<AppendAuthorizeToSummaryOperationFilter>();
             options.OperationFilter<SecurityRequirementsOperationFilter>();
             options.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme
             {
@@ -49,13 +47,12 @@ public class Program
                 Type = SecuritySchemeType.ApiKey
             });
         });
-        
+
         var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-        System.Console.WriteLine($"connectionString: {connectionString}");
         var database = PostgreSQLConfiguration
             .Standard
             .ConnectionString(connectionString)
-            .Dialect<NHibernate.Dialect.PostgreSQLDialect>();
+            .Dialect<PostgreSQLDialect>();
 
         var sessionFactory = Fluently.Configure()
             .Database(database)
@@ -63,8 +60,8 @@ public class Program
             .BuildSessionFactory();
 
         builder.Services.AddSingleton(sessionFactory);
-        builder.Services.AddScoped<NHibernate.ISession>(sp => sp.GetService<ISessionFactory>()!.OpenSession());
-        builder.Services.AddScoped<BankAccountRepo>(sp => new BankAccountRepo(sp.GetService<NHibernate.ISession>()!));
+        builder.Services.AddScoped(sp => sp.GetService<ISessionFactory>()!.OpenSession());
+        builder.Services.AddScoped(sp => new BankAccountRepo(sp.GetService<NHibernate.ISession>()!));
 
         var app = builder.Build();
 

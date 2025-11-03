@@ -7,6 +7,7 @@ using NHibernate;
 using NHibernate.Dialect;
 using NHibernate.Tool.hbm2ddl;
 using No1.FaraBank.Api.Repos;
+using No1.FaraBank.Api.Repos.Conventions;
 using No1.FaraBank.Api.Repos.Shared;
 using Swashbuckle.AspNetCore.Filters;
 using System.Reflection;
@@ -86,8 +87,11 @@ public class Program
         var autoPersistenceModel = AutoMap
             .AssemblyOf<Program>()
             .Where(t => t.Name.EndsWith("Entity"))
-            .Conventions
-            .Add<TableNameConvention>();
+            .Conventions.Add<TableNameConvention>()
+            .Conventions.Add<SnakeCaseColumnNameConvention>()
+            .Conventions.Add<SnakeCaseForeignKeyConvention>()
+            .Conventions.Add<SnakeCaseIdConvention>()
+            ;
         var autoMappingsContainer = m.AutoMappings.Add(autoPersistenceModel);
     }
 

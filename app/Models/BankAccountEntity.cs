@@ -1,3 +1,6 @@
+using No1.FaraBank.Api.Commons.Enums;
+using NodaTime;
+
 namespace No1.FaraBank.Api.Models;
 
 /// <summary>
@@ -10,24 +13,84 @@ public class BankAccountEntity
     /// </summary>
     public virtual long ID { get; set; }
 
-    public Guid GlobalID { get; set; }
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual Guid GlobalID { get; set; } = Guid.NewGuid();
 
-    public bool SyncForced { get; set; }
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual bool SyncForced { get; set; } = false;
 
-    public Instant Created { get; set; }
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual Instant Created { get; set; }
 
-    public Instant Updated { get; set; }
-    public Instant? Deleted { get; set; }
-    public Currency Currency { get; set; }
-    public String Name { get; set; }
-    public decimal BalanceSigned { get; set; }
-    public decimal BalanceAbsolute { get; set; }
-    public String Number { get; set; }
-    public String IBAN { get; set; }
-    public String CustomerID { get; set; }
-    public String Comment { get; set; }
-    public Instant BalanceLastUpdate { get; set; }
-    public String? BankName { get; set; }
-    public String? BIC { get; set; }
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual Instant Updated { get; set; }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual Instant? Deleted { get; set; }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual Currency Currency { get; set; }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual string Name { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual decimal BalanceSigned { get; set; } = 0;
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual decimal BalanceAbsolute { get; set; } = 0;
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual string Number { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual string IBAN { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual string CustomerID { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual string Comment { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual Instant? BalanceLastUpdate { get; set; }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual string BankName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 
+    /// </summary>
+    public virtual string BIC { get; set; } = string.Empty;
 }
 

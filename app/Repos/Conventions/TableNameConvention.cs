@@ -1,5 +1,6 @@
 ﻿using FluentNHibernate.Conventions;
 using FluentNHibernate.Conventions.Instances;
+using No1.FaraBank.Api.Repos.Conventions;
 
 
 namespace No1.FaraBank.Api.Repos.Shared
@@ -17,7 +18,7 @@ namespace No1.FaraBank.Api.Repos.Shared
         {
             string entityName = instance.EntityType.Name[..^"Entity".Length];
             string entityPlural = entityName;//.Pluralize();
-            string tableName = WordPattern().Replace(entityPlural, "$1_$2").ToLower();
+            string tableName = NamingConventionsConvertor.SnakeCase(entityPlural);
             instance.Table(tableName);
         }
     }

@@ -8,6 +8,7 @@ namespace No1.FaraBank.Api.Controllers;
 /// 
 /// </summary>
 /// <param name="logger"></param>
+/// <param name="bankAccountRepo"></param>
 [ApiController]
 [Route("[controller]")]
 public class BankAccountsController(ILogger<BankAccountsController> logger, BankAccountRepo bankAccountRepo)

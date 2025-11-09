@@ -5,7 +5,7 @@ namespace No1.FaraBank.Api.Repos.Conventions
     /// <summary>
     /// 
     /// </summary>
-    public static class NamingConventionsConvertor
+    public static partial class NamingConventionsConvertor
     {
         /// <summary>
         /// 

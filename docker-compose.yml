@@ -39,7 +39,7 @@ services:
   
   flyway:
     image: flyway/flyway:latest
-    container_name: fbflyway
+    container_name: fbfwy
     command: migrate
     depends_on:
       pgdb:
@@ -57,7 +57,9 @@ services:
       - default
 
   fbapi:
-    build: ./app/
+    build:
+      context: ../../
+      dockerfile: FaraBank/api/app/Dockerfile
     container_name: fbapi
     restart: always
     ports:

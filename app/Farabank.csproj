@@ -1,21 +1,22 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
-
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-      <RootNamespace>No1.FaraBank.Api</RootNamespace>
+    <RootNamespace>No1.FaraBank.Api</RootNamespace>
     <WarningsAsErrors>Nullable</WarningsAsErrors>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <UserSecretsId>4932b183-6815-4148-9f2d-3635a292f70c</UserSecretsId>
     <DockerComposeProjectPath>..\docker-compose.dcproj</DockerComposeProjectPath>
+    <NHibernateNodaTime>..\..\..\Commons\NHibernate.NodaTime\NHibernate.NodaTime.csproj</NHibernateNodaTime>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Autofac" Version="8.4.0" />
     <PackageReference Include="Autofac.Extensions.DependencyInjection" Version="10.0.0" />
     <PackageReference Include="FluentNHibernate" Version="3.4.1" />
+    <PackageReference Include="JetBrains.Annotations" Version="2025.2.2" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.2" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.10" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0" />
@@ -29,4 +30,10 @@
     <PackageReference Include="NodaTime" Version="3.2.2" />
   </ItemGroup>
 
+  <Import Project="./ConditionalDependencyResolver.props" />
+  <ItemGroup>
+    <ResolveConditionalDependency Include="NHibernate.NodaTime"
+        ProjectPath="$(NHibernateNodaTime)"
+        Version="1.0.0" />
+  </ItemGroup>
 </Project>

@@ -5,13 +5,12 @@ using FluentNHibernate.Cfg.Db;
 using Microsoft.OpenApi.Models;
 using NHibernate;
 using NHibernate.Dialect;
-using NHibernate.Tool.hbm2ddl;
 using No1.FaraBank.Api.Repos;
 using No1.FaraBank.Api.Repos.Conventions;
 using No1.FaraBank.Api.Repos.Shared;
 using Swashbuckle.AspNetCore.Filters;
 using System.Reflection;
-using ISession = Microsoft.AspNetCore.Http.ISession;
+using NHibernate.NodaTime;
 
 namespace No1.FaraBank.Api;
 
@@ -91,6 +90,7 @@ public class Program
             .Conventions.Add<SnakeCaseColumnNameConvention>()
             .Conventions.Add<SnakeCaseForeignKeyConvention>()
             .Conventions.Add<SnakeCaseIdConvention>()
+            .Conventions.EnableNodaTime()
             ;
         var autoMappingsContainer = m.AutoMappings.Add(autoPersistenceModel);
     }

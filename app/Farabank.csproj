@@ -9,7 +9,7 @@
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <UserSecretsId>4932b183-6815-4148-9f2d-3635a292f70c</UserSecretsId>
     <DockerComposeProjectPath>..\docker-compose.dcproj</DockerComposeProjectPath>
-    <NHibernateNodaTime>..\..\..\Commons\NHibernate.NodaTime\NHibernate.NodaTime.csproj</NHibernateNodaTime>
+    <NHibernateNodaTime>..\..\..\Commons\NHibernate.NodaTime\NHibernate.NodaTime..csproj</NHibernateNodaTime>
   </PropertyGroup>
 
   <ItemGroup>

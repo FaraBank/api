@@ -14,10 +14,12 @@ ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["./FaraBank/api/app/Farabank.csproj", ""]
 COPY ["./libs/nuget/", "nuget_local_cache/"]
-RUN dotnet restore "./Farabank.csproj" --source https://api.nuget.org/v3/index.json --source /src/nuget_local_cache
+RUN ls 
+RUN ls nuget_local_cache
+RUN dotnet restore "./Farabank.csproj" --source /src/nuget_local_cache --source https://api.nuget.org/v3/index.json
 COPY ./FaraBank/api/app/ .
 WORKDIR "/src"
-RUN dotnet build "./Farabank.csproj" -c $BUILD_CONFIGURATION -o /build
+RUN dotnet build "./Farabank.csproj" -o /build
 
 # This stage is used to publish the service project to be copied to the final stage
 FROM build AS publish

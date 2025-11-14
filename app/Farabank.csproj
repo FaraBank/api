@@ -9,7 +9,7 @@
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <UserSecretsId>4932b183-6815-4148-9f2d-3635a292f70c</UserSecretsId>
     <DockerComposeProjectPath>..\docker-compose.dcproj</DockerComposeProjectPath>
-    <NHibernateNodaTime>..\..\..\Commons\NHibernate.NodaTime\NHibernate.NodaTime..csproj</NHibernateNodaTime>
+    <NHibernateNodaTime>..\..\..\Commons\NHibernate.NodaTime\No1.NHibernate.NodaTime..csproj</NHibernateNodaTime>
   </PropertyGroup>
 
   <ItemGroup>
@@ -28,12 +28,8 @@
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="9.0.6" />
     <PackageReference Include="System.Data.SQLite" Version="2.0.2" />
     <PackageReference Include="NodaTime" Version="3.2.2" />
+    <PackageReference Include="No1.NHibernate.NodaTime" Version="1.0.0" />
   </ItemGroup>
 
-  <Import Project="./ConditionalDependencyResolver.props" />
-  <ItemGroup>
-    <ResolveConditionalDependency Include="NHibernate.NodaTime"
-        ProjectPath="$(NHibernateNodaTime)"
-        Version="1.0.0" />
-  </ItemGroup>
+ 
 </Project>

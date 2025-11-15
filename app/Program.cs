@@ -10,7 +10,7 @@ using No1.FaraBank.Api.Repos.Conventions;
 using No1.FaraBank.Api.Repos.Shared;
 using Swashbuckle.AspNetCore.Filters;
 using System.Reflection;
-using No1.NHibernate.NodaTime;
+using No1.NHibernateNodaTime;
 
 namespace No1.FaraBank.Api;
 

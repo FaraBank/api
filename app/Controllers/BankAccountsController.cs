@@ -27,4 +27,16 @@ public class BankAccountsController(ILogger<BankAccountsController> logger, Bank
             .Paged(new Pagination<BankAccountEntity>(0, 10, []))
             .Select(x => x.ID.ToString());
     }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    [HttpPost]
+    public void Post()
+    {
+        bankAccountRepo.Persist(new BankAccountEntity
+        {
+            Created = NodaTime.SystemClock.Instance.GetCurrentInstant(),
+        });
+    }
 }

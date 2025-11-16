@@ -23,4 +23,15 @@ public class BankAccountRepo(NHibernate.ISession session)
                 .Take(pagination.Size)]
             ;
     }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="bankAccount"></param>
+    /// <returns></returns>
+    public BankAccountEntity Persist(BankAccountEntity bankAccount)
+    {
+        session.SaveOrUpdate(bankAccount);
+        return bankAccount;
+    }
 }

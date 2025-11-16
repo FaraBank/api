@@ -11,13 +11,14 @@ EXPOSE 8081
 # This stage is used to build the service project
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
+WORKDIR /hbms
 WORKDIR /src
-COPY ["./FaraBank/api/app/Farabank.csproj", ""]
-COPY ["./libs/nuget/", "nuget_local_cache/"]
-RUN ls 
-RUN ls nuget_local_cache
-RUN dotnet restore "./Farabank.csproj" --source /src/nuget_local_cache --source https://api.nuget.org/v3/index.json
-COPY ./FaraBank/api/app/ .
+COPY ["app/Farabank.csproj", ""]
+RUN --mount=type=bind,source=.nuget,target=/nuget \
+    dotnet nuget add source /nuget --name LocalSource && \
+    dotnet restore "./Farabank.csproj" && \
+    dotnet nuget remove source LocalSource
+COPY ./ .
 WORKDIR "/src"
 RUN dotnet build "./Farabank.csproj" -o /build
 

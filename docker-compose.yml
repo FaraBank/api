@@ -58,8 +58,8 @@ services:
 
   fbapi:
     build:
-      context: ../../
-      dockerfile: FaraBank/api/app/Dockerfile
+      context: .
+      dockerfile: app/Dockerfile
     container_name: fbapi
     restart: always
     ports:

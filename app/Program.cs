@@ -4,13 +4,17 @@ using FluentNHibernate.Cfg;
 using FluentNHibernate.Cfg.Db;
 using Microsoft.OpenApi.Models;
 using NHibernate;
+using NHCfg = NHibernate.Cfg.Configuration;
 using NHibernate.Dialect;
+using NHibernate.Tool.hbm2ddl;
 using No1.FaraBank.Api.Repos;
 using No1.FaraBank.Api.Repos.Conventions;
 using No1.FaraBank.Api.Repos.Shared;
-using Swashbuckle.AspNetCore.Filters;
-using System.Reflection;
 using No1.NHibernateNodaTime;
+using Swashbuckle.AspNetCore.Filters;
+using System.Data.Common;
+using System.Data.SQLite;
+using System.Reflection;
 
 namespace No1.FaraBank.Api;
 
@@ -19,6 +23,8 @@ namespace No1.FaraBank.Api;
 /// </summary>
 public class Program
 {
+    private static SQLiteConnection? connection;
+
     private static IContainer? Container { get; set; }
 
     /// <summary>
@@ -49,20 +55,40 @@ public class Program
                 Type = SecuritySchemeType.ApiKey
             });
         });
+        builder.Services.AddCors(options =>
+        {
+            options.AddDefaultPolicy(policy =>
+            {
+                policy.AllowAnyOrigin()
+                      .AllowAnyMethod()
+                      .AllowAnyHeader();
+            });
+        });
 
-        var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+        /*var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
         var database = PostgreSQLConfiguration
             .Standard
             .ConnectionString(connectionString)
-            .Dialect<PostgreSQLDialect>();
+            .Dialect<PostgreSQLDialect>();*/
+
+        connection = new SQLiteConnection("Data Source=:memory:;Version=3;New=True;");
+        connection.Open();
+
+
+
+        var database = SQLiteConfiguration.Standard
+                .InMemory()
+                .ConnectionString("Data Source=:memory:;Version=3;New=True;")
+                .ShowSql();
 
         var sessionFactory = Fluently.Configure()
             .Database(database)
             .Mappings(MapEntities)
+            .ExposeConfiguration(BuildSchema)
             .BuildSessionFactory();
 
         builder.Services.AddSingleton(sessionFactory);
-        builder.Services.AddScoped(sp => sp.GetService<ISessionFactory>()!.OpenSession());
+        builder.Services.AddScoped(sp => sp.GetService<ISessionFactory>()!.OpenSession(connection));
         builder.Services.AddScoped(sp => new BankAccountRepo(sp.GetService<NHibernate.ISession>()!));
 
         var app = builder.Build();
@@ -74,6 +100,7 @@ public class Program
             app.UseSwaggerUI();
         }
 
+        app.UseCors();
         app.UseHttpsRedirection();
         app.UseAuthorization();
         app.MapControllers();
@@ -91,13 +118,15 @@ public class Program
             .Conventions.Add<SnakeCaseForeignKeyConvention>()
             .Conventions.Add<SnakeCaseIdConvention>()
             .Conventions.EnableNodaTime()
+        ;
+        Directory.CreateDirectory("hbm");
+        var autoMappingsContainer = m.AutoMappings.Add(autoPersistenceModel)
+            //.ExportTo(@"./hbm")
             ;
-        var autoMappingsContainer = m.AutoMappings.Add(autoPersistenceModel);
     }
 
-    private static void InitializeDependencyInjector()
+    private static void BuildSchema(NHCfg config)
     {
-        var autofacBuilder = new ContainerBuilder();
-        Container = autofacBuilder.Build();
+        new SchemaExport(config).Execute(true, true, false, connection, null);
     }
 }

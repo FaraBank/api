@@ -11,15 +11,16 @@ EXPOSE 8081
 # This stage is used to build the service project
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
-WORKDIR /hbms
 WORKDIR /src
 COPY ["app/Farabank.csproj", ""]
 RUN --mount=type=bind,source=.nuget,target=/nuget \
     dotnet nuget add source /nuget --name LocalSource && \
     dotnet restore "./Farabank.csproj" && \
     dotnet nuget remove source LocalSource
-COPY ./ .
+COPY ./app .
+RUN sha256sum /src/Program.cs
 WORKDIR "/src"
+RUN ls -la
 RUN dotnet build "./Farabank.csproj" -o /build
 
 # This stage is used to publish the service project to be copied to the final stage

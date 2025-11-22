@@ -36,6 +36,8 @@ public class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+        var environment = builder.Environment;
+        System.Console.WriteLine($"Starting in {environment.EnvironmentName} environment");
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddControllers();
         builder.Services.AddSwaggerGen(options =>

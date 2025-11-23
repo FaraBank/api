@@ -1,35 +1,17 @@
-using Autofac;
-using FluentNHibernate.Automapping;
-using FluentNHibernate.Cfg;
-using FluentNHibernate.Cfg.Db;
+using System.Reflection;
 using Microsoft.OpenApi.Models;
-using NHibernate;
-using NHibernate.Dialect;
-using NHibernate.Tool.hbm2ddl;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Repos;
-using No1.FaraBank.Api.Repos.Conventions;
-using No1.FaraBank.Api.Repos.Shared;
-using No1.NHibernateNodaTime;
 using Swashbuckle.AspNetCore.Filters;
-using System.Data.Common;
-using System.Data.SQLite;
-using System.Reflection;
-using NHCfg = NHibernate.Cfg.Configuration;
 
 namespace No1.FaraBank.Api;
 
-/// <summary>
-/// 
-/// </summary>
 public class Program
 {
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="args">
-    /// 
-    /// </param>
+    protected Program()
+    {
+    }
+
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
@@ -41,7 +23,6 @@ public class Program
         {
             options.IncludeXmlComments(Assembly.GetExecutingAssembly());
 
-            //options.ExampleFilters();
             options.OperationFilter<AddHeaderOperationFilter>("correlationId", "Correlation Id for the request", false);
             options.OperationFilter<AddResponseHeadersFilter>(); // [SwaggerResponseHeader]
             options.OperationFilter<AppendAuthorizeToSummaryOperationFilter>();
@@ -51,7 +32,7 @@ public class Program
                 Description = "Standard Authorization header using the Bearer scheme. Example: \"bearer {token}\"",
                 In = ParameterLocation.Header,
                 Name = "Authorization",
-                Type = SecuritySchemeType.ApiKey
+                Type = SecuritySchemeType.ApiKey,
             });
         });
         builder.Services.AddCors(options =>
@@ -70,11 +51,8 @@ public class Program
         var app = builder.Build();
 
         // Configure the HTTP request pipeline.
-        //if (app.Environment.IsDevelopment())
-        //{
         app.UseSwagger();
         app.UseSwaggerUI();
-        //}
 
         app.UseCors();
         app.UseHttpsRedirection();

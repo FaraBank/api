@@ -10,6 +10,7 @@ services:
       POSTGRES_FB_OWNER_PASSWORD: ${PGDB_FB_OWNER_PWD}
       POSTGRES_FB_DDL_FLYWAY_PASSWORD: ${PGDB_FB_DDL_FLYWAY_PWD}
       POSTGRES_FB_DML_API_PASSWORD: ${PGDB_FB_DML_API_PWD}
+      POSTGRES_KC_OWNER_PASSWORD: ${PGDB_KC_PWD}
     volumes:
       - ./db/pg/init.sh:/docker-entrypoint-initdb.d/10-init-db.sh
       - ./db/pg/init.sql:/docker-entrypoint-initdb.d/create-limited-user.sql
@@ -62,7 +63,7 @@ services:
       - start-dev
       - --import-realm
     environment:
-      KC_DB: pgdb
+      KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://pgdb:5432/fbkc
       KC_DB_USERNAME: fbkc
       KC_DB_PASSWORD: ${PGDB_KC_PWD}

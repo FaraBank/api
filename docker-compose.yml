@@ -68,7 +68,7 @@ services:
     depends_on:
       - pgdb
     environment:
-      - ConnectionStrings__DefaultConnection=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${POSTGRES_FB_DML_API_PASSWORD}
+      - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${POSTGRES_FB_DML_API_PASSWORD}
       - DB_HST=pgdb
       - DB_PRT=5432
       - DB_NME=fb

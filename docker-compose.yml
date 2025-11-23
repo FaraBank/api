@@ -5,11 +5,11 @@ services:
     restart: always
     environment:
       POSTGRES_USER: pg
-      POSTGRES_PASSWORD: ${POSTGRES_DATABASE_PASSWORD}
+      POSTGRES_PASSWORD: ${PGDB_PGUSR_PWD}
       POSTGRES_DB: pg
-      POSTGRES_FB_OWNER_PASSWORD: ${POSTGRES_FB_OWNER_PASSWORD}
-      POSTGRES_FB_DDL_FLYWAY_PASSWORD: ${POSTGRES_FB_DDL_FLYWAY_PASSWORD}
-      POSTGRES_FB_DML_API_PASSWORD: ${POSTGRES_FB_DML_API_PASSWORD}
+      POSTGRES_FB_OWNER_PASSWORD: ${PGDB_FB_OWNER_PWD}
+      POSTGRES_FB_DDL_FLYWAY_PASSWORD: ${PGDB_FB_DDL_FLYWAY_PWD}
+      POSTGRES_FB_DML_API_PASSWORD: ${PGDB_FB_DML_API_PWD}
     volumes:
       - ./db/pg/init.sh:/docker-entrypoint-initdb.d/10-init-db.sh
       - ./db/pg/init.sql:/docker-entrypoint-initdb.d/create-limited-user.sql
@@ -29,9 +29,9 @@ services:
         condition: service_healthy
     environment:
       - PGADMIN_DEFAULT_EMAIL=pg@fb.ir
-      - PGADMIN_DEFAULT_PASSWORD=${POSTGRES_MANAGER_PASSWORD}
+      - PGADMIN_DEFAULT_PASSWORD=${PGMG_MGR_PWD}
       - PGADMIN_SERVER_JSON_FILE=/var/lib/pgadmin/servers.json
-      - POSTGRES_DATABASE_PASSWORD=${POSTGRES_DATABASE_PASSWORD}
+      - POSTGRES_DATABASE_PASSWORD=${PGDB_PGUSR_PWD}
     volumes:
       - ./db/pg/srv.json:/tmp/servers.template.json:ro
       - ./db/pg/srv.sh:/srv.sh:ro
@@ -47,7 +47,7 @@ services:
     environment:
       - FLYWAY_URL=jdbc:postgresql://pgdb:5432/fb
       - FLYWAY_USER=fb_ddl_flyway
-      - FLYWAY_PASSWORD=${POSTGRES_FB_DDL_FLYWAY_PASSWORD}
+      - FLYWAY_PASSWORD=${PGDB_FB_DDL_FLYWAY_PWD}
       - FLYWAY_SCHEMAS=public
       - FLYWAY_LOCATIONS=filesystem:/flyway/sql
       - FLYWAY_VALIDATE_MIGRATION_NAMING=true
@@ -55,6 +55,39 @@ services:
       - ./db/flyway/migrations:/flyway/sql
     networks:
       - default
+  auth:
+    image: quay.io/keycloak/keycloak:23.0
+    container_name: fbkc
+    command:
+      - start-dev
+      - --import-realm
+    environment:
+      KC_DB: pgdb
+      KC_DB_URL: jdbc:postgresql://pgdb:5432/fbkc
+      KC_DB_USERNAME: fbkc
+      KC_DB_PASSWORD: ${PGDB_KC_PWD}
+      KC_HOSTNAME: localhost
+      KC_HOSTNAME_PORT: 3252
+      KC_HOSTNAME_STRICT: false
+      KC_HOSTNAME_STRICT_HTTPS: false
+      KC_LOG_LEVEL: info
+      KC_METRICS_ENABLED: true
+      KC_HEALTH_ENABLED: true
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: ${KC_ADMIN_PWD}
+    ports:
+      - "3252:3252"
+    volumes:
+      - ./kc/import:/opt/keycloak/data/import
+    depends_on:
+      pgdb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080;echo -e 'GET /health/ready HTTP/1.1\r\nhost: http://localhost\r\nConnection: close\r\n\r\n' >&3;if [ $? -eq 0 ]; then echo 'Healthcheck Successful';exit 0;else echo 'Healthcheck Failed';exit 1;fi;"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
   fbapi:
     build:
@@ -68,11 +101,7 @@ services:
     depends_on:
       - pgdb
     environment:
-      - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${POSTGRES_FB_DML_API_PASSWORD}
-      - DB_HST=pgdb
-      - DB_PRT=5432
-      - DB_NME=fb
-      - DB_PWD=${POSTGRES_DATABASE_PASSWORD}
+      - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PGDB_FB_DML_API_PWD}
 volumes:
   pgdata:
     name: fbpgvl

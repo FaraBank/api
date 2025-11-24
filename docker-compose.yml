@@ -76,7 +76,7 @@ services:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: ${KC_ADMIN_PWD}
     ports:
-      - "3252:3252"
+      - "3252:8080"
     volumes:
       - ./kc/import:/opt/keycloak/data/import
     depends_on:

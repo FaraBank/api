@@ -13,7 +13,6 @@ services:
       POSTGRES_KC_OWNER_PASSWORD: ${PGDB_KC_PWD}
     volumes:
       - ./db/pg/init.sh:/docker-entrypoint-initdb.d/10-init-db.sh
-      - ./db/pg/init.sql:/docker-entrypoint-initdb.d/create-limited-user.sql
       - pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U pg -d fb"]
@@ -64,8 +63,8 @@ services:
       - --import-realm
     environment:
       KC_DB: postgres
-      KC_DB_URL: jdbc:postgresql://pgdb:5432/fbkc
-      KC_DB_USERNAME: fbkc
+      KC_DB_URL: jdbc:postgresql://pgdb:5432/kc
+      KC_DB_USERNAME: kc_owner
       KC_DB_PASSWORD: ${PGDB_KC_PWD}
       KC_HOSTNAME: localhost
       KC_HOSTNAME_PORT: 3252

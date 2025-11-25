@@ -1,5 +1,6 @@
 ﻿namespace No1.FaraBank.Api.Config;
 
+using System;
 using FluentNHibernate.Automapping;
 using FluentNHibernate.Cfg;
 using NHibernate;
@@ -31,6 +32,8 @@ public static class NHibernateServiceExtensions
     public static Configuration NHibernateConfiguration(NHibernateExtendedConfig databaseConfig)
     {
         var configuration = new Configuration();
+
+        Console.WriteLine($"DatabaseConnectionString: {databaseConfig.ConnectionString}");
 
         // Base configuration
         configuration.DataBaseIntegration(db =>

@@ -1,4 +1,5 @@
 using System.Reflection;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.OpenApi.Models;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Repos;
@@ -52,7 +53,14 @@ public class Program
 
         // Configure the HTTP request pipeline.
         app.UseSwagger();
-        app.UseSwaggerUI();
+        app.UseSwaggerUI(options => {
+            var authConfig = AuthenticationExtendedConfig.Get(builder.Configuration);
+            options.OAuthClientId(authConfig.ClientID);
+            options.OAuthClientSecret(authConfig.ClientSecret); // Optional
+            options.OAuthRealm(authConfig.Realm);
+            options.OAuthAppName("Swagger");
+            options.OAuthUsePkce();
+        });
         app.UseAuthentication();
         app.UseAuthorization();
         app.UseCors();

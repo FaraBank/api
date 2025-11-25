@@ -1,3 +1,11 @@
 [*.cs]
 # Enforce file-scoped namespaces (C# 10+)
 csharp_style_namespace_declarations = file_scoped:error
+
+# Brace style configuration
+[*]
+# Keep opening braces on the same line (K&R style)
+csharp_new_line_before_open_brace = none
+csharp_new_line_before_else = false
+csharp_new_line_before_catch = false
+csharp_new_line_before_finally = false

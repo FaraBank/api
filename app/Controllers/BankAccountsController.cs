@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Repos;
 
@@ -6,21 +8,19 @@ namespace No1.FaraBank.Api.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class BankAccountsController(BankAccountRepo bankAccountRepo) : ControllerBase
-{
+public class BankAccountsController(BankAccountRepo bankAccountRepo) : ControllerBase {
     [HttpGet]
-    public IEnumerable<string> Get()
-    {
+    [AuthorityNeeded("tx:r")]
+    public IEnumerable<string> Get() {
         return bankAccountRepo
             .Paged(new Pagination<BankAccountEntity>(0, 10, []))
             .Select(x => x.ID.ToString());
     }
 
+    [AuthorityNeeded("tx:w")]
     [HttpPost]
-    public void Post()
-    {
-        bankAccountRepo.Persist(new BankAccountEntity
-        {
+    public void Post() {
+        bankAccountRepo.Persist(new BankAccountEntity {
             Created = NodaTime.SystemClock.Instance.GetCurrentInstant(),
         });
     }

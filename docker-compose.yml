@@ -102,6 +102,8 @@ services:
       - pgdb
     environment:
       - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PGDB_FB_DML_API_PWD}
+      #- ASPNETCORE__ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=Development
 volumes:
   pgdata:
     name: fbpgvl

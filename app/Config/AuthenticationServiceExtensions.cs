@@ -1,66 +1,100 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using Newtonsoft.Json.Linq;
+using No1.FaraBank.Api.Commons.Exceptions;
+
 namespace No1.FaraBank.Api.Config;
 
-public static class AuthenticationServiceExtensions
-{
-    public static IServiceCollection ConfigAuthentication(this IServiceCollection services, IConfiguration configuration)
-    {
-        var keycloakSettings = configuration.GetSection("authentication");
-        var authServerUrl = $"{keycloakSettings["AuthServerUrl"]}/realms/{keycloakSettings["Realm"]}";
-        var clientId = keycloakSettings["ClientId"];
-        var clientSecret = keycloakSettings["ClientSecret"];
-        services.AddAuthentication(options =>
-        {
+public static class AuthenticationServiceExtensions {
+    public static IServiceCollection ConfigAuthentication(this IServiceCollection services, IConfiguration configuration) {
+        var authConfig = AuthenticationExtendedConfig.Get(configuration);
+        services.AddAuthentication(options => {
             // The default scheme is now JWT Bearer, which the mobile app will use.
             options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
             options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
         })
-        .AddJwtBearer(options =>
-        {
-            options.Authority = authServerUrl;
-            options.Audience = clientId; // The Audience is usually the ClientId in Keycloak
+        .AddJwtBearer(options => {
+            options.Authority = authConfig.Url;
+            options.Audience = authConfig.ClientID; // The Audience is usually the ClientId in Keycloak
             options.RequireHttpsMetadata = false; // Set to true in production!
-    
-            // Optional: Configure token validation details
-            options.TokenValidationParameters = new TokenValidationParameters
-            {
+            options.TokenValidationParameters = new TokenValidationParameters {
                 ValidateIssuer = true,
                 ValidateAudience = true,
-                ValidIssuer = authServerUrl,
-                NameClaimType = "preferred_username" // Use preferred_username for IIdentity.Name
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                ClockSkew = TimeSpan.FromMinutes(5),
+                ValidIssuer = authConfig.Url,
+                NameClaimType = "preferred_username", // Use preferred_username for IIdentity.Name
+            };
+            options.Events = new JwtBearerEvents {
+                OnTokenValidated = context => {
+                    if (context.Principal?.Identity is ClaimsIdentity claimsIdentity) {
+                        var token = context.SecurityToken as JwtSecurityToken;
+                        ExtractRealmRoles(token!, claimsIdentity);
+                        ExtractResourceRoles(token!, claimsIdentity, authConfig.ClientID);
+                    }
+
+                    return Task.CompletedTask;
+                },
             };
         })
-        .AddOpenIdConnect("KeycloakOIDC", options =>
-        {
-            options.Authority = authServerUrl;
-            options.ClientId = clientId;
-            options.ClientSecret = clientSecret;
+        .AddOpenIdConnect("KeycloakOIDC", options => {
+            options.Authority = authConfig.Url;
+            options.ClientId = authConfig.ClientID;
+            options.ClientSecret = authConfig.ClientSecret;
             options.RequireHttpsMetadata = false;
             options.ResponseType = "code";
             options.SaveTokens = true;
-    
-            // Scopes request user info and the user's roles
             options.Scope.Clear();
             options.Scope.Add("openid");
             options.Scope.Add("profile");
             options.Scope.Add("email");
-            options.Scope.Add("roles"); 
-
-            options.TokenValidationParameters = new TokenValidationParameters
-            {
+            options.Scope.Add("roles");
+            options.TokenValidationParameters = new TokenValidationParameters {
                 NameClaimType = "name",
-                RoleClaimType = "role"
+                RoleClaimType = "role",
             };
-    
             options.CallbackPath = "/signin-oidc";
             options.SignedOutCallbackPath = "/signout-callback-oidc";
         });
-        
-        services.AddAuthorization(options =>
-        {
-            // Define a Fallback Policy to require authentication on all endpoints by default
-            options.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
+
+        services.AddAuthorizationBuilder()
+            .SetFallbackPolicy(new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()
-                .Build();
-        });
+                .Build());
+
+        return services;
+    }
+
+    private static void ExtractRealmRoles(JwtSecurityToken token, ClaimsIdentity claimsIdentity) {
+        var realmAccessClaim = token.Claims.FirstOrDefault(c => c.Type == "realm_access");
+        if (realmAccessClaim != null) {
+            var realmAccess = JObject.Parse(realmAccessClaim.Value);
+            var roles = realmAccess["roles"]?.ToObject<List<string>>();
+
+            if (roles != null) {
+                foreach (var role in roles) {
+                    claimsIdentity.AddClaim(new Claim(ClaimTypes.Role, role));
+                }
+            }
+        }
+    }
+
+    private static void ExtractResourceRoles(JwtSecurityToken token, ClaimsIdentity claimsIdentity, string clientId) {
+        var resourceAccessClaim = token.Claims.FirstOrDefault(c => c.Type == "resource_access");
+        if (resourceAccessClaim != null) {
+            var resourceAccess = JObject.Parse(resourceAccessClaim.Value);
+            var clientRoles = resourceAccess[clientId]?["roles"]?.ToObject<List<string>>();
+
+            if (clientRoles != null) {
+                foreach (var role in clientRoles) {
+                    // Add as both authority and role
+                    claimsIdentity.AddClaim(new Claim("authority", role));
+                    claimsIdentity.AddClaim(new Claim(ClaimTypes.Role, role));
+                }
+            }
+        }
     }
 }

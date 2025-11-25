@@ -17,7 +17,7 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
         var environment = builder.Environment;
-        System.Console.WriteLine($"Starting in {environment.EnvironmentName} environment");
+        Console.WriteLine($"Starting in {environment.EnvironmentName} environment");
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddControllers();
         builder.Services.AddSwaggerGen(options =>
@@ -46,6 +46,7 @@ public class Program
             });
         });
 
+        builder.Services.ConfigAuthentication(builder.Configuration);
         builder.Services.AddNHibernate(builder.Configuration);
         builder.Services.AddScoped(sp => new BankAccountRepo(sp.GetService<NHibernate.ISession>()!));
 

@@ -8,7 +8,7 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
     
     CREATE DATABASE fb OWNER fb_owner;
     GRANT ALL PRIVILEGES ON DATABASE fb TO fb_owner;
-    GRANT CONNECT ON DATABASE fb TO fb_ddl_flyway;
+    GRANT ALL PRIVILEGES ON DATABASE fb TO fb_ddl_flyway;
     GRANT CONNECT ON DATABASE fb TO fb_dml_api;
 EOSQL
 

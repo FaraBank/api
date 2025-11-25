@@ -53,10 +53,10 @@ public class Program
         // Configure the HTTP request pipeline.
         app.UseSwagger();
         app.UseSwaggerUI();
-
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.UseCors();
         app.UseHttpsRedirection();
-        app.UseAuthorization();
         app.MapControllers();
 
         app.Run();

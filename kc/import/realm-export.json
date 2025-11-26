@@ -1,8 +1,8 @@
 {
-  "realm": "myrealm",
+  "realm": "fb",
   "enabled": true,
-  "displayName": "My Application Realm",
-  "displayNameHtml": "<b>My Application</b>",
+  "displayName": "FaraBank Application Realm",
+  "displayNameHtml": "<b>FaraBank Application</b>",
   "accessTokenLifespan": 300,
   "accessTokenLifespanForImplicitFlow": 900,
   "ssoSessionIdleTimeout": 1800,
@@ -14,7 +14,6 @@
   "accessCodeLifespanLogin": 1800,
   "actionTokenGeneratedByAdminLifespan": 43200,
   "actionTokenGeneratedByUserLifespan": 300,
-  "enabled": true,
   "sslRequired": "none",
   "registrationAllowed": true,
   "registrationEmailAsUsername": false,
@@ -25,7 +24,6 @@
   "resetPasswordAllowed": true,
   "editUsernameAllowed": false,
   "bruteForceProtected": true,
-  
   "users": [
     {
       "username": "testuser",
@@ -41,9 +39,14 @@
           "temporary": false
         }
       ],
-      "realmRoles": ["user"],
+      "realmRoles": [
+        "user"
+      ],
       "clientRoles": {
-        "account": ["view-profile", "manage-account"]
+        "account": [
+          "view-profile",
+          "manage-account"
+        ]
       }
     },
     {
@@ -60,14 +63,21 @@
           "temporary": false
         }
       ],
-      "realmRoles": ["admin", "user"],
+      "realmRoles": [
+        "admin",
+        "user"
+      ],
       "clientRoles": {
-        "realm-management": ["realm-admin"],
-        "account": ["view-profile", "manage-account"]
+        "realm-management": [
+          "realm-admin"
+        ],
+        "account": [
+          "view-profile",
+          "manage-account"
+        ]
       }
     }
   ],
-  
   "roles": {
     "realm": [
       {
@@ -80,7 +90,6 @@
       }
     ]
   },
-  
   "clients": [
     {
       "clientId": "webapp",
@@ -90,14 +99,10 @@
       "clientAuthenticatorType": "client-secret",
       "secret": "webapp-secret",
       "redirectUris": [
-        "http://localhost:3000/*",
-        "http://localhost:5000/*",
-        "https://localhost:5001/*"
+        "http://localhost:8080/*"
       ],
       "webOrigins": [
-        "http://localhost:3000",
-        "http://localhost:5000",
-        "https://localhost:5001"
+        "http://localhost:8080"
       ],
       "protocol": "openid-connect",
       "publicClient": false,
@@ -133,21 +138,27 @@
       "fullScopeAllowed": true
     },
     {
-      "clientId": "api-client",
-      "name": "API Client",
-      "description": "Backend API client for service-to-service communication",
+      "clientId": "SwaggerUI",
+      "name": "SwaggerUI",
+      "description": "Swagger UI client for API documentation",
       "enabled": true,
       "clientAuthenticatorType": "client-secret",
       "secret": "api-secret",
       "protocol": "openid-connect",
       "publicClient": false,
-      "directAccessGrantsEnabled": false,
-      "serviceAccountsEnabled": true,
-      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "standardFlowEnabled": true,
       "implicitFlowEnabled": false,
       "bearerOnly": false,
       "consentRequired": false,
-      "fullScopeAllowed": true
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://localhost:8080/swagger/oauth2-redirect.html"
+      ],
+      "webOrigins": [
+        "http://localhost:8080"
+      ]
     },
     {
       "clientId": "spa-app",
@@ -175,7 +186,6 @@
       }
     }
   ],
-  
   "clientScopes": [
     {
       "name": "profile",
@@ -221,7 +231,6 @@
       ]
     }
   ],
-  
   "defaultDefaultClientScopes": [
     "profile",
     "email",

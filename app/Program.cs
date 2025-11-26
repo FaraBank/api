@@ -7,39 +7,57 @@ using Swashbuckle.AspNetCore.Filters;
 
 namespace No1.FaraBank.Api;
 
-public class Program
-{
-    protected Program()
-    {
+public class Program {
+    protected Program() {
     }
 
-    public static void Main(string[] args)
-    {
+    public static void Main(string[] args) {
         var builder = WebApplication.CreateBuilder(args);
         var environment = builder.Environment;
         Console.WriteLine($"Starting in {environment.EnvironmentName} environment");
+        var authConfig = AuthenticationExtendedConfig.Get(builder.Configuration);
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddControllers();
-        builder.Services.AddSwaggerGen(options =>
-        {
+        builder.Services.AddSwaggerGen(options => {
             options.IncludeXmlComments(Assembly.GetExecutingAssembly());
 
             options.OperationFilter<AddHeaderOperationFilter>("correlationId", "Correlation Id for the request", false);
             options.OperationFilter<AddResponseHeadersFilter>(); // [SwaggerResponseHeader]
             options.OperationFilter<AppendAuthorizeToSummaryOperationFilter>();
             options.OperationFilter<SecurityRequirementsOperationFilter>();
-            options.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme
+            options.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme {
+                Type = SecuritySchemeType.OAuth2,
+                Flows = new OpenApiOAuthFlows {
+                    AuthorizationCode = new OpenApiOAuthFlow {
+                        AuthorizationUrl = new Uri($"{authConfig.Url}/protocol/openid-connect/auth"),
+                        TokenUrl = new Uri($"{authConfig.Url}/protocol/openid-connect/token"),
+                        Scopes = new Dictionary<string, string>
+                        {
+                            { "openid", "OpenID" },
+                            { "profile", "Profile" },
+                            { "email", "Email" },
+                        },
+                    },
+                },
+            });
+            options.AddSecurityRequirement(new OpenApiSecurityRequirement
             {
-                Description = "Standard Authorization header using the Bearer scheme. Example: \"bearer {token}\"",
-                In = ParameterLocation.Header,
-                Name = "Authorization",
-                Type = SecuritySchemeType.ApiKey,
+                {
+                    new OpenApiSecurityScheme
+                    {
+                        Reference = new OpenApiReference
+                        {
+                            Type = ReferenceType.SecurityScheme,
+                            Id = "oauth2",
+                        },
+                    },
+                    new[] { "openid", "profile", "email" }
+                },
             });
         });
-        builder.Services.AddCors(options =>
-        {
-            options.AddDefaultPolicy(policy =>
-            {
+
+        builder.Services.AddCors(options => {
+            options.AddDefaultPolicy(policy => {
                 policy.AllowAnyOrigin()
                       .AllowAnyMethod()
                       .AllowAnyHeader();
@@ -55,11 +73,10 @@ public class Program
         // Configure the HTTP request pipeline.
         app.UseSwagger();
         app.UseSwaggerUI(options => {
-            var authConfig = AuthenticationExtendedConfig.Get(builder.Configuration);
             options.OAuthClientId(authConfig.ClientID);
             options.OAuthClientSecret(authConfig.ClientSecret); // Optional
             options.OAuthRealm(authConfig.Realm);
-            options.OAuthAppName("Swagger");
+            options.OAuthAppName("SwaggerUI");
             options.OAuthUsePkce();
         });
         app.UseAuthentication();

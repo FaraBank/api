@@ -22,6 +22,7 @@ public static class AuthenticationServiceExtensions {
             options.TokenValidationParameters = new TokenValidationParameters {
                 ValidateIssuer = true,
                 ValidateAudience = true,
+                ValidAudiences = new[] { "SwaggerUI", "account" },
                 ValidateLifetime = true,
                 ValidateIssuerSigningKey = true,
                 ClockSkew = TimeSpan.FromMinutes(5),
@@ -44,6 +45,7 @@ public static class AuthenticationServiceExtensions {
             options.Authority = authConfig.Url;
             options.ClientId = authConfig.ClientID;
             options.ClientSecret = authConfig.ClientSecret;
+            options.MetadataAddress = $"{authConfig.Url}/.well-known/openid-configuration";
             options.RequireHttpsMetadata = false;
             options.ResponseType = "code";
             options.SaveTokens = true;

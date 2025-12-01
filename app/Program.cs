@@ -31,12 +31,6 @@ public class Program {
                     AuthorizationCode = new OpenApiOAuthFlow {
                         AuthorizationUrl = new Uri($"{authConfig.Url}/protocol/openid-connect/auth"),
                         TokenUrl = new Uri($"{authConfig.Url}/protocol/openid-connect/token"),
-                        Scopes = new Dictionary<string, string>
-                        {
-                            { "openid", "OpenID" },
-                            { "profile", "Profile" },
-                            { "email", "Email" },
-                        },
                     },
                 },
             });

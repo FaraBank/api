@@ -14,7 +14,8 @@ public class Program {
     public static void Main(string[] args) {
         var builder = WebApplication.CreateBuilder(args);
         var environment = builder.Environment;
-        Console.WriteLine($"Starting in {environment.EnvironmentName} environment");
+        var buildInstant = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyMetadataAttribute>()?.Value ?? "Undefined";
+        Console.WriteLine($"Starting in {environment.EnvironmentName} environment. Build data: {buildInstant}");
         var authConfig = AuthenticationExtendedConfig.Get(builder.Configuration);
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddControllers();

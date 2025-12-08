@@ -32,4 +32,5 @@ RUN dotnet publish "./Farabank.csproj" -c $BUILD_CONFIGURATION -o /publish /p:Us
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /publish .
+RUN sha256sum Farabank.dll
 ENTRYPOINT ["dotnet", "Farabank.dll"]

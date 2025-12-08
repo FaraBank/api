@@ -15,5 +15,3 @@ $text = $text -replace "`r`n", "`n"
 docker compose --progress plain -f .\docker-compose.yml build --no-cache --pull
 
 docker compose -f .\docker-compose.yml up -d
-
-Write-Host "Success!"

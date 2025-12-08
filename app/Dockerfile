@@ -17,7 +17,8 @@ RUN --mount=type=bind,source=.nuget,target=/nuget \
     dotnet nuget add source /nuget --name LocalSource && \
     dotnet restore "./Farabank.csproj" && \
     dotnet nuget remove source LocalSource
-COPY ./app .
+RUN ls -la
+COPY ./app/src .
 RUN sha256sum /src/Program.cs
 WORKDIR "/src"
 RUN ls -la

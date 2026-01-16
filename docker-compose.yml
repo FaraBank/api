@@ -67,7 +67,6 @@ services:
       KC_DB_USERNAME: kc_owner
       KC_DB_PASSWORD: ${PGDB_KC_PWD}
       KC_HOSTNAME: localhost
-      KC_HOSTNAME_PORT: 3252
       KC_HOSTNAME_STRICT: false
       KC_HOSTNAME_STRICT_HTTPS: false
       KC_LOG_LEVEL: info
@@ -76,7 +75,7 @@ services:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: ${KC_ADMIN_PWD}
     ports:
-      - "3252:8080"
+      - "9999:8080"
     volumes:
       - ./kc/import:/opt/keycloak/data/import
     depends_on:
@@ -103,6 +102,7 @@ services:
         condition: service_healthy
     environment:
       - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PGDB_FB_DML_API_PWD}
+      - AuthenticationExtendedConfig__Url=http://localhost:9999/realms/fb
       - ASPNETCORE_ENVIRONMENT=Development
 volumes:
   pgdata:

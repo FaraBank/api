@@ -12,6 +12,8 @@ $text = [IO.File]::ReadAllText("./db/pg/init.sh")
 $text = $text -replace "`r`n", "`n"
 [IO.File]::WriteAllText("./db/pg/init.sh", $text)
 
-docker compose --progress plain -f .\docker-compose.yml build --no-cache --pull
+#docker builder prune -af
+#docker compose --progress plain -f .\docker-compose.yml build --no-cache --pull
+docker compose build --no-cache --pull --build-arg BUILD_TIMESTAMP=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss")
 
 docker compose -f .\docker-compose.yml up -d

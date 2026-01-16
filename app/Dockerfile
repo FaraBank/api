@@ -11,7 +11,10 @@ EXPOSE 8081
 # This stage is used to build the service project
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Debug
+ARG BUILD_TIMESTAMP=unknown
 WORKDIR /src
+RUN echo "Building at: $BUILD_TIMESTAMP"
+
 COPY ["app/Farabank.csproj", ""]
 RUN --mount=type=bind,source=.nuget,target=/nuget \
     dotnet nuget add source /nuget --name LocalSource && \
@@ -19,6 +22,8 @@ RUN --mount=type=bind,source=.nuget,target=/nuget \
     dotnet nuget remove source LocalSource
 RUN ls -la
 COPY ./app/src .
+COPY ./app/appsettings.Development.json .
+COPY ./app/appsettings.json .
 RUN sha256sum /src/Program.cs
 WORKDIR "/src"
 RUN ls -la

@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 
-bash ./app/hash.sh ./app/cs ./app/appsettings.json ./app/appsettings.Development.json ./app/Farabank.csproj
+bash ./app/hash.sh ./app --exclude bin obj 
 
 Remove-Item -Path ".nuget" -Recurse -Force
 

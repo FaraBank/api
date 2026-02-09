@@ -20,12 +20,9 @@ RUN --mount=type=bind,source=.nuget,target=/nuget \
     dotnet nuget add source /nuget --name LocalSource && \
     dotnet restore "./Farabank.csproj" && \
     dotnet nuget remove source LocalSource
-COPY ./app/cs .
-COPY ./app/appsettings.Development.json .
-COPY ./app/appsettings.json .
-COPY ./app/hash.sh .
+COPY ./app .
 RUN ls -ahlt
-RUN ./hash.sh . --exclude obj hash.sh
+RUN ./hash.sh . --exclude bin obj
 WORKDIR "/src"
 RUN dotnet build "./Farabank.csproj" -o /build
 

@@ -101,7 +101,8 @@ services:
         condition: service_healthy
     environment:
       - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PGDB_FB_DML_API_PWD}
-      - AuthenticationExtendedConfig__Url=http://localhost:9999/realms/fb
+      - AuthenticationExtendedConfig__PublicUrl=http://localhost:9999/realms/fb
+      - AuthenticationExtendedConfig__PrivateUrl=http://auth:8080/realms/fb
       - ASPNETCORE_ENVIRONMENT=Development
 volumes:
   pgdata:

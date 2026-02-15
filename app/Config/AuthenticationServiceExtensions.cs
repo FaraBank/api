@@ -16,9 +16,10 @@ public static class AuthenticationServiceExtensions {
             options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
         })
         .AddJwtBearer(options => {
-            options.Authority = authConfig.Url;
+            options.Authority = authConfig.PrivateUrl;
             options.Audience = authConfig.ClientID; // The Audience is usually the ClientId in Keycloak
             options.RequireHttpsMetadata = false; // Set to true in production!
+            options.MetadataAddress = $"{authConfig.PrivateUrl}/.well-known/openid-configuration";
             options.TokenValidationParameters = new TokenValidationParameters {
                 ValidateIssuer = true,
                 ValidateAudience = true,
@@ -26,7 +27,7 @@ public static class AuthenticationServiceExtensions {
                 ValidateLifetime = true,
                 ValidateIssuerSigningKey = true,
                 ClockSkew = TimeSpan.FromMinutes(5),
-                ValidIssuer = authConfig.Url,
+                ValidIssuer = authConfig.PublicUrl,
                 NameClaimType = "preferred_username", // Use preferred_username for IIdentity.Name
             };
             options.Events = new JwtBearerEvents {
@@ -42,10 +43,10 @@ public static class AuthenticationServiceExtensions {
             };
         })
         .AddOpenIdConnect("KeycloakOIDC", options => {
-            options.Authority = authConfig.Url;
+            options.Authority = authConfig.PrivateUrl;
             options.ClientId = authConfig.ClientID;
             options.ClientSecret = authConfig.ClientSecret;
-            options.MetadataAddress = $"{authConfig.Url}/.well-known/openid-configuration";
+            options.MetadataAddress = $"{authConfig.PrivateUrl}/.well-known/openid-configuration";
             options.RequireHttpsMetadata = false;
             options.ResponseType = "code";
             options.SaveTokens = true;

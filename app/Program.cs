@@ -30,8 +30,8 @@ public class Program {
                 Type = SecuritySchemeType.OAuth2,
                 Flows = new OpenApiOAuthFlows {
                     AuthorizationCode = new OpenApiOAuthFlow {
-                        AuthorizationUrl = new Uri($"{authConfig.Url}/protocol/openid-connect/auth"),
-                        TokenUrl = new Uri($"{authConfig.Url}/protocol/openid-connect/token"),
+                        AuthorizationUrl = new Uri($"{authConfig.PublicUrl}/protocol/openid-connect/auth"),
+                        TokenUrl = new Uri($"{authConfig.PublicUrl}/protocol/openid-connect/token"),
                         Scopes = new Dictionary<string, string> {
                             { "openid", "OpenID Connect" },
                             { "profile", "User Profile" },

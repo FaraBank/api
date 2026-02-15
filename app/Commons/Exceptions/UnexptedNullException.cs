@@ -2,4 +2,4 @@
 
 namespace No1.FaraBank.Api.Commons.Exceptions;
 
-public class UnexptedNullException : Exception;
+public class UnexptedNullException(string? message = null) : Exception(message);

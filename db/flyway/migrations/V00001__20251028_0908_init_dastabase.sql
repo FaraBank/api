@@ -20,7 +20,7 @@ CREATE TABLE bank_account (
         iban VARCHAR(26) NOT NULL,
         customer_id VARCHAR(255) NOT NULL,
         comment TEXT,
-        balance_last_updated TIMESTAMP WITH TIME ZONE NULL,
+        balance_last_update TIMESTAMP WITH TIME ZONE NULL,
         bank_name VARCHAR(255) NOT NULL,
         bic VARCHAR(255) NOT NULL,
         bank_logo VARCHAR(255) NOT NULL

@@ -10,14 +10,14 @@ namespace No1.FaraBank.Api.Controllers;
 [Route("[controller]")]
 public class BankAccountsController(BankAccountRepo bankAccountRepo) : ControllerBase {
     [HttpGet]
-    [Authorize(Roles ="Owner")]
+    [Authorize(Roles ="owner")]
     public IEnumerable<string> Get() {
         return bankAccountRepo
             .Paged(new Pagination<BankAccountEntity>(0, 10, []))
             .Select(x => x.ID.ToString());
     }
 
-    [Authorize(Roles ="Owner")]
+    [Authorize(Roles ="owner")]
     [HttpPost]
     public void Post() {
         bankAccountRepo.Persist(new BankAccountEntity {

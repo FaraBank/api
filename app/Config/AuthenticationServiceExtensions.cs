@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json.Linq;
 using No1.FaraBank.Api.Commons.Exceptions;
@@ -33,9 +34,9 @@ public static class AuthenticationServiceExtensions {
             options.Events = new JwtBearerEvents {
                 OnTokenValidated = context => {
                     if (context.Principal?.Identity is ClaimsIdentity claimsIdentity) {
-                        var token = context.SecurityToken as JwtSecurityToken;
-                        ExtractRealmRoles(token!, claimsIdentity);
-                        ExtractResourceRoles(token!, claimsIdentity, authConfig.ClientID);
+                        var token = context.SecurityToken as JsonWebToken ?? throw new UnexptedNullException($"context.SecurityToken is not JsonWebToken, is {context.SecurityToken?.GetType()?.Name ?? "NULL"}");
+                        ExtractRealmRoles(token, claimsIdentity);
+                        ExtractResourceRoles(token, claimsIdentity, authConfig.ClientID);
                     }
 
                     return Task.CompletedTask;
@@ -71,7 +72,7 @@ public static class AuthenticationServiceExtensions {
         return services;
     }
 
-    private static void ExtractRealmRoles(JwtSecurityToken token, ClaimsIdentity claimsIdentity) {
+    private static void ExtractRealmRoles(JsonWebToken token, ClaimsIdentity claimsIdentity) {
         var realmAccessClaim = token.Claims.FirstOrDefault(c => c.Type == "realm_access");
         if (realmAccessClaim != null) {
             var realmAccess = JObject.Parse(realmAccessClaim.Value);
@@ -85,7 +86,7 @@ public static class AuthenticationServiceExtensions {
         }
     }
 
-    private static void ExtractResourceRoles(JwtSecurityToken token, ClaimsIdentity claimsIdentity, string clientId) {
+    private static void ExtractResourceRoles(JsonWebToken token, ClaimsIdentity claimsIdentity, string clientId) {
         var resourceAccessClaim = token.Claims.FirstOrDefault(c => c.Type == "resource_access");
         if (resourceAccessClaim != null) {
             var resourceAccess = JObject.Parse(resourceAccessClaim.Value);

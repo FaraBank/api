@@ -22,7 +22,7 @@ RUN --mount=type=bind,source=.nuget,target=/nuget \
     dotnet nuget remove source LocalSource
 COPY ./app .
 RUN ls -ahlt
-RUN ./hash.sh . --exclude bin obj
+RUN chmod +x ./hash.sh && ./hash.sh . --exclude bin obj
 WORKDIR "/src"
 RUN dotnet build "./Farabank.csproj" -o /build
 

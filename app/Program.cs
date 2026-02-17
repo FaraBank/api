@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Reflection;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.OpenApi.Models;
@@ -69,6 +70,18 @@ public class Program {
         builder.Services.AddScoped(sp => new BankAccountRepo(sp.GetService<NHibernate.ISession>()!));
 
         var app = builder.Build();
+
+        app.Use(async (ctx, next) =>
+        {
+            try
+            {
+                await next();
+            }
+            catch (Exception ex) {
+                ctx.Response.ContentType = "text/plain";
+                await ctx.Response.WriteAsync(ex.ToString());
+            }
+        });
 
         // Configure the HTTP request pipeline.
         app.UseSwagger();

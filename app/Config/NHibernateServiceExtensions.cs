@@ -33,8 +33,6 @@ public static class NHibernateServiceExtensions
     {
         var configuration = new Configuration();
 
-        Console.WriteLine($"DatabaseConnectionString: {databaseConfig.ConnectionString}");
-
         // Base configuration
         configuration.DataBaseIntegration(db =>
         {

@@ -1,7 +1,7 @@
 services:
   pgdb:
     image: postgres:latest
-    container_name: deppgdb
+    container_name: fb_dp_pg_db
     restart: always
     ports:
       - "20010:5432"
@@ -23,7 +23,7 @@ services:
       retries: 5
   pgmg:
     image: dpage/pgadmin4:latest
-    container_name: deppgmg
+    container_name: fb_dp_pg_mg
     ports:
       - "20011:80"
     depends_on:
@@ -40,7 +40,7 @@ services:
     entrypoint: ["/bin/sh", "/srv.sh"]
   auth:
     image: quay.io/keycloak/keycloak:23.0
-    container_name: fbkc
+    container_name: fb_dp_kc
     command:
       - start-dev
       - --import-realm
@@ -72,8 +72,8 @@ services:
       start_period: 60s
 volumes:
   pgdata:
-    name: deppgvl
+    name: fb_dp_vl
 networks:
   default:
-    name: depnet
+    name: fb_dp_nt
     driver: bridge  

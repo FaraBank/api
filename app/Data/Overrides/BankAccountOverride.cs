@@ -6,7 +6,7 @@ using System.Data.SqlTypes;
 using System.Runtime.InteropServices;
 using static No1.NHibernateNodaTime.NHibernateNodaTimeModule;
 
-namespace No1.FaraBank.Api.Data;
+namespace No1.FaraBank.Api.Data.Overrides;
 
 public class BankAccountOverride : IAutoMappingOverride<BankAccountEntity>
 {

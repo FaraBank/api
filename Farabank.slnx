@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="tests/tests.csproj"/>
+  <Project Path="app/app.csproj" />
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+</Solution>

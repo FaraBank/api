@@ -1,0 +1,7 @@
+PGDB_PGUSR_PWD=password
+PGDB_FB_OWNER_PWD=password
+PGDB_FB_DDL_FLYWAY_PWD=password
+PGDB_FB_DML_API_PWD=password
+PGDB_KC_PWD=password
+PGMG_MGR_PWD=password
+KC_ADMIN_PWD=password

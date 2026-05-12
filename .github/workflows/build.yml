@@ -11,6 +11,7 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+    
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
@@ -21,7 +22,14 @@ jobs:
         
     - name: Restore dependencies
       run: dotnet restore Farabank.slnx
+      env:
+        HUSKY: 0
+    
+    - name: Check code style
+      run: dotnet format --verify-no-changes --verbosity diagnostic --severity error
+
     - name: Build
       run: dotnet build --no-restore Farabank.slnx
+
     - name: Test
       run: dotnet test --no-build --verbosity normal Farabank.slnx

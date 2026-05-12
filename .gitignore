@@ -4,3 +4,4 @@
 bin/
 obj/
 !.github/
+!.husky/

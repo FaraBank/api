@@ -1,9 +1,6 @@
 ﻿using FluentNHibernate.Automapping;
 using FluentNHibernate.Automapping.Alterations;
-using FluentNHibernate.Data;
 using No1.FaraBank.Api.Models;
-using System.Data.SqlTypes;
-using System.Runtime.InteropServices;
 using static No1.NHibernateNodaTime.NHibernateNodaTimeModule;
 
 namespace No1.FaraBank.Api.Data.Overrides;

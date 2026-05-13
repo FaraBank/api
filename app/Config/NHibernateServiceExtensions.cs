@@ -7,9 +7,7 @@ using NHibernate.Cfg;
 using NHibernate.Dialect;
 using NHibernate.Driver;
 using No1.FaraBank.Api.Data.Conventions;
-using No1.FaraBank.Api.Repos.Conventions;
 using No1.NHibernateNodaTime;
-using System;
 
 /// <summary>
 /// Adds nhibernate to application.

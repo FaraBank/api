@@ -1,18 +1,11 @@
 ﻿using FluentNHibernate.Cfg;
 using FluentNHibernate.Cfg.Db;
 using NHibernate;
-using NHibernate.Cfg;
-using NHibernate.Dialect;
-using NHibernate.Driver;
-using NHibernate.Mapping.ByCode;
 using NHibernate.Tool.hbm2ddl;
 using No1.FaraBank.Api.Config;
 using Npgsql;
 using Respawn;
 using Respawn.Graph;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using Testcontainers.PostgreSql;
 
 namespace tests.E2E;

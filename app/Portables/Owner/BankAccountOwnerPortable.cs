@@ -1,41 +1,41 @@
 ﻿using No1.FaraBank.Api.Commons.Enums;
+using No1.FaraBank.Api.Models;
 using NodaTime;
 
 namespace No1.FaraBank.Api.Portables.Owner;
 
-public class BankAccountOwnerPortable
+public record BankAccountOwnerPortable(
+	Guid GlobalID,
+	bool SyncForced,
+	Instant Created,
+	Instant Updated,
+	Currency Currency,
+	string? Name,
+	decimal BalanceSigned,
+	decimal BalanceAbsolute,
+	Instant? BalanceLastUpdate,
+	string Number,
+	string IBAN,
+	string? CustomerID,
+	string? Comment
+)
 {
-	public virtual long ID { get; set; }
-
-	public virtual Guid GlobalID { get; set; } = Guid.NewGuid();
-
-	public virtual bool SyncForced { get; set; } = false;
-
-	public virtual Instant Created { get; set; }
-
-	public virtual Instant Updated { get; set; }
-
-	public virtual Instant? Deleted { get; set; }
-
-	public virtual Currency Currency { get; set; }
-
-	public virtual string Name { get; set; } = string.Empty;
-
-	public virtual decimal BalanceSigned { get; set; } = 0;
-
-	public virtual decimal BalanceAbsolute { get; set; } = 0;
-
-	public virtual string Number { get; set; } = string.Empty;
-
-	public virtual string IBAN { get; set; } = string.Empty;
-
-	public virtual string CustomerID { get; set; } = string.Empty;
-
-	public virtual string Comment { get; set; } = string.Empty;
-
-	public virtual Instant? BalanceLastUpdate { get; set; }
-
-	public virtual string BankName { get; set; } = string.Empty;
-
-	public virtual string BIC { get; set; } = string.Empty;
+	public static BankAccountOwnerPortable New(BankAccountEntity bankAccount)
+	{
+		return new BankAccountOwnerPortable(
+			bankAccount.GlobalID,
+			bankAccount.SyncForced,
+			bankAccount.Created,
+			bankAccount.Updated,
+			bankAccount.Currency,
+			bankAccount.Name,
+			bankAccount.BalanceSigned,
+			bankAccount.BalanceAbsolute,
+			bankAccount.BalanceLastUpdate,
+			bankAccount.Number,
+			bankAccount.IBAN,
+			bankAccount.CustomerID,
+			bankAccount.Comment
+		);
+	}
 }

@@ -1,7 +1,5 @@
 ﻿using NHibernate;
-using NHibernate.Tool.hbm2ddl;
 using Npgsql;
-using System.Transactions;
 
 namespace tests.E2E;
 

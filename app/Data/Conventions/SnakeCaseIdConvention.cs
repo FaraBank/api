@@ -2,7 +2,7 @@ using FluentNHibernate.Conventions;
 using FluentNHibernate.Conventions.Instances;
 using JetBrains.Annotations;
 
-namespace No1.FaraBank.Api.Repos.Conventions;
+namespace No1.FaraBank.Api.Data.Conventions;
 
 [UsedImplicitly]
 public class SnakeCaseIdConvention : IIdConvention

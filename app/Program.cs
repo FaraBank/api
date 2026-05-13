@@ -1,9 +1,7 @@
-using Microsoft.AspNetCore.Builder;
 using Microsoft.OpenApi.Models;
 using No1.FaraBank.Api.Config;
-using No1.FaraBank.Api.Repos;
+using No1.FaraBank.Api.Data.Repos;
 using Swashbuckle.AspNetCore.Filters;
-using System.Diagnostics;
 using System.Reflection;
 
 namespace No1.FaraBank.Api;

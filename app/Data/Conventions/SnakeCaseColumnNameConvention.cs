@@ -1,6 +1,7 @@
-﻿using JetBrains.Annotations; // Install-Package Humanizer.Core
+﻿using JetBrains.Annotations;
+using No1.FaraBank.Api.Repos.Conventions; // Install-Package Humanizer.Core
 
-namespace No1.FaraBank.Api.Repos.Conventions;
+namespace No1.FaraBank.Api.Data.Conventions;
 
 using FluentNHibernate.Conventions;
 using FluentNHibernate.Conventions.Instances;

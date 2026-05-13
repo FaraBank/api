@@ -2,8 +2,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json.Linq;
-using No1.FaraBank.Api.Commons.Exceptions;
-using System.IdentityModel.Tokens.Jwt;
+using No1.FaraBank.Api.Exceptions;
 using System.Security.Claims;
 
 namespace No1.FaraBank.Api.Config;

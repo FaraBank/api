@@ -1,4 +1,4 @@
-﻿namespace No1.FaraBank.Api.Repos.Shared;
+﻿namespace No1.FaraBank.Api.Data.Shared;
 
 public enum SortDirection
 {

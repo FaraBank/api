@@ -6,5 +6,7 @@ namespace No1.FaraBank.Api.Contracts;
 
 public interface IBankAccountContract
 {
-	Paged<BankAccountOwner> GetAccounts(Pagination<BankAccountEntity> pagination);
+	Paged<BankAccountOwnerPortable> GetAccounts(Pagination<BankAccountEntity> pagination);
+
+	BankAccountOwnerPortable Persist(BankAccountOwnerInput input);
 }

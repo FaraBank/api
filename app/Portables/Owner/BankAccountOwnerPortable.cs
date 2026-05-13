@@ -3,7 +3,7 @@ using NodaTime;
 
 namespace No1.FaraBank.Api.Portables.Owner;
 
-public class BankAccountOwner
+public class BankAccountOwnerPortable
 {
 	public virtual long ID { get; set; }
 

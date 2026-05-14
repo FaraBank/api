@@ -31,8 +31,7 @@ CREATE TABLE bank_account (
   sync_forced boolean,
   DeletedSeconds int8,
   DeletedNanoseconds int4,
-  DeletedTimestamp timestamp,
-  PRIMARY key (id)
+  DeletedTimestamp timestamp
 );
 
 
@@ -51,8 +50,7 @@ CREATE TABLE bank_official (
   sync_forced boolean,
   DeletedSeconds int8,
   DeletedNanoseconds int4,
-  DeletedTimestamp timestamp,
-  PRIMARY key (id)
+  DeletedTimestamp timestamp
 );
 
 
@@ -69,8 +67,7 @@ CREATE TABLE file (
   sync_forced boolean,
   DeletedSeconds int8,
   DeletedNanoseconds int4,
-  DeletedTimestamp timestamp,
-  PRIMARY key (id)
+  DeletedTimestamp timestamp
 );
 
 

@@ -98,19 +98,6 @@ public class Program
 
 		var app = builder.Build();
 
-		app.Use(async (ctx, next) =>
-		{
-			try
-			{
-				await next();
-			}
-			catch (Exception ex)
-			{
-				ctx.Response.ContentType = "text/plain";
-				await ctx.Response.WriteAsync(ex.ToString());
-			}
-		});
-
 		// Configure the HTTP request pipeline.
 		app.UseSwagger();
 		app.UseSwaggerUI(options =>

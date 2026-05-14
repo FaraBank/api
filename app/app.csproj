@@ -80,7 +80,8 @@
 		<Folder Include="Controllers\Operator\" />
 		<Folder Include="Portables\Operator\" />
 	</ItemGroup>
-	<Target Name="InstallHusky" AfterTargets="Restore" Condition="'$(HUSKY)' != '0'">
+	<!-- Git hooks: skip in CI/Docker (no .git / not wanted in images). Local dev: run restore from repo root so dotnet-tools.json is found. -->
+	<Target Name="InstallHusky" AfterTargets="Restore" Condition="'$(HUSKY)' != '0' AND '$(CI)' != 'true'">
 		<Exec Command="dotnet tool restore" StandardOutputImportance="Low" />
 		<Exec Command="dotnet husky install" StandardOutputImportance="Low" />
 	</Target>

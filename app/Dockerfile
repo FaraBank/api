@@ -12,6 +12,9 @@ EXPOSE 8081
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Debug
 ARG BUILD_TIMESTAMP=unknown
+# Skip git-hook tooling during image build (see app.csproj InstallHusky target).
+ENV CI=true
+ENV HUSKY=0
 WORKDIR /src
 RUN echo "Building at: $BUILD_TIMESTAMP"
 
@@ -21,6 +24,7 @@ RUN --mount=type=bind,source=.nuget,target=/nuget \
     dotnet restore "./app.csproj" && \
     dotnet nuget remove source LocalSource
 COPY ./app .
+COPY ./.editorconfig .
 RUN ls -ahlt
 WORKDIR "/src"
 RUN dotnet build "./app.csproj" -o /build
@@ -34,4 +38,4 @@ RUN dotnet publish "./app.csproj" -c $BUILD_CONFIGURATION -o /publish /p:UseAppH
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /publish .
-ENTRYPOINT ["dotnet", "Farabank.dll"]
+ENTRYPOINT ["dotnet", "app.dll"]

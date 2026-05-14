@@ -1,6 +1,19 @@
 $ErrorActionPreference = 'Stop'
 
-bash ./app/hash.sh ./app --exclude bin obj 
+# hash.sh must use LF line endings; CRLF (common on Windows) breaks bash ($'\r': command not found).
+$hashSh = Join-Path $PSScriptRoot 'app/hash.sh'
+$hashText = [IO.File]::ReadAllText($hashSh)
+$hashText = $hashText -replace "`r`n", "`n" -replace "`r", "`n"
+$utf8NoBom = New-Object System.Text.UTF8Encoding $false
+[IO.File]::WriteAllText($hashSh, $hashText, $utf8NoBom)
+
+bash ./app/hash.sh ./app --exclude bin obj
+
+docker rm -f fbpgdb
+docker rm -f fbpgmg
+docker rm -f fbapi
+docker rm -f fbfwy
+docker rm -f fbkc
 
 Remove-Item -Path ".nuget" -Recurse -Force
 

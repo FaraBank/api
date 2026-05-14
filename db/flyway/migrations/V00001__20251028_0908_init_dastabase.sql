@@ -8,66 +8,66 @@
 
 CREATE TABLE bank_account (
   id BIGINT PRIMARY KEY DEFAULT nextval('id'),
-  CreatedSeconds int8,
-  CreatedNanoseconds int4,
-  CreatedTimestamp timestamp,
-  UpdatedSeconds int8,
-  UpdatedNanoseconds int4,
-  UpdatedTimestamp timestamp,
+  balance_last_update_seconds int8,
+  balance_last_update_nanoseconds int4,
+  balance_last_update_timestamp timestamp,
+  created_seconds int8,
+  created_nanoseconds int4,
+  created_timestamp timestamp,
+  updated_seconds int8,
+  updated_nanoseconds int4,
+  updated_timestamp timestamp,
+  deleted_seconds int8,
+  deleted_nanoseconds int4,
+  deleted_timestamp timestamp,
   owner_id uuid,
   currency varchar(255),
   name varchar(255),
-  balance_signed decimal(19, 5),
-  balance_absolute decimal(19, 5),
+  balance_signed decimal(19,5),
+  balance_absolute decimal(19,5),
   number varchar(255),
   iban varchar(255),
   customer_id varchar(255),
   comment varchar(255),
-  BalanceLastUpdateSeconds int8,
-  BalanceLastUpdateNanoseconds int4,
-  BalanceLastUpdateTimestamp timestamp,
   bank_official_id int8,
   global_id uuid,
-  sync_forced boolean,
-  DeletedSeconds int8,
-  DeletedNanoseconds int4,
-  DeletedTimestamp timestamp
+  sync_forced boolean
 );
 
 
 CREATE TABLE bank_official (
   id BIGINT PRIMARY KEY DEFAULT nextval('id'),
-  CreatedSeconds int8,
-  CreatedNanoseconds int4,
-  CreatedTimestamp timestamp,
-  UpdatedSeconds int8,
-  UpdatedNanoseconds int4,
-  UpdatedTimestamp timestamp,
+  created_seconds int8,
+  created_nanoseconds int4,
+  created_timestamp timestamp,
+  updated_seconds int8,
+  updated_nanoseconds int4,
+  updated_timestamp timestamp,
+  deleted_seconds int8,
+  deleted_nanoseconds int4,
+  deleted_timestamp timestamp,
   name varchar(255),
   bic varchar(255),
   logo_id int8,
   global_id uuid,
-  sync_forced boolean,
-  DeletedSeconds int8,
-  DeletedNanoseconds int4,
-  DeletedTimestamp timestamp
+  sync_forced boolean
 );
 
 
 CREATE TABLE file (
   id BIGINT PRIMARY KEY DEFAULT nextval('id'),
-  CreatedSeconds int8,
-  CreatedNanoseconds int4,
-  CreatedTimestamp timestamp,
-  UpdatedSeconds int8,
-  UpdatedNanoseconds int4,
-  UpdatedTimestamp timestamp,
+  created_seconds int8,
+  created_nanoseconds int4,
+  created_timestamp timestamp,
+  updated_seconds int8,
+  updated_nanoseconds int4,
+  updated_timestamp timestamp,
+  deleted_seconds int8,
+  deleted_nanoseconds int4,
+  deleted_timestamp timestamp,
   path varchar(255),
   global_id uuid,
-  sync_forced boolean,
-  DeletedSeconds int8,
-  DeletedNanoseconds int4,
-  DeletedTimestamp timestamp
+  sync_forced boolean
 );
 
 

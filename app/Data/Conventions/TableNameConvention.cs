@@ -4,7 +4,7 @@ using No1.FaraBank.Api.Repos.Conventions;
 
 namespace No1.FaraBank.Api.Data.Conventions;
 
-public partial class TableNameConvention : IClassConvention
+public class TableNameConvention : IClassConvention
 {
 	public void Apply(IClassInstance instance)
 	{

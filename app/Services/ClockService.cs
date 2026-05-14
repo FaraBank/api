@@ -3,7 +3,7 @@ using NodaTime;
 
 namespace No1.FaraBank.Api.Services;
 
-public class CloakService : IClockContract
+public class ClockService : IClockContract
 {
 	Instant IClockContract.Now(string? usage) => SystemClock.Instance.GetCurrentInstant();
 }

@@ -7,7 +7,7 @@ namespace No1.FaraBank.Api.Controllers.Owner;
 
 [ApiController]
 [Route("[controller]")]
-public class BankAccountsOwnerController(IBankAccountContract bankAccountService, ILoggedInUserContract loggedInUserContract) : ControllerBase
+public class BankAccountsOwnerController(IBankAccountContract bankAccountService, ILoggedInUserContract loggedInUser) : ControllerBase
 {
 	[HttpGet]
 	[Authorize(Roles = "owner")]
@@ -20,6 +20,6 @@ public class BankAccountsOwnerController(IBankAccountContract bankAccountService
 	[HttpPost]
 	public Task<BankAccountOwnerPortable> Post(BankAccountOwnerInput input, CancellationToken cancellationToken = default)
 	{
-		return bankAccountService.Persist(loggedInUserContract.GetLoggedInUser()!.ID, input, cancellationToken);
+		return bankAccountService.Persist(loggedInUser.GetLoggedInUser()!.ID, input, cancellationToken);
 	}
 }

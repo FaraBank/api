@@ -1,6 +1,10 @@
+using Autofac;
+using Autofac.Extensions.DependencyInjection;
 using Microsoft.OpenApi.Models;
 using No1.FaraBank.Api.Config;
+using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Data.Repos;
+using No1.FaraBank.Api.Services;
 using Swashbuckle.AspNetCore.Filters;
 using System.Reflection;
 
@@ -17,7 +21,21 @@ public class Program
 		var builder = WebApplication.CreateBuilder(args);
 		var environment = builder.Environment;
 		var buildInstant = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyMetadataAttribute>()?.Value ?? "Undefined";
-		Console.WriteLine($"Starting in {environment.EnvironmentName} environment. Build data: {buildInstant}");
+		Console.WriteLine($"Starting in {environment.EnvironmentName} environment. Built at: {buildInstant}");
+
+		builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
+
+		// Configure Autofac-specific registrations. The AutofacServiceProviderFactory
+		// will automatically populate registrations from builder.Services; use
+		// ConfigureContainer to add or override registrations directly with Autofac.
+		builder.Host.ConfigureContainer<ContainerBuilder>(containerBuilder =>
+		{
+			// Example: register concrete types (scoped / per-request)
+			containerBuilder.RegisterType<ClockService>().AsSelf().As<IClockContract>().InstancePerLifetimeScope();
+			containerBuilder.RegisterAssemblyTypes(Assembly.GetExecutingAssembly()).Where(t => t.Name.EndsWith("Repo")).AsSelf();
+			containerBuilder.RegisterAssemblyTypes(Assembly.GetExecutingAssembly()).Where(t => t.Name.EndsWith("Service")).AsImplementedInterfaces();
+		});
+
 		var authConfig = AuthenticationExtendedConfig.Get(builder.Configuration);
 		builder.Services.AddEndpointsApiExplorer();
 		builder.Services.AddControllers();
@@ -74,7 +92,9 @@ public class Program
 
 		builder.Services.ConfigAuthentication(builder.Configuration);
 		builder.Services.AddNHibernate(builder.Configuration);
-		builder.Services.AddScoped(sp => new BankAccountRepo(sp.GetService<NHibernate.ISession>()!));
+
+		// Allow services to access the current HttpContext and User
+		builder.Services.AddHttpContextAccessor();
 
 		var app = builder.Build();
 

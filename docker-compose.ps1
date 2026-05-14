@@ -10,9 +10,10 @@ Copy-Item $env:NUGET_HOME/* .nuget/
 
 docker compose -f .\docker-compose.yml down -v
 
-$text = [IO.File]::ReadAllText("./db/pg/init.sh")
+$initSh = Join-Path $PSScriptRoot 'db/pg/init.sh'
+$text = [IO.File]::ReadAllText($initSh)
 $text = $text -replace "`r`n", "`n"
-[IO.File]::WriteAllText("./db/pg/init.sh", $text)
+[IO.File]::WriteAllText($initSh, $text)
 
 #docker builder prune -af
 #docker compose --progress plain -f .\docker-compose.yml build --no-cache --pull

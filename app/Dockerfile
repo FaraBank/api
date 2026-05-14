@@ -15,25 +15,23 @@ ARG BUILD_TIMESTAMP=unknown
 WORKDIR /src
 RUN echo "Building at: $BUILD_TIMESTAMP"
 
-COPY ["app/Farabank.csproj", ""]
+COPY ["app/app.csproj", ""]
 RUN --mount=type=bind,source=.nuget,target=/nuget \
     dotnet nuget add source /nuget --name LocalSource && \
-    dotnet restore "./Farabank.csproj" && \
+    dotnet restore "./app.csproj" && \
     dotnet nuget remove source LocalSource
 COPY ./app .
 RUN ls -ahlt
-RUN chmod +x ./hash.sh && ./hash.sh . --exclude bin obj
 WORKDIR "/src"
-RUN dotnet build "./Farabank.csproj" -o /build
+RUN dotnet build "./app.csproj" -o /build
 
 # This stage is used to publish the service project to be copied to the final stage
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Debug
-RUN dotnet publish "./Farabank.csproj" -c $BUILD_CONFIGURATION -o /publish /p:UseAppHost=false
+RUN dotnet publish "./app.csproj" -c $BUILD_CONFIGURATION -o /publish /p:UseAppHost=false
 
 # This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /publish .
-RUN sha256sum Farabank.dll
 ENTRYPOINT ["dotnet", "Farabank.dll"]

@@ -6,6 +6,7 @@ using NHibernate;
 using NHibernate.Cfg;
 using NHibernate.Dialect;
 using NHibernate.Driver;
+using NHibernate.Tool.hbm2ddl;
 using No1.FaraBank.Api.Data.Conventions;
 using No1.NHibernateNodaTime;
 
@@ -20,6 +21,24 @@ public static class NHibernateServiceExtensions
 		services.AddSingleton(databaseSettings);
 
 		var nhibernateConfig = NHibernateConfiguration(databaseSettings);
+
+		// Optionally print generated DDL to the application output without executing it.
+		// Enable by setting configuration key "NHibernate:PrintSchema" = true (e.g., in appsettings.Development.json)
+		if (databaseSettings.PrintSchema)
+		{
+			try
+			{
+				var schemaExport = new SchemaExport(nhibernateConfig);
+				schemaExport.SetDelimiter(";");
+
+				// script: write SQL to stdout, export: don't execute against DB, justDrop: false
+				schemaExport.Execute(useStdOut: true, execute: false, justDrop: false);
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine($"Failed to generate schema DDL: {ex}");
+			}
+		}
 
 		var sessionFactory = nhibernateConfig.BuildSessionFactory();
 		services.AddSingleton(sessionFactory);

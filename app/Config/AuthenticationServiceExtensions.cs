@@ -28,7 +28,7 @@ public static class AuthenticationServiceExtensions
 			{
 				ValidateIssuer = true,
 				ValidateAudience = true,
-				ValidAudiences = new[] { "SwaggerUI", "account" },
+				ValidAudiences = ["SwaggerUI", "account"],
 				ValidateLifetime = true,
 				ValidateIssuerSigningKey = true,
 				ClockSkew = TimeSpan.FromMinutes(5),

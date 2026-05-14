@@ -5,23 +5,76 @@
     NO MAXVALUE
     CACHE 1;
 
+
 CREATE TABLE bank_account (
-        id BIGINT PRIMARY KEY DEFAULT nextval('id'),
-        global_id UUID NOT NULL,
-        sync_forced boolean NOT NULL,
-        created TIMESTAMP WITH TIME ZONE NOT NULL,
-        updated TIMESTAMP WITH TIME ZONE NOT NULL,
-        deleted TIMESTAMP WITH TIME ZONE,
-        currency VARCHAR(3) NOT NULL,
-        name VARCHAR(255) NOT NULL,
-        balance_signed DECIMAL(19,4) NOT NULL,
-        balance_absolute DECIMAL(19,4) NOT NULL,
-        number VARCHAR(255) NOT NULL,
-        iban VARCHAR(26) NOT NULL,
-        customer_id VARCHAR(255) NOT NULL,
-        comment TEXT,
-        balance_last_update TIMESTAMP WITH TIME ZONE NULL,
-        bank_name VARCHAR(255) NOT NULL,
-        bic VARCHAR(255) NOT NULL,
-        bank_logo VARCHAR(255) NOT NULL
+  id BIGINT PRIMARY KEY DEFAULT nextval('id'),
+  CreatedSeconds int8,
+  CreatedNanoseconds int4,
+  CreatedTimestamp timestamp,
+  UpdatedSeconds int8,
+  UpdatedNanoseconds int4,
+  UpdatedTimestamp timestamp,
+  owner_id uuid,
+  currency varchar(255),
+  name varchar(255),
+  balance_signed decimal(19, 5),
+  balance_absolute decimal(19, 5),
+  number varchar(255),
+  iban varchar(255),
+  customer_id varchar(255),
+  comment varchar(255),
+  BalanceLastUpdateSeconds int8,
+  BalanceLastUpdateNanoseconds int4,
+  BalanceLastUpdateTimestamp timestamp,
+  bank_official_id int8,
+  global_id uuid,
+  sync_forced boolean,
+  DeletedSeconds int8,
+  DeletedNanoseconds int4,
+  DeletedTimestamp timestamp,
+  PRIMARY key (id)
 );
+
+
+CREATE TABLE bank_official (
+  id BIGINT PRIMARY KEY DEFAULT nextval('id'),
+  CreatedSeconds int8,
+  CreatedNanoseconds int4,
+  CreatedTimestamp timestamp,
+  UpdatedSeconds int8,
+  UpdatedNanoseconds int4,
+  UpdatedTimestamp timestamp,
+  name varchar(255),
+  bic varchar(255),
+  logo_id int8,
+  global_id uuid,
+  sync_forced boolean,
+  DeletedSeconds int8,
+  DeletedNanoseconds int4,
+  DeletedTimestamp timestamp,
+  PRIMARY key (id)
+);
+
+
+CREATE TABLE file (
+  id BIGINT PRIMARY KEY DEFAULT nextval('id'),
+  CreatedSeconds int8,
+  CreatedNanoseconds int4,
+  CreatedTimestamp timestamp,
+  UpdatedSeconds int8,
+  UpdatedNanoseconds int4,
+  UpdatedTimestamp timestamp,
+  path varchar(255),
+  global_id uuid,
+  sync_forced boolean,
+  DeletedSeconds int8,
+  DeletedNanoseconds int4,
+  DeletedTimestamp timestamp,
+  PRIMARY key (id)
+);
+
+
+ALTER TABLE bank_account add CONSTRAINT FK_98A5B8ED FOREIGN key (bank_official_id) REFERENCES bank_official;
+
+
+ALTER TABLE bank_official add CONSTRAINT FK_CDDDE635 FOREIGN key (logo_id) REFERENCES file;

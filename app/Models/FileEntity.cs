@@ -1,6 +1,8 @@
-﻿namespace No1.FaraBank.Api.Models;
+﻿using No1.FaraBank.Api.Models.ModelsCommons;
+
+namespace No1.FaraBank.Api.Models;
 
 public class FileEntity : EntityBase
 {
-	public string Path { get; set; } = string.Empty;
+	public virtual string Path { get; set; } = string.Empty;
 }

@@ -15,27 +15,22 @@ using No1.NHibernateNodaTime;
 /// </summary>
 public static class NHibernateServiceExtensions
 {
-	public static IServiceCollection AddNHibernate(this IServiceCollection services, IConfiguration configuration)
-	{
-		var databaseSettings = configuration.GetSection(nameof(NHibernateExtendedConfig)).Get<NHibernateExtendedConfig>()!;
+	public static IServiceCollection AddNHibernate(this IServiceCollection services, IConfiguration configuration) {
+		var databaseSettings = NHibernateExtendedConfig.Get(configuration);
 		services.AddSingleton(databaseSettings);
 
 		var nhibernateConfig = NHibernateConfiguration(databaseSettings);
 
 		// Optionally print generated DDL to the application output without executing it.
 		// Enable by setting configuration key "NHibernate:PrintSchema" = true (e.g., in appsettings.Development.json)
-		if (databaseSettings.PrintSchema)
-		{
-			try
-			{
+		if (databaseSettings.PrintSchema) {
+			try {
 				var schemaExport = new SchemaExport(nhibernateConfig);
 				schemaExport.SetDelimiter(";");
 
 				// script: write SQL to stdout, export: don't execute against DB, justDrop: false
 				schemaExport.Execute(useStdOut: true, execute: false, justDrop: false);
-			}
-			catch (Exception ex)
-			{
+			} catch (Exception ex) {
 				Console.WriteLine($"Failed to generate schema DDL: {ex}");
 			}
 		}
@@ -47,13 +42,11 @@ public static class NHibernateServiceExtensions
 		return services;
 	}
 
-	public static Configuration NHibernateConfiguration(NHibernateExtendedConfig databaseConfig)
-	{
+	public static Configuration NHibernateConfiguration(NHibernateExtendedConfig databaseConfig) {
 		var configuration = new Configuration();
 
 		// Base configuration
-		configuration.DataBaseIntegration(db =>
-		{
+		configuration.DataBaseIntegration(db => {
 			db.ConnectionString = databaseConfig.ConnectionString;
 			db.Dialect<PostgreSQL83Dialect>();
 			db.Driver<NpgsqlDriver>();
@@ -68,8 +61,7 @@ public static class NHibernateServiceExtensions
 		return fluentConfig.BuildConfiguration();
 	}
 
-	public static void AutoMapModel(MappingConfiguration m, string? mappingsExportFolder = null)
-	{
+	public static void AutoMapModel(MappingConfiguration m, string? mappingsExportFolder = null) {
 		var autoPersistenceModel = AutoMap
 			.AssemblyOf<Program>()
 			.Where(t => t.Name.EndsWith("Entity"))
@@ -82,8 +74,7 @@ public static class NHibernateServiceExtensions
 			.Conventions.EnableNodaTime()
 		;
 		var autoMappingsContainer = m.AutoMappings.Add(autoPersistenceModel);
-		if (!string.IsNullOrWhiteSpace(mappingsExportFolder))
-		{
+		if (!string.IsNullOrWhiteSpace(mappingsExportFolder)) {
 			Directory.CreateDirectory(mappingsExportFolder);
 			autoMappingsContainer.ExportTo(mappingsExportFolder);
 		}

@@ -1,4 +1,4 @@
-﻿using No1.FaraBank.Api.Global;
+﻿using No1.FaraBank.Api.Shared;
 
 namespace No1.FaraBank.Api.Contracts;
 

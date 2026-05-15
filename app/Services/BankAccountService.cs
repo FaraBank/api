@@ -9,12 +9,12 @@ namespace No1.FaraBank.Api.Services;
 
 public class BankAccountService(BankAccountRepo repo, IClockContract cloak, BankOfficialRepo bankOfficialRepo) : IBankAccountContract
 {
-	Task<Paged<BankAccountOwnerPortable>> IBankAccountContract.GetAccounts(Pagination<BankAccountEntity> pagination, CancellationToken cancellationToken)
+	Task<Paged<BankAccountOwnerPortable>> IBankAccountContract.GetAccountsAsync(Pagination<BankAccountEntity> pagination, CancellationToken cancellationToken)
 	{
 		throw new NotImplementedException();
 	}
 
-	async Task<BankAccountOwnerPortable> IBankAccountContract.Persist(Guid ownerId, BankAccountOwnerInput input, CancellationToken cancellationToken)
+	async Task<BankAccountOwnerPortable> IBankAccountContract.PersistAsync(Guid ownerId, BankAccountOwnerInput input, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(input);
 		var bankOfficial = bankOfficialRepo.GetBankByGlobalIdAsync(input.BankGlobalID);

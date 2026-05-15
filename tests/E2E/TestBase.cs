@@ -1,7 +1,5 @@
 ﻿using NHibernate;
-using NHibernate.Tool.hbm2ddl;
 using Npgsql;
-using System.Transactions;
 
 namespace tests.E2E;
 
@@ -12,15 +10,13 @@ public abstract class DatabaseTestBase
 	protected ITransaction Transaction;
 
 	[SetUp]
-	public void OpenSession()
-	{
+	public void OpenSession() {
 		Session = TestContainerSetup.SessionFactory.OpenSession();
 		Transaction = Session.BeginTransaction();
 	}
 
 	[TearDown]
-	public async Task ResetDatabase()
-	{
+	public async Task ResetDatabase() {
 		Transaction.Dispose();
 		Session.Close();
 		Session.Dispose();

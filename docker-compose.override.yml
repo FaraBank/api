@@ -1,7 +1,7 @@
 services:
   fbapi:
     environment:
-      - ASPNETCORE__ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=DockerDevelopment
       - ASPNETCORE_HTTP_PORTS=8080
     ports:
       - "8080"

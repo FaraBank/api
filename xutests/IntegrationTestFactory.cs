@@ -26,7 +26,15 @@ public class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLife
 
 	private async Task RunFlywayMigrationsAsync() {
 		// Path to your Flyway migration scripts (adjust accordingly)
-		string migrationPath = Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "..", "..", "YourWebProject", "db", "migration");
+		var migrationPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "..", "..", "db", "flyway", "migrations"));
+		if (Path.Exists(migrationPath)) {
+			Console.WriteLine($"Flyway migration path: `{migrationPath}`");
+			foreach (var migration in Directory.GetFiles(migrationPath)) {
+				Console.WriteLine($"Flyway migration `{migration}` found");
+			}
+		} else {
+			throw new Exception($"Flyway migration path `{migrationPath}` can't be found.");
+		}
 
 		var flywayContainer = new ContainerBuilder("flyway/flyway:11-alpine")
 			.WithBindMount(migrationPath, "/flyway/sql")
@@ -39,14 +47,16 @@ public class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLife
 			.WithCleanUp(true)
 			.Build();
 
+
 		await flywayContainer.StartAsync();
-		await flywayContainer.DisposeAsync(); // Stop and remove after migration
+		await flywayContainer.DisposeAsync();
 	}
 
 	protected override void ConfigureWebHost(IWebHostBuilder builder) {
 		builder.UseEnvironment("Xest");
 		builder.UseSetting("NHibernateExtendedConfig:ConnectionString", _dbContainer.GetConnectionString());
 	}
+
 	Task IAsyncLifetime.DisposeAsync() {
 		return Task.CompletedTask;
 	}

@@ -5,22 +5,18 @@ public class BankAccountServiceTests : DatabaseTestBase
 {
 
 	[SetUp]
-	public void SetUpRepo()
-	{
+	public void SetUpRepo() {
 	}
 
 	[Test]
-	public void Save_ShouldPersistCustomer()
-	{
+	public void Save_ShouldPersistCustomer() {
 	}
 
 	[Test]
-	public void GetAll_ShouldReturnOnlySavedEntities()
-	{
+	public void GetAll_ShouldReturnOnlySavedEntities() {
 	}
 
 	[Test]
-	public void Delete_ShouldRemoveCustomer()
-	{
+	public void Delete_ShouldRemoveCustomer() {
 	}
 }

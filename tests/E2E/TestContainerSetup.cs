@@ -21,8 +21,7 @@ public class TestContainerSetup
 	public static Respawner Respawner { get; private set; }
 
 	[OneTimeSetUp]
-	public async Task StartContainer()
-	{
+	public async Task StartContainer() {
 		Postgres = new PostgreSqlBuilder("postgres:16")
 			.WithImage("postgres:16-alpine")
 			.WithDatabase("testdb")
@@ -37,8 +36,7 @@ public class TestContainerSetup
 		await using var conn = new NpgsqlConnection(Postgres.GetConnectionString());
 		await conn.OpenAsync();
 
-		Respawner = await Respawner.CreateAsync(conn, new RespawnerOptions
-		{
+		Respawner = await Respawner.CreateAsync(conn, new RespawnerOptions {
 			DbAdapter = DbAdapter.Postgres,
 			SchemasToInclude = ["public"],
 			TablesToIgnore = [new Table("schema_migrations")]
@@ -46,14 +44,12 @@ public class TestContainerSetup
 	}
 
 	[OneTimeTearDown]
-	public async Task StopContainer()
-	{
+	public async Task StopContainer() {
 		SessionFactory?.Dispose();
 		await Postgres.DisposeAsync();
 	}
 
-	private static ISessionFactory BuildSessionFactory(string connectionString)
-	{
+	private static ISessionFactory BuildSessionFactory(string connectionString) {
 		// Configure NHibernate with AutoMapping and InstantCompositeUserType
 		var nhCfg = Fluently.Configure()
 			.Database(PostgreSQLConfiguration.Standard
@@ -62,8 +58,7 @@ public class TestContainerSetup
 				.FormatSql()
 			)
 			.Mappings(m => NHibernateServiceExtensions.AutoMapModel(m))
-			.ExposeConfiguration(cfg =>
-			{
+			.ExposeConfiguration(cfg => {
 				cfg.Properties[NHibernate.Cfg.Environment.PropertyUseReflectionOptimizer] = "false";
 				// Create schema
 				new SchemaExport(cfg).Create(true, true);

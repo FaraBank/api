@@ -3,11 +3,9 @@
 [System.Diagnostics.CodeAnalysis.SuppressMessage("StyleCop.CSharp.ReadabilityRules", "SA1128:Put constructor initializers on their own line", Justification = "Will be fixed in .editorconfig")]
 public class EntityNotFoundException<TEntity> : Exception
 {
-	public EntityNotFoundException(Guid globalId) : base($"Entity of type {typeof(TEntity).Name} with GlobalID: {globalId} could not be found")
-	{
+	public EntityNotFoundException(Guid globalId) : base($"Entity of type {typeof(TEntity).Name} with GlobalID: {globalId} could not be found") {
 	}
 
-	public EntityNotFoundException(long id) : base($"Entity of type {typeof(TEntity).Name} with ID: {id} could not be found")
-	{
+	public EntityNotFoundException(long id) : base($"Entity of type {typeof(TEntity).Name} with ID: {id} could not be found") {
 	}
 }

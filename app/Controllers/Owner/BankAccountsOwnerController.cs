@@ -11,15 +11,13 @@ public class BankAccountsOwnerController(IBankAccountContract bankAccountService
 {
 	[HttpGet]
 	[Authorize(Roles = "owner")]
-	public IEnumerable<BankAccountOwnerPortable> Get()
-	{
+	public IEnumerable<BankAccountOwnerPortable> Get() {
 		return [];
 	}
 
 	[Authorize(Roles = "owner")]
 	[HttpPost]
-	public Task<BankAccountOwnerPortable> Post(BankAccountOwnerInput input, CancellationToken cancellationToken = default)
-	{
+	public Task<BankAccountOwnerPortable> Post(BankAccountOwnerInput input, CancellationToken cancellationToken = default) {
 		return bankAccountService.PersistAsync(loggedInUser.GetLoggedInUser()!.ID, input, cancellationToken);
 	}
 }

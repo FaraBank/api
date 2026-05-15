@@ -13,16 +13,14 @@ public class BankOfficialsManagerController(IBankOfficialContract bankOfficialCo
 {
 	[HttpGet]
 	[Authorize(Roles = "manager")]
-	public async Task<Paged<BankOfficialManagerPortable>> Get(Pagination<BankOfficialEntity> pagination)
-	{
+	public async Task<Paged<BankOfficialManagerPortable>> Get(Pagination<BankOfficialEntity> pagination) {
 		ArgumentNullException.ThrowIfNull(pagination);
 		return await bankOfficialContract.PagedAsync(pagination);
 	}
 
 	[Authorize(Roles = "manager")]
 	[HttpPost]
-	public async Task<BankOfficialManagerPortable> Post(BankOfficialManagerInput input, CancellationToken cancellationToken = default)
-	{
+	public async Task<BankOfficialManagerPortable> Post(BankOfficialManagerInput input, CancellationToken cancellationToken = default) {
 		return await bankOfficialContract.PersistAsync(input, cancellationToken);
 	}
 }

@@ -8,18 +8,15 @@ namespace No1.FaraBank.Api.Data.Overrides;
 
 public class Overrides : IAutoMappingOverride<BankAccountEntity>, IAutoMappingOverride<BankOfficialEntity>, IAutoMappingOverride<FileEntity>
 {
-	void IAutoMappingOverride<BankAccountEntity>.Override(AutoMapping<BankAccountEntity> mapping)
-	{
+	void IAutoMappingOverride<BankAccountEntity>.Override(AutoMapping<BankAccountEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
-	void IAutoMappingOverride<BankOfficialEntity>.Override(AutoMapping<BankOfficialEntity> mapping)
-	{
+	void IAutoMappingOverride<BankOfficialEntity>.Override(AutoMapping<BankOfficialEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
-	void IAutoMappingOverride<FileEntity>.Override(AutoMapping<FileEntity> mapping)
-	{
+	void IAutoMappingOverride<FileEntity>.Override(AutoMapping<FileEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 }

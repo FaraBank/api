@@ -6,8 +6,7 @@ namespace No1.FaraBank.Api.Commons;
 
 public static class ServiceExtensionMethods
 {
-	public static Instant Now(this IClockContract clock, object? value, [CallerArgumentExpression(nameof(value))] string expression = "")
-	{
+	public static Instant Now(this IClockContract clock, object? value, [CallerArgumentExpression(nameof(value))] string expression = "") {
 		return clock.Now(expression);
 	}
 }

@@ -10,22 +10,18 @@ public class LoggedInUserService(IHttpContextAccessor httpContextAccessor) : ILo
 {
 	private LoggedInUser? loggedInUser;
 
-	LoggedInUser? ILoggedInUserContract.GetLoggedInUser()
-	{
-		if (this.loggedInUser.HasValue())
-		{
+	LoggedInUser? ILoggedInUserContract.GetLoggedInUser() {
+		if (this.loggedInUser.HasValue()) {
 			return this.loggedInUser;
 		}
 
 		var user = httpContextAccessor.HttpContext?.User;
-		if (user == null)
-		{
+		if (user == null) {
 			return null;
 		}
 
 		var isAuthenticated = user.Identity?.IsAuthenticated ?? false;
-		if (!isAuthenticated)
-		{
+		if (!isAuthenticated) {
 			return null;
 		}
 

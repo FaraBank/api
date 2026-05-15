@@ -20,8 +20,7 @@ public record BankAccountOwnerPortable(
 	string? Comment
 )
 {
-	public static BankAccountOwnerPortable New(BankAccountEntity bankAccount)
-	{
+	public static BankAccountOwnerPortable New(BankAccountEntity bankAccount) {
 		return new BankAccountOwnerPortable(
 			bankAccount.GlobalID,
 			bankAccount.SyncForced,

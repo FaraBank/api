@@ -9,20 +9,15 @@ namespace No1.FaraBank.Api.Services;
 
 public class BankOfficialService(BankOfficialRepo repo, IClockContract clock, IFileContract files) : IBankOfficialContract
 {
-	Task<Paged<BankOfficialManagerPortable>> IBankOfficialContract.PagedAsync(Pagination<BankOfficialEntity> pagination, CancellationToken cancellationToken)
-	{
+	Task<Paged<BankOfficialManagerPortable>> IBankOfficialContract.PagedAsync(Pagination<BankOfficialEntity> pagination, CancellationToken cancellationToken) {
 		throw new NotImplementedException();
 	}
 
-	async Task<BankOfficialManagerPortable> IBankOfficialContract.PersistAsync(BankOfficialManagerInput input, CancellationToken cancellationToken)
-	{
+	async Task<BankOfficialManagerPortable> IBankOfficialContract.PersistAsync(BankOfficialManagerInput input, CancellationToken cancellationToken) {
 		BankOfficialEntity bank;
-		if (input.GlobalID.HasValue)
-		{
+		if (input.GlobalID.HasValue) {
 			bank = (await repo.GetBankByGlobalIdAsync(input.GlobalID.Value)) ?? throw new EntityNotFoundException<BankOfficialEntity>(input.GlobalID.Value);
-		}
-		else
-		{
+		} else {
 			bank = new BankOfficialEntity() { Created = clock.Now("BankOfficialEntity.Created") };
 		}
 

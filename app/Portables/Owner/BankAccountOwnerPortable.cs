@@ -1,4 +1,4 @@
-﻿using No1.FaraBank.Api.Commons.Enums;
+﻿using No1.FaraBank.Api.Enums;
 using No1.FaraBank.Api.Models;
 using NodaTime;
 

@@ -1,4 +1,4 @@
-﻿namespace No1.FaraBank.Api.Commons.Enums;
+﻿namespace No1.FaraBank.Api.Enums;
 
 public enum Currency
 {

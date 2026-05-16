@@ -1,10 +1,10 @@
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using Microsoft.OpenApi.Models;
-using No1.FaraBank.Api.Commons;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Data.Repos;
+using No1.FaraBank.Api.LocalOnly;
 using No1.FaraBank.Api.Services;
 using Swashbuckle.AspNetCore.Filters;
 using System.Reflection;
@@ -31,7 +31,7 @@ public class Program
 
 		var authConfig = AuthenticationExtendedConfig.Get(builder.Configuration);
 		builder.Services.AddEndpointsApiExplorer();
-		builder.Services.AddControllers();
+		builder.Services.AddControllers().ConfigureApplicationPartManager(x => EnvironmentControllerFeatureProvider.Register(x, environment));
 		builder.Services.AddSwaggerGen(options => {
 			options.IncludeXmlComments(Assembly.GetExecutingAssembly());
 

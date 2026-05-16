@@ -2,7 +2,7 @@
 using NodaTime;
 using System.Runtime.CompilerServices;
 
-namespace No1.FaraBank.Api.Commons;
+namespace No1.FaraBank.Api.Extensions;
 
 public static class ServiceExtensionMethods
 {

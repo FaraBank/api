@@ -1,4 +1,4 @@
-﻿using No1.FaraBank.Api.Commons.Enums;
+﻿using No1.FaraBank.Api.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace No1.FaraBank.Api.Portables.Owner;

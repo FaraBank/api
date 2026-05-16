@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Cors.Infrastructure;
-using No1.FaraBank.Api.Commons;
+using No1.FaraBank.Api.Extensions;
 
 namespace No1.FaraBank.Api.Config;
 

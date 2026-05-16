@@ -39,6 +39,7 @@
 		<PackageReference Include="NodaTime" Version="3.2.2">
 			<TreatAsUsed>true</TreatAsUsed>
 		</PackageReference>
+		<PackageReference Include="No1.EnvBasedEndpoints" Version="1.0.0.0" />
 		<PackageReference Include="No1.NHibernateNodaTime" Version="1.2.0.0" />
 	</ItemGroup>
 

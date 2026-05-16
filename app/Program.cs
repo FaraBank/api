@@ -1,9 +1,9 @@
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using Microsoft.OpenApi.Models;
+using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
-using No1.FaraBank.Api.Data.Repos;
 using No1.FaraBank.Api.LocalOnly;
 using No1.FaraBank.Api.Services;
 using Swashbuckle.AspNetCore.Filters;

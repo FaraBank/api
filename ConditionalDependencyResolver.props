@@ -1,0 +1,21 @@
+<Project>
+  <Target Name="ResolveConditionalDependencies"
+          BeforeTargets="BeforeResolveReferences"
+          Condition="'@(ResolveConditionalDependency)' != ''">
+    <ItemGroup>
+      <ProjectReference Include="%(ResolveConditionalDependency.ProjectPath)"
+                        Condition="Exists('%(ResolveConditionalDependency.ProjectPath)')"/>
+      <PackageReference Include="%(ResolveConditionalDependency.Identity)"
+                        Version="%(ResolveConditionalDependency.Version)"
+                        Condition="!Exists('%(ResolveConditionalDependency.ProjectPath)')"/>
+    </ItemGroup>
+  </Target>
+  <Target Name="LogConditionalDependencyResolution" BeforeTargets="Build">
+    <Message Importance="high"
+             Text="[Dependency Resolution] %(ProjectReference.Identity) resolved to project"
+             Condition="'%(ProjectReference.ConditionalMessage)' != ''" />
+    <Message Importance="high"
+             Text="[Dependency Resolution] %(PackageReference.Identity)@%(PackageReference.Version) resolved to package"
+             Condition="'%(PackageReference.ConditionalMessage)' != ''" />
+  </Target>
+</Project>

@@ -26,5 +26,5 @@ public class BankAccountEntity : EntityBase
 
 	public virtual Instant? BalanceLastUpdate { get; set; }
 
-	public virtual BankOfficialEntity? BankOfficial { get; set; }
+	public virtual BankEnterpriseEntity? BankEnterprise { get; set; }
 }

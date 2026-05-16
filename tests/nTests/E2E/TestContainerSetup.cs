@@ -1,8 +1,10 @@
-﻿using FluentNHibernate.Cfg;
+﻿using DotNet.Testcontainers.Builders;
+using FluentNHibernate.Cfg;
 using FluentNHibernate.Cfg.Db;
 using NHibernate;
 using NHibernate.Tool.hbm2ddl;
 using No1.FaraBank.Api.Config;
+using No1.FaraBank.TestsCommons;
 using Npgsql;
 using Respawn;
 using Respawn.Graph;
@@ -31,6 +33,7 @@ public class TestContainerSetup
 			.Build();
 
 		await Postgres.StartAsync();
+		await SharedTestUtility.RunFlywayMigrationsAsync(Postgres.GetConnectionString());
 
 		SessionFactory = BuildSessionFactory(Postgres.GetConnectionString());
 		await using var conn = new NpgsqlConnection(Postgres.GetConnectionString());

@@ -3,6 +3,7 @@
   <Project Path="docker-compose.dcproj">
     <Build />
   </Project>
-  <Project Path="tests/nests.csproj" />
-  <Project Path="xutests/xests.csproj" />
+  <Project Path="tests/testsCommons/testsCommons.csproj"/>
+  <Project Path="tests/nTests/nTests.csproj" />
+  <Project Path="tests/xTests/xTests.csproj" />
 </Solution>

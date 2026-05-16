@@ -9,18 +9,19 @@ namespace No1.FaraBank.Api.Controllers.Manager;
 
 [ApiController]
 [Route("[controller]")]
-public class BankOfficialsManagerController(IBankOfficialContract bankOfficialContract) : ControllerBase
+[Authorize(Roles = "manager")]
+public class BankEnterpriseManagerController(IBankEnterpriseContract bankOfficialContract) : ControllerBase
 {
 	[HttpGet]
 	[Authorize(Roles = "manager")]
-	public async Task<Paged<BankOfficialManagerPortable>> Get(Pagination<BankOfficialEntity> pagination) {
+	public async Task<Paged<BankEnterpriseManagerPortable>> Get(Pagination<BankEnterpriseEntity> pagination) {
 		ArgumentNullException.ThrowIfNull(pagination);
 		return await bankOfficialContract.PagedAsync(pagination);
 	}
 
-	[Authorize(Roles = "manager")]
 	[HttpPost]
-	public async Task<BankOfficialManagerPortable> Post(BankOfficialManagerInput input, CancellationToken cancellationToken = default) {
+	[Authorize(Roles = "manager")]
+	public async Task<BankEnterpriseManagerPortable> Post(BankEnterpriseManagerInput input, CancellationToken cancellationToken = default) {
 		return await bankOfficialContract.PersistAsync(input, cancellationToken);
 	}
 }

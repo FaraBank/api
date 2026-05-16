@@ -7,7 +7,7 @@ using No1.FaraBank.Api.Portables.Owner;
 
 namespace No1.FaraBank.Api.Services;
 
-public class BankAccountService(BankAccountRepo repo, IClockContract cloak, BankOfficialRepo bankOfficialRepo) : IBankAccountContract
+public class BankAccountService(BankAccountRepo repo, IClockContract cloak, BankEnterpriseRepo bankOfficialRepo) : IBankAccountContract
 {
 	Task<Paged<BankAccountOwnerPortable>> IBankAccountContract.GetAccountsAsync(Pagination<BankAccountEntity> pagination, CancellationToken cancellationToken) {
 		throw new NotImplementedException();
@@ -15,7 +15,7 @@ public class BankAccountService(BankAccountRepo repo, IClockContract cloak, Bank
 
 	async Task<BankAccountOwnerPortable> IBankAccountContract.PersistAsync(Guid ownerId, BankAccountOwnerInput input, CancellationToken cancellationToken) {
 		ArgumentNullException.ThrowIfNull(input);
-		var bankOfficial = bankOfficialRepo.GetBankByGlobalIdAsync(input.BankGlobalID);
+		var bankEnterprise = bankOfficialRepo.GetBankByGlobalIdAsync(input.BankEnterpriseGlobalID);
 
 		BankAccountEntity? bankAccount;
 		if (input.GlobalID.HasValue) {
@@ -34,7 +34,7 @@ public class BankAccountService(BankAccountRepo repo, IClockContract cloak, Bank
 		bankAccount.Number = input.Number;
 		bankAccount.IBAN = input.IBAN;
 		bankAccount.Name = input.Name;
-		bankAccount.BankOfficial = (await bankOfficial) ?? throw new EntityNotFoundException<BankOfficialEntity>(input.BankGlobalID);
+		bankAccount.BankEnterprise = (await bankEnterprise) ?? throw new EntityNotFoundException<BankEnterpriseEntity>(input.BankEnterpriseGlobalID);
 		return BankAccountOwnerPortable.New(bankAccount);
 	}
 }

@@ -1,10 +1,13 @@
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Http.Json;
 using Microsoft.OpenApi.Models;
-using No1.FaraBank.Api.Commons;
+using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
-using No1.FaraBank.Api.Data.Repos;
+using No1.FaraBank.Api.Exceptions.Core;
+using No1.FaraBank.Api.LocalOnly;
 using No1.FaraBank.Api.Services;
 using Swashbuckle.AspNetCore.Filters;
 using System.Reflection;
@@ -22,6 +25,9 @@ public class Program
 		var buildInstant = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyMetadataAttribute>()?.Value ?? "Undefined";
 		Console.WriteLine($"Starting in {environment.EnvironmentName} environment. Built at: {buildInstant}");
 
+		var developmentConfig = DevelopmentConfig.Get(builder.Configuration);
+
+		// Atofac
 		builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 		builder.Host.ConfigureContainer<ContainerBuilder>(containerBuilder => {
 			containerBuilder.RegisterType<ClockService>().AsSelf().As<IClockContract>().InstancePerLifetimeScope();
@@ -29,9 +35,22 @@ public class Program
 			containerBuilder.RegisterAssemblyTypes(Assembly.GetExecutingAssembly()).Where(t => t.Name.EndsWith("Service")).AsImplementedInterfaces();
 		});
 
+		// Exception handling
+		builder.Services.AddProblemDetails(options => {
+			options.CustomizeProblemDetails = context => {
+				context.ProblemDetails.Instance = $"{context.HttpContext.Request.Method} {context.HttpContext.Request.Path}";
+				context.ProblemDetails.Extensions.TryAdd("traceId", context.HttpContext.TraceIdentifier);
+			};
+		});
+		builder.Services.Configure<JsonOptions>(options => options.SerializerOptions.WriteIndented = developmentConfig.FormatResponseJson);
+		builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+		// Authentication
 		var authConfig = AuthenticationExtendedConfig.Get(builder.Configuration);
 		builder.Services.AddEndpointsApiExplorer();
-		builder.Services.AddControllers();
+		builder.Services.AddControllers()
+			.AddJsonOptions(options => options.JsonSerializerOptions.WriteIndented = developmentConfig.FormatResponseJson)
+			.ConfigureApplicationPartManager(x => EnvironmentControllerFeatureProvider.Register(x, environment));
 		builder.Services.AddSwaggerGen(options => {
 			options.IncludeXmlComments(Assembly.GetExecutingAssembly());
 
@@ -79,6 +98,12 @@ public class Program
 		var app = builder.Build();
 
 		// Configure the HTTP request pipeline.
+		if (environment.IsDevelopment()) {
+			app.UseDeveloperExceptionPage();
+		}
+
+		app.UseExceptionHandler();
+
 		app.UseSwagger();
 		app.UseSwaggerUI(options => {
 			options.OAuthClientId(authConfig.ClientID);

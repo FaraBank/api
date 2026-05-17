@@ -1,7 +1,7 @@
 ﻿namespace tests.E2E.Tests;
 
 [TestFixture]
-public class BankAccountServiceTests : DatabaseTestBase
+public class BankAccountServiceTests : NUnitTestBase
 {
 
 	[SetUp]

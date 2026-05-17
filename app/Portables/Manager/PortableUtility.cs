@@ -6,7 +6,7 @@ public static class PortableUtility
 {
 	internal static FileManagerPortable New(this FileEntity file) => new(file.ID, file.GlobalID, file.Path);
 
-	internal static BankOfficialManagerPortable New(this BankOfficialEntity bank) => new(
+	internal static BankEnterpriseManagerPortable New(this BankEnterpriseEntity bank) => new(
 		bank.ID,
 		bank.GlobalID,
 		bank.Name,

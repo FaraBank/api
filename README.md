@@ -19,3 +19,13 @@ For more information, you can open related repo [https://github.com/behzadian/No
 
 # CORS testing
 CORS is one of the hardest easiest things to config in server side development. Hopefully asp.net has good support for it and I just added my own configuration class and then apply it. Also, I developed 2 tests to check for it.
+
+# Error handling
+Error handling is one of most important aspects of an application maintenance.
+
+In FaraBank I wanted erros to be:
+
+- Standard
+- Detailed & readable on development
+- Minimal and fast on production
+

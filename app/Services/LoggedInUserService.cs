@@ -1,6 +1,6 @@
-﻿using No1.FaraBank.Api.Commons;
-using No1.FaraBank.Api.Contracts;
+﻿using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Exceptions;
+using No1.FaraBank.Api.Extensions;
 using No1.FaraBank.Api.Shared;
 using System.Security.Claims;
 

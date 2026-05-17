@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 
-namespace No1.FaraBank.Api.Commons;
+namespace No1.FaraBank.Api.Extensions;
 
 public static class GeneralExtensionMethods
 {

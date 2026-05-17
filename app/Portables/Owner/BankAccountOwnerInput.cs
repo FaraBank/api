@@ -1,4 +1,4 @@
-﻿using No1.FaraBank.Api.Commons.Enums;
+﻿using No1.FaraBank.Api.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace No1.FaraBank.Api.Portables.Owner;
@@ -10,7 +10,7 @@ namespace No1.FaraBank.Api.Portables.Owner;
 /// <param name="Name">Can be null.</param>
 /// <param name="Number">Bank internal account number.</param>
 /// <param name="IBAN">Bank Account number.</param>
-/// <param name="BankGlobalID">Bank that holds the account.</param>
+/// <param name="BankEnterpriseGlobalID">Bank that holds the account.</param>
 /// <param name="Currency">Currency of Account.</param>
 /// <param name="CustomerID">CustomerID of account.</param>
 public record BankAccountOwnerInput(
@@ -19,6 +19,6 @@ public record BankAccountOwnerInput(
 	[StringLength(32)] string Number,
 	[StringLength(32)] string CustomerID,
 	[Required, StringLength(26), RegularExpression(@"\w{2}\d{24}")] string IBAN,
-	Guid BankGlobalID,
+	Guid BankEnterpriseGlobalID,
 	Currency Currency
 );

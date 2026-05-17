@@ -4,7 +4,7 @@ using Npgsql;
 namespace tests.E2E;
 
 [TestFixture]
-public abstract class DatabaseTestBase
+public abstract class NUnitTestBase
 {
 	protected ISession Session;
 	protected ITransaction Transaction;

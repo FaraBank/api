@@ -15,9 +15,9 @@ public class BankAccountsOwnerController(IBankAccountContract bankAccountService
 		return [];
 	}
 
-	[Authorize(Roles = "owner")]
 	[HttpPost]
+	[Authorize(Roles = "owner")]
 	public Task<BankAccountOwnerPortable> Post(BankAccountOwnerInput input, CancellationToken cancellationToken = default) {
-		return bankAccountService.PersistAsync(loggedInUser.GetLoggedInUser()!.ID, input, cancellationToken);
+		return bankAccountService.PersistAsync(loggedInUser.GetLoggedInUser()!.GlobalID, input, cancellationToken);
 	}
 }

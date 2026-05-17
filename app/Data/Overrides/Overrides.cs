@@ -6,13 +6,13 @@ using No1.NHibernateNodaTime;
 
 namespace No1.FaraBank.Api.Data.Overrides;
 
-public class Overrides : IAutoMappingOverride<BankAccountEntity>, IAutoMappingOverride<BankOfficialEntity>, IAutoMappingOverride<FileEntity>
+public class Overrides : IAutoMappingOverride<BankAccountEntity>, IAutoMappingOverride<BankEnterpriseEntity>, IAutoMappingOverride<FileEntity>
 {
 	void IAutoMappingOverride<BankAccountEntity>.Override(AutoMapping<BankAccountEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
-	void IAutoMappingOverride<BankOfficialEntity>.Override(AutoMapping<BankOfficialEntity> mapping) {
+	void IAutoMappingOverride<BankEnterpriseEntity>.Override(AutoMapping<BankEnterpriseEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 

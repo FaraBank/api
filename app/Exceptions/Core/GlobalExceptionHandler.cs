@@ -16,6 +16,7 @@ public class GlobalExceptionHandler(
 		var statusCode = exception switch {
 			BadHttpRequestException => StatusCodes.Status400BadRequest,
 			UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
+			HttpExceptionBase httpException => (int)httpException.Status,
 			_ => StatusCodes.Status500InternalServerError,
 		};
 

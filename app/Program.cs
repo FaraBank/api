@@ -1,8 +1,10 @@
 using Autofac;
+using Autofac.Core;
 using Autofac.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.OpenApi.Models;
+using NHibernate.Util;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
@@ -21,8 +23,10 @@ public class Program
 
 	public static void Main(string[] args) {
 		var builder = WebApplication.CreateBuilder(args);
+		ConfigurationManager configuration = builder.Configuration;
 		var environment = builder.Environment;
-		var buildInstant = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyMetadataAttribute>()?.Value ?? "Undefined";
+		var thisAssembly = Assembly.GetExecutingAssembly();
+		var buildInstant = thisAssembly.GetCustomAttribute<AssemblyMetadataAttribute>()?.Value ?? "Undefined";
 		Console.WriteLine($"Starting in {environment.EnvironmentName} environment. Built at: {buildInstant}");
 
 		var developmentConfig = DevelopmentConfig.Get(builder.Configuration);
@@ -31,8 +35,13 @@ public class Program
 		builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 		builder.Host.ConfigureContainer<ContainerBuilder>(containerBuilder => {
 			containerBuilder.RegisterType<ClockService>().AsSelf().As<IClockContract>().InstancePerLifetimeScope();
-			containerBuilder.RegisterAssemblyTypes(Assembly.GetExecutingAssembly()).Where(t => t.Name.EndsWith("Repo")).AsSelf();
-			containerBuilder.RegisterAssemblyTypes(Assembly.GetExecutingAssembly()).Where(t => t.Name.EndsWith("Service")).AsImplementedInterfaces();
+			var configTypes = thisAssembly.GetTypes().Where(t => t.Name.EndsWith("Config") && !t.IsAbstract && !t.IsInterface && t.IsClass);
+			foreach (var config in configTypes) {
+				containerBuilder.Register(_ => configuration.GetSection(config.Name).Get(config)!).AsSelf().SingleInstance();
+			}
+
+			containerBuilder.RegisterAssemblyTypes(thisAssembly).Where(t => t.Name.EndsWith("Repo")).AsSelf();
+			containerBuilder.RegisterAssemblyTypes(thisAssembly).Where(t => t.Name.EndsWith("Service")).AsImplementedInterfaces();
 		});
 
 		// Exception handling
@@ -52,7 +61,7 @@ public class Program
 			.AddJsonOptions(options => options.JsonSerializerOptions.WriteIndented = developmentConfig.FormatResponseJson)
 			.ConfigureApplicationPartManager(x => EnvironmentControllerFeatureProvider.Register(x, environment));
 		builder.Services.AddSwaggerGen(options => {
-			options.IncludeXmlComments(Assembly.GetExecutingAssembly());
+			options.IncludeXmlComments(thisAssembly);
 
 			options.OperationFilter<AddHeaderOperationFilter>("correlationId", "Correlation Id for the request", false);
 			options.OperationFilter<AddResponseHeadersFilter>(); // [SwaggerResponseHeader]

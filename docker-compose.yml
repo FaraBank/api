@@ -1,15 +1,15 @@
 services:
   pgdb:
     image: postgres:latest
-    container_name: fbpgdb
+    container_name: fb__pgdb
     restart: always
     environment:
       POSTGRES_USER: pg
       POSTGRES_PASSWORD: ${PGDB_PGUSR_PWD}
       POSTGRES_DB: pg
-      POSTGRES_FB_OWNER_PASSWORD: ${PGDB_FB_OWNER_PWD}
-      POSTGRES_FB_DDL_FLYWAY_PASSWORD: ${PGDB_FB_DDL_FLYWAY_PWD}
-      POSTGRES_FB_DML_API_PASSWORD: ${PGDB_FB_DML_API_PWD}
+      POSTGRES_fb__OWNER_PASSWORD: ${PGDB_fb__OWNER_PWD}
+      POSTGRES_fb__DDL_FLYWAY_PASSWORD: ${PGDB_fb__DDL_FLYWAY_PWD}
+      POSTGRES_fb__DML_API_PASSWORD: ${PGDB_fb__DML_API_PWD}
       POSTGRES_KC_OWNER_PASSWORD: ${PGDB_KC_PWD}
     volumes:
       - ./db/pg/init.sh:/docker-entrypoint-initdb.d/10-init-db.sh
@@ -21,7 +21,7 @@ services:
       retries: 5
   pgmg:
     image: dpage/pgadmin4:latest
-    container_name: fbpgmg
+    container_name: fb__pgmg
     ports:
       - "9998:80"
     depends_on:
@@ -39,15 +39,15 @@ services:
   
   flyway:
     image: flyway/flyway:latest
-    container_name: fbfwy
+    container_name: fb__fwy
     command: migrate
     depends_on:
       pgdb:
         condition: service_healthy
     environment:
       - FLYWAY_URL=jdbc:postgresql://pgdb:5432/fb
-      - FLYWAY_USER=fb_ddl_flyway
-      - FLYWAY_PASSWORD=${PGDB_FB_DDL_FLYWAY_PWD}
+      - FLYWAY_USER=fb__ddl_flyway
+      - FLYWAY_PASSWORD=${PGDB_fb__DDL_FLYWAY_PWD}
       - FLYWAY_SCHEMAS=public
       - FLYWAY_LOCATIONS=filesystem:/flyway/sql
       - FLYWAY_VALIDATE_MIGRATION_NAMING=true
@@ -56,7 +56,7 @@ services:
 
   auth:
     image: quay.io/keycloak/keycloak:23.0
-    container_name: fbkc
+    container_name: fb__kc
     command:
       - start-dev
       - --import-realm
@@ -86,53 +86,33 @@ services:
       timeout: 10s
       retries: 5
       start_period: 60s
-  
-  seq_hash_init:
-    image: datalust/seq:latest
-    container_name: seq_hash_init
-    entrypoint: ["sh", "-c"]
-    command: |
-      echo "$$(cat /run/secrets/seq_admin_password)" | seq config hash > /out/hash.txt
-    secrets:
-      - seq_admin_password
-    volumes:
-      - seq_init:/out
 
-  fbseq:
+  seq:
     image: datalust/seq:latest
-    container_name: fbseq
+    container_name: fb__seq
     restart: unless-stopped
-    # env_file:
-    #   - /var/run/seq/seq.env
     environment:
       - ACCEPT_EULA=Y
-      - SEQ_FIRSTRUN_ADMINUSERNAME=admin
-      #- SEQ_FIRSTRUN_ADMINPASSWORDHASH=QB0cJRn3CZoSQP6f5dUhrjOXsQOLfUr5gCK/KF9EIpwEe6S5J3l3wzhuyYnfnP7wu1wauHNhWwTKq8e0N5yAX12H/71Ia1LxXQeesgy9NYvr
-      - SEQ_FIRSTRUN_REQUIREAUTHENTICATIONFORHTTPINGESTION=False
+      - SEQ_FIRSTRUN_NOAUTHENTICATION=True
     ports:
       - "9997:80"      # Web UI on host port 9999
       - "5341:5341"    # Ingestion port (recommended to keep)
     volumes:
       - seqdata:/data
-      - seq_init:/var/run/seq
     healthcheck:
       test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost/api/diagnostics/status | grep -qE '200|401'"]
       interval: 5s
       timeout: 5s
       retries: 5
-    depends_on:
-      seq_hash_init:
-        condition: service_completed_successfully
 
-  fbseqcli:
+  seqcli:
     image: datalust/seqcli:latest
-    container_name: fbseqcli
+    container_name: fb__seqcli
     entrypoint: ["/bin/sh", "-c"]
     command:
-      - "echo \"password\" | /usr/bin/seqcli/seqcli apikey create -t 'FB' --token \"$(cat /run/secrets/seq_api_key)\" -s http://fbseq --connect-username admin --connect-password-stdin --permissions=Ingest"
-
+      - "/usr/bin/seqcli/seqcli apikey create -t 'FB' --token \"$(cat /run/secrets/seq_api_key)\" -s http://seq --permissions=Ingest"
     depends_on:
-      fbseq:
+      seq:
         condition: service_healthy
     restart: on-failure:5
     secrets:
@@ -142,14 +122,14 @@ services:
     build:
       context: .
       dockerfile: app/Dockerfile
-    container_name: fbapi
+    container_name: fb__api
     restart: always
     ports:
       - "10000:8080"
     depends_on:
       pgdb: 
         condition: service_healthy
-      fbseqcli: 
+      seqcli: 
         condition: service_completed_successfully
     environment:
       - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PGDB_FB_DML_API_PWD}
@@ -157,20 +137,19 @@ services:
       - AuthenticationExtendedConfig__PrivateUrl=http://auth:8080/realms/fb
       - ASPNETCORE_ENVIRONMENT=DockerDevelopment
       - Serilog__WriteTo__1__Name=Seq
-      - Serilog__WriteTo__1__Args__serverUrl=http://fbseq:5341
+      - Serilog__WriteTo__1__Args__serverUrl=http://seq:5341
       - Serilog__WriteTo__1__Args__apiKey=/run/secrets/seq_api_key
     secrets:
       - seq_api_key
 
 volumes:
   pgdata:
-    name: fbpgvl
+    name: fb__pgvl
   seqdata:
-    name: fbsqvl
-  seq_init:
+    name: fb__sqvl
 networks:
   default:
-    name: fbnet
+    name: fb__net
     driver: bridge  
 secrets:
   seq_admin_password:

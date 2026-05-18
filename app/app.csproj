@@ -28,6 +28,11 @@
 		<PackageReference Include="Npgsql" Version="9.0.4">
 			<TreatAsUsed>true</TreatAsUsed>
 		</PackageReference>
+		<PackageReference Include="Serilog" Version="4.3.1" />
+		<PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
+		<PackageReference Include="Serilog.Settings.Configuration" Version="10.0.0" />
+		<PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+		<PackageReference Include="Serilog.Sinks.Seq" Version="9.1.0" />
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.6">
 			<TreatAsUsed>true</TreatAsUsed>
 		</PackageReference>
@@ -76,10 +81,6 @@
 			<_Parameter1>BuildDate</_Parameter1>
 			<_Parameter2>$(BuildDate)</_Parameter2>
 		</AssemblyAttribute>
-	</ItemGroup>
-	<ItemGroup>
-		<Folder Include="Controllers\Operator\" />
-		<Folder Include="Portables\Operator\" />
 	</ItemGroup>
 	<!-- Git hooks: skip in CI/Docker (no .git / not wanted in images). Local dev: run restore from repo root so dotnet-tools.json is found. -->
 	<Target Name="InstallHusky" AfterTargets="Restore" Condition="'$(HUSKY)' != '0' AND '$(CI)' != 'true'">

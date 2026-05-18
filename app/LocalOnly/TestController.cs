@@ -10,7 +10,7 @@ namespace No1.FaraBank.Api.LocalOnly;
 [ApiController]
 [NonProduction]
 [AllowAnonymous]
-public class TestController : ControllerBase
+public class TestController(ILogger<TestController> logger) : ControllerBase
 {
 	[HttpGet(nameof(ThrowException))]
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S112:General or reserved exceptions should never be thrown", Justification = "Keep")]
@@ -19,7 +19,21 @@ public class TestController : ControllerBase
 	[HttpPost(nameof(InvalidModel))]
 	public SampleModel InvalidModel(SampleModel input) => input;
 
-	[HttpPost(nameof(InvalidQuery))]
-	[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S112:General or reserved exceptions should never be thrown", Justification = "Keep")]
-	public void InvalidQuery() => throw new Exception("Exception Message");
+	[HttpPost(nameof(LogTrace))]
+	public void LogTrace() => logger.LogTrace("LogTrace is being called");
+
+	[HttpPost(nameof(LogDebug))]
+	public void LogDebug() => logger.LogDebug("LogDebug is being called");
+
+	[HttpPost(nameof(LogInformation))]
+	public void LogInformation() => logger.LogInformation("LogInformation is being called");
+
+	[HttpPost(nameof(LogWarning))]
+	public void LogWarning() => logger.LogWarning("LogWarning is being called");
+
+	[HttpPost(nameof(LogError))]
+	public void LogError() => logger.LogError("LogError is being called");
+
+	[HttpPost(nameof(LogCritical))]
+	public void LogCritical() => logger.LogCritical("LogCritical is being called");
 }

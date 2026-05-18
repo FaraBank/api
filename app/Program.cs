@@ -9,8 +9,10 @@ using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Exceptions.Core;
+using No1.FaraBank.Api.Extensions;
 using No1.FaraBank.Api.LocalOnly;
 using No1.FaraBank.Api.Services;
+using Serilog;
 using Swashbuckle.AspNetCore.Filters;
 using System.Reflection;
 
@@ -24,10 +26,16 @@ public class Program
 	public static void Main(string[] args) {
 		var builder = WebApplication.CreateBuilder(args);
 		ConfigurationManager configuration = builder.Configuration;
+
+		Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateBootstrapLogger();
+
+		configuration.ProcessDockerSecretFile("Serilog:WriteTo:1:Args:apiKey");
+		builder.Services.AddSerilog((_, lc) => lc.ReadFrom.Configuration(configuration));
+
 		var environment = builder.Environment;
 		var thisAssembly = Assembly.GetExecutingAssembly();
 		var buildInstant = thisAssembly.GetCustomAttribute<AssemblyMetadataAttribute>()?.Value ?? "Undefined";
-		Console.WriteLine($"Starting in {environment.EnvironmentName} environment. Built at: {buildInstant}");
+		Log.Logger.Information("Starting in {Environment} environment. Built at: {BuildInstant} UTC", environment.EnvironmentName, buildInstant);
 
 		var developmentConfig = DevelopmentConfig.Get(builder.Configuration);
 
@@ -35,8 +43,7 @@ public class Program
 		builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 		builder.Host.ConfigureContainer<ContainerBuilder>(containerBuilder => {
 			containerBuilder.RegisterType<ClockService>().AsSelf().As<IClockContract>().InstancePerLifetimeScope();
-			var configTypes = thisAssembly.GetTypes().Where(t => t.Name.EndsWith("Config") && !t.IsAbstract && !t.IsInterface && t.IsClass);
-			foreach (var config in configTypes) {
+			foreach (var config in thisAssembly.GetTypes().Where(t => t.Name.EndsWith("Config") && !t.IsAbstract && !t.IsInterface && t.IsClass)) {
 				containerBuilder.Register(_ => configuration.GetSection(config.Name).Get(config)!).AsSelf().SingleInstance();
 			}
 
@@ -106,11 +113,7 @@ public class Program
 
 		var app = builder.Build();
 
-		// Configure the HTTP request pipeline.
-		if (environment.IsDevelopment()) {
-			app.UseDeveloperExceptionPage();
-		}
-
+		app.UseSerilogRequestLogging();
 		app.UseExceptionHandler();
 
 		app.UseSwagger();

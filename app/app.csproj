@@ -32,7 +32,6 @@
 		<PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
 		<PackageReference Include="Serilog.Settings.Configuration" Version="10.0.0" />
 		<PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
-		<PackageReference Include="Serilog.Sinks.Seq" Version="9.1.0" />
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.6">
 			<TreatAsUsed>true</TreatAsUsed>
 		</PackageReference>
@@ -46,6 +45,7 @@
 		</PackageReference>
 		<PackageReference Include="No1.EnvBasedEndpoints" Version="1.0.0.0" />
 		<PackageReference Include="No1.NHibernateNodaTime" Version="1.2.0.0" />
+		<!--<PackageReference Include="No1.DockerSecretsResolver" Version="1.0.1.0" />-->
 	</ItemGroup>
 
 	<ItemGroup>
@@ -81,6 +81,9 @@
 			<_Parameter1>BuildDate</_Parameter1>
 			<_Parameter2>$(BuildDate)</_Parameter2>
 		</AssemblyAttribute>
+	</ItemGroup>
+	<ItemGroup>
+	  <ProjectReference Include="..\..\..\libs\No1.DockerSecretsResolver\lib\lib.csproj" />
 	</ItemGroup>
 	<!-- Git hooks: skip in CI/Docker (no .git / not wanted in images). Local dev: run restore from repo root so dotnet-tools.json is found. -->
 	<Target Name="InstallHusky" AfterTargets="Restore" Condition="'$(HUSKY)' != '0' AND '$(CI)' != 'true'">

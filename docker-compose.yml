@@ -7,9 +7,9 @@ services:
       POSTGRES_USER: pg
       POSTGRES_PASSWORD: ${PGDB_PGUSR_PWD}
       POSTGRES_DB: pg
-      POSTGRES_fb__OWNER_PASSWORD: ${PGDB_fb__OWNER_PWD}
-      POSTGRES_fb__DDL_FLYWAY_PASSWORD: ${PGDB_fb__DDL_FLYWAY_PWD}
-      POSTGRES_fb__DML_API_PASSWORD: ${PGDB_fb__DML_API_PWD}
+      POSTGRES_FB_OWNER_PASSWORD: ${PGDB_FB_OWNER_PWD}
+      POSTGRES_FB_DDL_FLYWAY_PASSWORD: ${PGDB_FB_DDL_FLYWAY_PWD}
+      POSTGRES_FB_DML_API_PASSWORD: ${PGDB_FB_DML_API_PWD}
       POSTGRES_KC_OWNER_PASSWORD: ${PGDB_KC_PWD}
     volumes:
       - ./db/pg/init.sh:/docker-entrypoint-initdb.d/10-init-db.sh
@@ -87,37 +87,6 @@ services:
       retries: 5
       start_period: 60s
 
-  seq:
-    image: datalust/seq:latest
-    container_name: fb__seq
-    restart: unless-stopped
-    environment:
-      - ACCEPT_EULA=Y
-      - SEQ_FIRSTRUN_NOAUTHENTICATION=True
-    ports:
-      - "9997:80"      # Web UI on host port 9999
-      - "5341:5341"    # Ingestion port (recommended to keep)
-    volumes:
-      - seqdata:/data
-    healthcheck:
-      test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost/api/diagnostics/status | grep -qE '200|401'"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  seqcli:
-    image: datalust/seqcli:latest
-    container_name: fb__seqcli
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - "/usr/bin/seqcli/seqcli apikey create -t 'FB' --token \"$(cat /run/secrets/seq_api_key)\" -s http://seq --permissions=Ingest"
-    depends_on:
-      seq:
-        condition: service_healthy
-    restart: on-failure:5
-    secrets:
-      - seq_api_key
-
   fbapi:
     build:
       context: .
@@ -129,30 +98,16 @@ services:
     depends_on:
       pgdb: 
         condition: service_healthy
-      seqcli: 
-        condition: service_completed_successfully
     environment:
       - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PGDB_FB_DML_API_PWD}
       - AuthenticationExtendedConfig__PublicUrl=http://localhost:9999/realms/fb
       - AuthenticationExtendedConfig__PrivateUrl=http://auth:8080/realms/fb
       - ASPNETCORE_ENVIRONMENT=DockerDevelopment
-      - Serilog__WriteTo__1__Name=Seq
-      - Serilog__WriteTo__1__Args__serverUrl=http://seq:5341
-      - Serilog__WriteTo__1__Args__apiKey=/run/secrets/seq_api_key
-    secrets:
-      - seq_api_key
 
 volumes:
   pgdata:
     name: fb__pgvl
-  seqdata:
-    name: fb__sqvl
 networks:
   default:
     name: fb__net
     driver: bridge  
-secrets:
-  seq_admin_password:
-    file: ./.secrets/seq_admin_password
-  seq_api_key:
-    file: ./.secrets/seq_api_key

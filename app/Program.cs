@@ -5,12 +5,11 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.OpenApi.Models;
 using NHibernate.Util;
+using No1.DockerSecretsResolver;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Exceptions.Core;
-using No1.FaraBank.Api.Extensions;
-using No1.FaraBank.Api.LocalOnly;
 using No1.FaraBank.Api.Services;
 using Serilog;
 using Swashbuckle.AspNetCore.Filters;
@@ -20,6 +19,8 @@ namespace No1.FaraBank.Api;
 
 public class Program
 {
+	private static readonly string[] OAuth2Scopes = ["openid", "profile", "email"];
+
 	protected Program() {
 	}
 
@@ -27,9 +28,13 @@ public class Program
 		var builder = WebApplication.CreateBuilder(args);
 		ConfigurationManager configuration = builder.Configuration;
 
-		Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateBootstrapLogger();
+		using var loggerFactory = LoggerFactory.Create(logging => {
+			logging.ClearProviders();
+			logging.AddConsole();
+			logging.SetMinimumLevel(LogLevel.Trace);
+		});
 
-		configuration.ProcessDockerSecretFile("Serilog:WriteTo:1:Args:apiKey");
+		configuration.ProcessDockerSecrets(false, loggerFactory);
 		builder.Services.AddSerilog((_, lc) => lc.ReadFrom.Configuration(configuration));
 
 		var environment = builder.Environment;
@@ -99,7 +104,7 @@ public class Program
 							Id = "oauth2",
 						},
 					},
-					new[] { "openid", "profile", "email" }
+					OAuth2Scopes
 				},
 			});
 		});

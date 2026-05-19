@@ -26,7 +26,6 @@ RUN --mount=type=bind,source=.nuget,target=/nuget \
 COPY ./app .
 COPY ./.editorconfig .
 RUN ls -ahlt
-WORKDIR "/src"
 RUN dotnet build "./app.csproj" -o /build
 
 # This stage is used to publish the service project to be copied to the final stage
@@ -37,5 +36,11 @@ RUN dotnet publish "./app.csproj" -c $BUILD_CONFIGURATION -o /publish /p:UseAppH
 # This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
 FROM base AS final
 WORKDIR /app
+
+USER root
+COPY dc/os/root-ca.crt /usr/local/share/ca-certificates/root-ca.crt
+RUN update-ca-certificates
+
+USER app
 COPY --from=publish /publish .
 ENTRYPOINT ["dotnet", "app.dll"]

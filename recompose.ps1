@@ -9,11 +9,7 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 
 bash ./app/hash.sh ./app --exclude bin obj
 
-docker rm -f fbpgdb
-docker rm -f fbpgmg
-docker rm -f fbapi
-docker rm -f fbfwy
-docker rm -f fbkc
+./decompose.ps1
 
 Remove-Item -Path ".nuget" -Recurse -Force
 

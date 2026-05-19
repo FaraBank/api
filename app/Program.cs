@@ -9,11 +9,15 @@ using No1.DockerSecretsResolver;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
+using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Exceptions.Core;
 using No1.FaraBank.Api.Services;
 using Serilog;
+using Serilog.Core;
 using Swashbuckle.AspNetCore.Filters;
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 
 namespace No1.FaraBank.Api;
 
@@ -24,22 +28,27 @@ public class Program
 	protected Program() {
 	}
 
+	[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S125:Sections of code should not be commented out", Justification = ">")]
 	public static void Main(string[] args) {
 		var builder = WebApplication.CreateBuilder(args);
 		ConfigurationManager configuration = builder.Configuration;
 
 		using var loggerFactory = LoggerFactory.Create(logging => {
+			// logging.AddConfiguration()
 			logging.ClearProviders();
 			logging.AddConsole();
 			logging.SetMinimumLevel(LogLevel.Trace);
 		});
 
-		configuration.ProcessDockerSecrets(false, loggerFactory);
-		builder.Services.AddSerilog((_, lc) => lc.ReadFrom.Configuration(configuration));
+		// configuration.ProcessDockerSecrets(false, loggerFactory);
+		Serilog.Debugging.SelfLog.Enable(msg => Console.WriteLine("SERILOG ERROR: " + msg));
+		Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(configuration).CreateLogger();
+		builder.Host.UseSerilog();
 
 		var environment = builder.Environment;
 		var thisAssembly = Assembly.GetExecutingAssembly();
 		var buildInstant = thisAssembly.GetCustomAttribute<AssemblyMetadataAttribute>()?.Value ?? "Undefined";
+		Console.WriteLine($"Starting in {environment.EnvironmentName} environment. Built at: {buildInstant} UTC");
 		Log.Logger.Information("Starting in {Environment} environment. Built at: {BuildInstant} UTC", environment.EnvironmentName, buildInstant);
 
 		var developmentConfig = DevelopmentConfig.Get(builder.Configuration);

@@ -19,6 +19,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - fb__net
   pgmg:
     image: dpage/pgadmin4:latest
     container_name: fb__pgmg
@@ -36,6 +38,8 @@ services:
       - ./db/pg/srv.json:/tmp/servers.template.json:ro
       - ./db/pg/srv.sh:/srv.sh:ro
     entrypoint: ["/bin/sh", "/srv.sh"]
+    networks:
+      - fb__net
   
   flyway:
     image: flyway/flyway:latest
@@ -47,12 +51,14 @@ services:
     environment:
       - FLYWAY_URL=jdbc:postgresql://pgdb:5432/fb
       - FLYWAY_USER=fb__ddl_flyway
-      - FLYWAY_PASSWORD=${PGDB_fb__DDL_FLYWAY_PWD}
+      - FLYWAY_PASSWORD=${PGDB_FB_DDL_FLYWAY_PWD}
       - FLYWAY_SCHEMAS=public
       - FLYWAY_LOCATIONS=filesystem:/flyway/sql
       - FLYWAY_VALIDATE_MIGRATION_NAMING=true
     volumes:
       - ./db/flyway/migrations:/flyway/sql
+    networks:
+      - fb__net
 
   auth:
     image: quay.io/keycloak/keycloak:23.0
@@ -86,8 +92,79 @@ services:
       timeout: 10s
       retries: 5
       start_period: 60s
+    networks:
+      - fb__net
 
-  fbapi:
+  opensearch:
+    image: opensearchproject/opensearch:3.6.0
+    container_name: fb__os_engine
+    environment:
+      - discovery.type=single-node
+      - bootstrap.memory_lock=true
+      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+      #- DISABLE_INSTALL_DEMO_CONFIG=false        # ← مهم: دمو سرتیفیکیت نصب شود
+      - plugins.security.disabled=false
+      - plugins.security.ssl.http.enabled=true
+      - plugins.security.ssl.http.pemcert_filepath=certs/opensearch.pem
+      - plugins.security.ssl.http.pemkey_filepath=certs/opensearch.key
+      - plugins.security.ssl.http.pemtrustedcas_filepath=certs/root-ca.pem
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - osdata:/usr/share/opensearch/data
+      - ./dc/os/opensearch.pem:/usr/share/opensearch/config/certs/opensearch.pem
+      - ./dc/os/opensearch.key:/usr/share/opensearch/config/certs/opensearch.key
+      - ./dc/os/root-ca.pem:/usr/share/opensearch/config/certs/root-ca.pem
+    secrets:
+      - opensearch_admin_password
+    ports:
+      - "9996:9200"
+      - "9995:9600"
+    entrypoint: 
+      - /bin/sh
+      - -c
+      - |
+        PASSWORD=$$(cat /run/secrets/opensearch_admin_password) && 
+        export OPENSEARCH_INITIAL_ADMIN_PASSWORD=$$PASSWORD && 
+        exec /usr/share/opensearch/opensearch-docker-entrypoint.sh
+    healthcheck:
+      test: ["CMD", "curl", "-u", "admin:$(cat /run/secrets/opensearch_admin_password)", "-k", "https://localhost:9200"]
+      interval: 30s
+      timeout: 10s
+      retries: 12
+      start_period: 60s
+    networks:
+      - fb__net
+
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:3.6.0
+    container_name: fb__os_dashboards
+    ports:
+      - "9997:5601"
+    environment:
+      - OPENSEARCH_HOSTS=https://opensearch:9200
+      - OPENSEARCH_USERNAME=admin
+      - OPENSEARCH_PASSWORD=TLEtsi2B21a-PP2s
+
+      - DISABLE_SECURITY_DASHBOARDS_PLUGIN=false
+      - SERVER_SSL_ENABLED=false
+      - OPENSEARCH_SSL_VERIFICATIONMODE=none
+      - OPENSEARCH_SECURITY_ENABLED=true
+      - OPENSEARCH_REQUESTHEADERSALLOWLIST=Authorization
+    # secrets:
+    #   - opensearch_admin_password
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    networks:
+      - fb__net
+
+  api:
     build:
       context: .
       dockerfile: app/Dockerfile
@@ -98,16 +175,39 @@ services:
     depends_on:
       pgdb: 
         condition: service_healthy
+    volumes:
+      - ./dc/os/root-ca.pem:/root-ca.pem
     environment:
       - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PGDB_FB_DML_API_PWD}
       - AuthenticationExtendedConfig__PublicUrl=http://localhost:9999/realms/fb
       - AuthenticationExtendedConfig__PrivateUrl=http://auth:8080/realms/fb
       - ASPNETCORE_ENVIRONMENT=DockerDevelopment
 
+      # -----------------------------
+      # OpenSearch / Serilog settings
+      # -----------------------------
+      - Serilog__WriteTo__1__Name=OpenSearch
+      - Serilog__WriteTo__1__Args__nodeUris=https://opensearch:9200
+      - Serilog__WriteTo__1__Args__indexFormat=fb-api-logs-{0:yyyy.MM.dd}
+      - Serilog__WriteTo__1__Args__username=admin
+      - Serilog__WriteTo__1__Args__password=${OPENSEARCH_ADMIN_PASSWORD}
+      - Serilog__WriteTo__1__Args__emitEventFailure=WriteToSelfLog
+      - Serilog__WriteTo__1__Args__autoRegisterTemplate=true
+      - Serilog__WriteTo__1__Args__modifyConnectionSettings=true
+      - Serilog__WriteTo__1__Args__connectionConfiguration__ServerCertificateValidationCallback=Disable
+      - Serilog__WriteTo__1__Args__connectionConfiguration__SkipCertificateValidation=true
+      - Serilog__WriteTo__1__Args__connectionConfiguration__ThrowExceptions=true
+    networks:
+      - fb__net
+
 volumes:
   pgdata:
     name: fb__pgvl
+  osdata:
+    name: fb__osvl
 networks:
-  default:
-    name: fb__net
-    driver: bridge  
+  fb__net:
+    driver: bridge
+secrets:
+  opensearch_admin_password:
+    file: ./.secrets/opensearch_admin_password

@@ -1,10 +1,9 @@
 <Solution>
-  <Project Path="../../libs/No1.DockerSecretsResolver/lib/lib.csproj" />
   <Project Path="app/app.csproj" />
   <Project Path="docker-compose.dcproj">
     <Build />
   </Project>
-  <Project Path="tests/testsCommons/testsCommons.csproj" />
   <Project Path="tests/nTests/nTests.csproj" />
+  <Project Path="tests/testsCommons/testsCommons.csproj" />
   <Project Path="tests/xTests/xTests.csproj" />
 </Solution>

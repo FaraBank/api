@@ -28,19 +28,17 @@ public class Program
 	protected Program() {
 	}
 
-	[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S125:Sections of code should not be commented out", Justification = ">")]
 	public static void Main(string[] args) {
 		var builder = WebApplication.CreateBuilder(args);
 		ConfigurationManager configuration = builder.Configuration;
 
 		using var loggerFactory = LoggerFactory.Create(logging => {
-			// logging.AddConfiguration()
+			logging.AddConfiguration(configuration);
 			logging.ClearProviders();
 			logging.AddConsole();
 			logging.SetMinimumLevel(LogLevel.Trace);
 		});
 
-		// configuration.ProcessDockerSecrets(false, loggerFactory);
 		Serilog.Debugging.SelfLog.Enable(msg => Console.WriteLine("SERILOG ERROR: " + msg));
 		Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(configuration).CreateLogger();
 		builder.Host.UseSerilog();

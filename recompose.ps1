@@ -29,3 +29,4 @@ $text = $text -replace "`r`n", "`n"
 docker compose build --progress=plain --no-cache --pull --build-arg BUILD_TIMESTAMP=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") 
 
 docker compose -f .\docker-compose.yml up -d
+docker logs -f fb__api

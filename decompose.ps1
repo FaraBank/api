@@ -16,4 +16,4 @@ docker network inspect $net --format '{{range $id, $c := .Containers}}{{println 
 ForEach-Object { docker rm -f $_ }
 docker network rm $net
 
-docker ps -a
+docker ps -a --format "{{.Names}}"

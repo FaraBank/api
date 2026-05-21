@@ -75,7 +75,8 @@
 		</PackageReference>
 	</ItemGroup>
 	<PropertyGroup>
-		<BuildDate>$([System.DateTime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss'))</BuildDate>
+		<BuildInstant>$([System.DateTime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss'))</BuildInstant>
+		<BuildHash>$(BUILD_HASH)</BuildHash>
 	</PropertyGroup>
 	<ItemGroup>
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">

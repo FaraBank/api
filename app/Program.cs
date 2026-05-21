@@ -83,7 +83,7 @@ public class Program
 		builder.Services.AddSwaggerGen(options => {
 			options.SwaggerDoc("v1", new OpenApiInfo {
 				Title = "FaraBank",
-				Description = $"{buildHash}@{buildInstant}",
+				Description = $"Built at {buildInstant} (UTC). Build hash: {buildHash}",
 			});
 			options.IncludeXmlComments(thisAssembly);
 

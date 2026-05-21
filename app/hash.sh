@@ -1,52 +1,75 @@
 #!/bin/bash
 
-# Parse arguments
-paths=()
-excludes=()
-exclude_mode=false
-
-for arg in "$@"; do
-    if [[ "$arg" == "--exclude" ]]; then
-        exclude_mode=true
-    elif [[ "$exclude_mode" == true ]]; then
-        excludes+=("$arg")
-    else
-        paths+=("$arg")
-    fi
-done
-
-if [ ${#paths[@]} -eq 0 ]; then
-    paths=(".")
+# Prevent sourcing
+if [[ "${BASH_SOURCE[0]}" != "${0}" ]]; then
+    echo "ERROR: Do not source this script. Use: bash $0"
+    exit 1
 fi
-
-echo "=== Files in hashing order ==="
-echo ""
-
-exclude_args=()
-for exclude in "${excludes[@]}"; do
-    exclude_args+=(-not -path "*/$exclude/*" -not -path "*/$exclude")
-done
 
 export LC_ALL=C
 
-# Create temp file to store hashes
+ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+echo "Root directory: $ROOT_DIR"
+echo ""
+echo "=== Files in hashing order ==="
+echo ""
+
 temp_file=$(mktemp)
 
-# Get all files with their basename, sort by basename, then hash
-find "${paths[@]}" -type f "${exclude_args[@]}" -print0 | while IFS= read -r -d '' file; do
+declare -a file_list=()
+
+# ====================== Collect Files ======================
+
+while IFS= read -r -d '' file; do
+    file_list+=("$file")
+done < <(
+    find "$ROOT_DIR" \
+        \( -path '*/bin/*' -o -path '*/obj/*' \) -prune -o \
+        -type f \
+        \( -name '*.cs' -o -name '*.csproj' \) \
+        -print0
+)
+
+# Add only root-level .slnx files
+while IFS= read -r -d '' file; do
+    file_list+=("$file")
+done < <(
+    find "$ROOT_DIR" \
+        -maxdepth 1 \
+        -type f \
+        -name '*.slnx' \
+        -print0
+)
+
+echo "Found ${#file_list[@]} matching files"
+echo ""
+
+# ====================== Hash Files ======================
+
+printf '%s\n' "${file_list[@]}" | sort | while read -r file; do
     filename=$(basename "$file")
-    echo "$filename|$file"
-done | sort -t'|' -k1,1 | while IFS='|' read -r filename fullpath; do
-    hash=$(sha256sum "$fullpath" | awk '{print $1}')
-    echo -e "$hash\t$filename"
+    hash=$(sha256sum "$file" | awk '{print $1}')
+
+    relative_path="${file#$ROOT_DIR/}"
+
+    echo "HASH: $hash"
+    echo "FILE: $filename"
+    echo "PATH: $relative_path"
+    echo "--------------------------------------------------"
+
     echo "$hash" >> "$temp_file"
 done
 
 echo ""
 echo "=== Generating final hash ==="
-final_hash=$(sha256sum "$temp_file" | awk '{print $1}')
 
-echo ""
+final_hash=$(sha256sum "$temp_file" | awk '{print $1}' | cut -c1-48)
+
 echo "Final combined hash: $final_hash"
 
+export BUILD_HASH="$final_hash"
+
 rm -f "$temp_file"
+
+echo "BUILD_HASH=$final_hash"

@@ -11,12 +11,13 @@ EXPOSE 8081
 # This stage is used to build the service project
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Debug
-ARG BUILD_TIMESTAMP=unknown
+ARG BUILD_INSTANT=unknown
+ARG BUILD_HASH=unknown
 # Skip git-hook tooling during image build (see app.csproj InstallHusky target).
 ENV CI=true
 ENV HUSKY=0
 WORKDIR /src
-RUN echo "Building at: $BUILD_TIMESTAMP"
+RUN echo "Building $BUILD_HASH at: $BUILD_INSTANT"
 
 COPY ["app/app.csproj", ""]
 RUN --mount=type=bind,source=.nuget,target=/nuget \

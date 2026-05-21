@@ -26,7 +26,7 @@ $text = $text -replace "`r`n", "`n"
 
 #docker builder prune -af
 #docker compose --progress plain -f .\docker-compose.yml build --no-cache --pull
-docker compose build --progress=plain --no-cache --pull --build-arg BUILD_TIMESTAMP=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") 
+docker compose build --progress=plain --no-cache --pull --build-arg BUILD_INSTANT=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") --build-arg BUILD_HASHSTAMP="HASHVAL"
 
 docker compose -f .\docker-compose.yml up -d
 docker logs -f fb__api

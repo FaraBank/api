@@ -46,7 +46,7 @@
 		</PackageReference>
 		<PackageReference Include="No1.EnvBasedEndpoints" Version="1.0.0.0" />
 		<PackageReference Include="No1.NHibernateNodaTime" Version="1.2.0.0" />
-		<PackageReference Include="No1.DockerSecretsResolver" Version="1.0.1.0" />
+		<PackageReference Include="No1.DockerSecretsResolver" Version="1.0.1.1" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -79,8 +79,12 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-			<_Parameter1>BuildDate</_Parameter1>
-			<_Parameter2>$(BuildDate)</_Parameter2>
+			<_Parameter1>BuildInstant</_Parameter1>
+			<_Parameter2>$(BuildInstant)</_Parameter2>
+		</AssemblyAttribute>
+		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+			<_Parameter1>BuildHash</_Parameter1>
+			<_Parameter2>$(BuildHash)</_Parameter2>
 		</AssemblyAttribute>
 	</ItemGroup>
 	<!-- Git hooks: skip in CI/Docker (no .git / not wanted in images). Local dev: run restore from repo root so dotnet-tools.json is found. -->

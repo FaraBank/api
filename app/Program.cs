@@ -45,7 +45,8 @@ public class Program
 
 		var environment = builder.Environment;
 		var thisAssembly = Assembly.GetExecutingAssembly();
-		var buildInstant = thisAssembly.GetCustomAttribute<AssemblyMetadataAttribute>()?.Value ?? "Undefined";
+		var buildInstant = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildInstant"))?.Value ?? "Undefined";
+		var buildHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildHash"))?.Value ?? "Undefined";
 		Console.WriteLine($"Starting in {environment.EnvironmentName} environment. Built at: {buildInstant} UTC");
 		Log.Logger.Information("Starting in {Environment} environment. Built at: {BuildInstant} UTC", environment.EnvironmentName, buildInstant);
 
@@ -80,6 +81,10 @@ public class Program
 			.AddJsonOptions(options => options.JsonSerializerOptions.WriteIndented = developmentConfig.FormatResponseJson)
 			.ConfigureApplicationPartManager(x => EnvironmentControllerFeatureProvider.Register(x, environment));
 		builder.Services.AddSwaggerGen(options => {
+			options.SwaggerDoc("v1", new OpenApiInfo {
+				Title = "FaraBank",
+				Description = $"{buildHash}@{buildInstant}",
+			});
 			options.IncludeXmlComments(thisAssembly);
 
 			options.OperationFilter<AddHeaderOperationFilter>("correlationId", "Correlation Id for the request", false);

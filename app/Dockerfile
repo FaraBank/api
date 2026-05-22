@@ -38,10 +38,5 @@ RUN dotnet publish "./app.csproj" -c $BUILD_CONFIGURATION -o /publish /p:UseAppH
 FROM base AS final
 WORKDIR /app
 
-USER root
-COPY dc/os/root-ca.crt /usr/local/share/ca-certificates/root-ca.crt
-RUN update-ca-certificates
-
-USER app
 COPY --from=publish /publish .
 ENTRYPOINT ["dotnet", "app.dll"]

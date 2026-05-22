@@ -138,8 +138,6 @@ services:
         condition: service_healthy
       os:
         condition: service_healthy
-    volumes:
-      - ./dc/os/root-ca.pem:/root-ca.pem
     environment:
       - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PGDB_FB_DML_API_PWD}
       - AuthenticationExtendedConfig__PublicUrl=http://localhost:9999/realms/fb

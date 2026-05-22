@@ -48,6 +48,13 @@
 		<PackageReference Include="No1.NHibernateNodaTime" Version="1.2.0.0" />
 		<PackageReference Include="No1.DockerSecretsResolver" Version="1.0.1.1" />
 	</ItemGroup>
+	<ItemGroup Condition="'$(IsTestProject)' == 'true'">
+		<PackageReference Include="No1.SerilogTestSink" Version="1.0.0.1" />
+	</ItemGroup>
+	<ItemGroup>
+		<InternalsVisibleTo Include="xTests" />
+	</ItemGroup>
+
 
 	<ItemGroup>
 		<!-- Microsoft Code Analysis -->

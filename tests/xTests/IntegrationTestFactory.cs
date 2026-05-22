@@ -6,7 +6,7 @@ using No1.FaraBank.Api;
 using No1.FaraBank.TestsCommons;
 using Testcontainers.PostgreSql;
 
-namespace xests;
+namespace xTests;
 
 public class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {

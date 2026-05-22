@@ -8,7 +8,7 @@ fi
 
 export LC_ALL=C
 
-ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT_DIR="$(cd "$(dirname "$0")" && pwd)/app"
 
 echo "Root directory: $ROOT_DIR"
 echo ""
@@ -27,7 +27,7 @@ done < <(
     find "$ROOT_DIR" \
         \( -path '*/bin/*' -o -path '*/obj/*' \) -prune -o \
         -type f \
-        \( -name '*.cs' -o -name '*.csproj' \) \
+        \( -name '*.cs' -o -name '*.csproj' -o -name 'appsettings*.json' \) \
         -print0
 )
 

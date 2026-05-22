@@ -1,8 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using No1.EnvBasedEndpoints;
-using System.Diagnostics.CodeAnalysis;
+using No1.FaraBank.Api.Contracts;
 
 namespace No1.FaraBank.Api.LocalOnly;
 
@@ -10,7 +9,7 @@ namespace No1.FaraBank.Api.LocalOnly;
 [ApiController]
 [NonProduction]
 [AllowAnonymous]
-public class TestController(ILogger<TestController> logger) : ControllerBase
+public partial class TestController(ILogger<TestController> logger, IClockContract clock) : ControllerBase
 {
 	[HttpGet(nameof(ThrowException))]
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S112:General or reserved exceptions should never be thrown", Justification = "Keep")]
@@ -19,21 +18,21 @@ public class TestController(ILogger<TestController> logger) : ControllerBase
 	[HttpPost(nameof(InvalidModel))]
 	public SampleModel InvalidModel(SampleModel input) => input;
 
-	[HttpPost(nameof(LogTrace))]
-	public void LogTrace() => logger.LogTrace("LogTrace is being called");
+	[HttpGet(nameof(LogTrace))]
+	public void LogTrace() => TestLogTemplates.LogTrace(logger, clock.Now());
 
-	[HttpPost(nameof(LogDebug))]
-	public void LogDebug() => logger.LogDebug("LogDebug is being called");
+	[HttpGet(nameof(LogDebug))]
+	public void LogDebug() => TestLogTemplates.LogDebug(logger, clock.Now());
 
-	[HttpPost(nameof(LogInformation))]
-	public void LogInformation() => logger.LogInformation("LogInformation is being called");
+	[HttpGet(nameof(LogInformation))]
+	public void LogInformation() => TestLogTemplates.LogInformation(logger, clock.Now());
 
-	[HttpPost(nameof(LogWarning))]
-	public void LogWarning() => logger.LogWarning("LogWarning is being called");
+	[HttpGet(nameof(LogWarning))]
+	public void LogWarning() => TestLogTemplates.LogWarning(logger, clock.Now());
 
-	[HttpPost(nameof(LogError))]
-	public void LogError() => logger.LogError("LogError is being called");
+	[HttpGet(nameof(LogError))]
+	public void LogError() => TestLogTemplates.LogError(logger, clock.Now());
 
-	[HttpPost(nameof(LogCritical))]
-	public void LogCritical() => logger.LogCritical("LogCritical is being called");
+	[HttpGet(nameof(LogCritical))]
+	public void LogCritical() => TestLogTemplates.LogCritical(logger, clock.Now());
 }

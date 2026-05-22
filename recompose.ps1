@@ -1,17 +1,19 @@
 $ErrorActionPreference = 'Stop'
 
 # hash.sh must use LF line endings; CRLF (common on Windows) breaks bash ($'\r': command not found).
-$hashSh = Join-Path $PSScriptRoot 'app/hash.sh'
+$hashSh = Join-Path $PSScriptRoot 'hash.sh'
 $hashText = [IO.File]::ReadAllText($hashSh)
 $hashText = $hashText -replace "`r`n", "`n" -replace "`r", "`n"
 $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 [IO.File]::WriteAllText($hashSh, $hashText, $utf8NoBom)
+$output = bash ./hash.sh 2>&1
+# print all script output
+$output | ForEach-Object { Write-Host $_ }
+# extract BUILD_HASH
+$hashLine = $output | Select-String '^BUILD_HASH='
+$env:BUILD_HASH = ($hashLine -split '=', 2)[1]
 
 ./decompose.ps1
-
-$hashLine = bash ./app/hash.sh | Select-String '^BUILD_HASH='
-$env:BUILD_HASH = ($hashLine -split '=', 2)[1]
-Write-Output "BUILD_HASH: $env:BUILD_HASH"
 
 Remove-Item -Path ".nuget" -Recurse -Force
 

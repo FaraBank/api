@@ -1,5 +1,4 @@
 using System.Net;
-using System.Runtime.Serialization;
 
 namespace No1.FaraBank.Api.Exceptions;
 

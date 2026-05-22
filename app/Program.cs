@@ -1,23 +1,15 @@
 using Autofac;
-using Autofac.Core;
 using Autofac.Extensions.DependencyInjection;
-using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.OpenApi.Models;
-using NHibernate.Util;
-using No1.DockerSecretsResolver;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
-using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Exceptions.Core;
 using No1.FaraBank.Api.Services;
 using Serilog;
-using Serilog.Core;
 using Swashbuckle.AspNetCore.Filters;
 using System.Reflection;
-using System.Security.Cryptography;
-using System.Security.Cryptography.X509Certificates;
 
 namespace No1.FaraBank.Api;
 
@@ -31,13 +23,6 @@ public class Program
 	public static void Main(string[] args) {
 		var builder = WebApplication.CreateBuilder(args);
 		ConfigurationManager configuration = builder.Configuration;
-
-		using var loggerFactory = LoggerFactory.Create(logging => {
-			logging.AddConfiguration(configuration);
-			logging.ClearProviders();
-			logging.AddConsole();
-			logging.SetMinimumLevel(LogLevel.Trace);
-		});
 
 		Serilog.Debugging.SelfLog.Enable(msg => Console.WriteLine("SERILOG ERROR: " + msg));
 		Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(configuration).CreateLogger();

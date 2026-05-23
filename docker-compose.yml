@@ -96,6 +96,7 @@ services:
       - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
       - DISABLE_SECURITY_PLUGIN=true
       - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_INITIAL_ADMIN_PASSWORD}
+      
     ulimits:
       memlock:
         soft: -1
@@ -105,6 +106,13 @@ services:
         hard: 65536
     volumes:
       - osdata:/usr/share/opensearch/data
+      # Security
+      - ./dc/os/.tls/root-ca.pem:/usr/share/opensearch/config/root-ca.pem
+      - ./dc/os/.tls/admin.pem:/usr/share/opensearch/config/admin.pem
+      - ./dc/os/.tls/admin-key.pem:/usr/share/opensearch/config/admin-key.pem
+      - ./dc/os/.tls/node1.pem:/usr/share/opensearch/config/node1.pem
+      - ./dc/os/.tls/node1-key.pem:/usr/share/opensearch/config/node1-key.pem
+      - ./dc/os/.tls/custom-opensearch.yml:/usr/share/opensearch/config/opensearch.yml
     healthcheck:
       test: ["CMD", "curl", "-u", "admin:${OPENSEARCH_INITIAL_ADMIN_PASSWORD}", "-k", "http://localhost:9200"]
       interval: 30s

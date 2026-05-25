@@ -1,79 +1,155 @@
-New-Item -ItemType Directory -Path ".tls" -Force | Out-Null
-
 # Root CA
-openssl genrsa -out .tls/root-ca-key.pem 2048
+$path = ".\.tls"
+
+New-Item -ItemType Directory -Force -Path $path | Out-Null
+
+openssl genrsa -out ./root-ca-key.pem 2048
 
 openssl req -new -x509 -sha256 `
-  -key .tls/root-ca-key.pem `
-  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=No1/OU=FB/CN==root.dns.a-record" `
-  -out .tls/root-ca.pem `
-  -days 10000 `
+  -key ./root-ca-key.pem `
+  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=root.dns.a-record" `
+  -out ./root-ca.pem `
+  -days 730 `
   -addext "basicConstraints = critical, CA:TRUE, pathlen:0" `
   -addext "keyUsage = critical, keyCertSign, cRLSign" `
   -addext "authorityKeyIdentifier = keyid"
 
 # Admin cert
-openssl genrsa -out .tls/admin-key-temp.pem 2048
+openssl genrsa -out ./admin-key-temp.pem 2048
 
 openssl pkcs8 `
   -inform PEM `
   -outform PEM `
-  -in .tls/admin-key-temp.pem `
+  -in ./admin-key-temp.pem `
   -topk8 `
   -nocrypt `
   -v1 PBE-SHA1-3DES `
-  -out .tls/admin-key.pem
+  -out ./admin-key.pem
 
 openssl req `
   -new `
-  -key .tls/admin-key.pem `
-  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=No1/OU=FB/CN=A" `
-  -out .tls/admin.csr
+  -key ./admin-key.pem `
+  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=A" `
+  -out ./admin.csr
 
 openssl x509 `
   -req `
-  -in .tls/admin.csr `
-  -CA .tls/root-ca.pem `
-  -CAkey .tls/root-ca-key.pem `
+  -in ./admin.csr `
+  -CA ./root-ca.pem `
+  -CAkey ./root-ca-key.pem `
   -CAcreateserial `
   -sha256 `
-  -out .tls/admin.pem `
-  -days 10000
+  -out ./admin.pem `
+  -days 730
+
+# Node cert 1
+openssl genrsa -out ./node1-key-temp.pem 2048
+
+openssl pkcs8 `
+  -inform PEM `
+  -outform PEM `
+  -in ./node1-key-temp.pem `
+  -topk8 `
+  -nocrypt `
+  -v1 PBE-SHA1-3DES `
+  -out ./node1-key.pem
+
+openssl req `
+  -new `
+  -key ./node1-key.pem `
+  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=node1.dns.a-record" `
+  -out ./node1.csr
+
+"subjectAltName=DNS:node1.dns.a-record" | Set-Content ./node1.ext
+
+openssl x509 `
+  -req `
+  -in ./node1.csr `
+  -CA ./root-ca.pem `
+  -CAkey ./root-ca-key.pem `
+  -CAcreateserial `
+  -sha256 `
+  -out ./node1.pem `
+  -days 730 `
+  -extfile ./node1.ext
+
+# Node cert 2
+openssl genrsa -out ./node2-key-temp.pem 2048
+
+openssl pkcs8 `
+  -inform PEM `
+  -outform PEM `
+  -in ./node2-key-temp.pem `
+  -topk8 `
+  -nocrypt `
+  -v1 PBE-SHA1-3DES `
+  -out ./node2-key.pem
+
+openssl req `
+  -new `
+  -key ./node2-key.pem `
+  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=node2.dns.a-record" `
+  -out ./node2.csr
+
+"subjectAltName=DNS:node2.dns.a-record" | Set-Content ./node2.ext
+
+openssl x509 `
+  -req `
+  -in ./node2.csr `
+  -CA ./root-ca.pem `
+  -CAkey ./root-ca-key.pem `
+  -CAcreateserial `
+  -sha256 `
+  -out ./node2.pem `
+  -days 730 `
+  -extfile ./node2.ext
 
 # Client cert
-openssl genrsa -out .tls/client-key-temp.pem 2048
+openssl genrsa -out ./client-key-temp.pem 2048
 
 openssl pkcs8 `
   -inform PEM `
   -outform PEM `
-  -in .tls/client-key-temp.pem `
+  -in ./client-key-temp.pem `
   -topk8 `
   -nocrypt `
   -v1 PBE-SHA1-3DES `
-  -out .tls/client-key.pem
+  -out ./client-key.pem
 
 openssl req `
   -new `
-  -key .tls/client-key.pem `
-  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=No1/OU=FB/CN==client.dns.a-record" `
-  -out .tls/client.csr
+  -key ./client-key.pem `
+  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=client.dns.a-record" `
+  -out ./client.csr
 
-"subjectAltName=DNS:client.dns.a-record" | Set-Content .tls/client.ext
+"subjectAltName=DNS:client.dns.a-record" | Set-Content ./client.ext
 
 openssl x509 `
   -req `
-  -in .tls/client.csr `
-  -CA .tls/root-ca.pem `
-  -CAkey .tls/root-ca-key.pem `
+  -in ./client.csr `
+  -CA ./root-ca.pem `
+  -CAkey ./root-ca-key.pem `
   -CAcreateserial `
   -sha256 `
-  -out .tls/client.pem `
-  -days 10000 `
-  -extfile .tls/client.ext
+  -out ./client.pem `
+  -days 730 `
+  -extfile ./client.ext
 
 # Cleanup
-Remove-Item .tls/admin-key-temp.pem -Force
-Remove-Item .tls/admin.csr -Force
-Remove-Item .tls/client-key-temp.pem -Force
-Remove-Item .tls/client.csr -Force
-Remove-Item .tls/client.ext -Force
+Remove-Item admin-key-temp.pem -ErrorAction Ignore
+Remove-Item admin.csr -ErrorAction Ignore
+
+Remove-Item node1-key-temp.pem -ErrorAction Ignore
+Remove-Item node1.csr -ErrorAction Ignore
+Remove-Item node1.ext -ErrorAction Ignore
+
+Remove-Item node2-key-temp.pem -ErrorAction Ignore
+Remove-Item node2.csr -ErrorAction Ignore
+Remove-Item node2.ext -ErrorAction Ignore
+
+Remove-Item client-key-temp.pem -ErrorAction Ignore
+Remove-Item client.csr -ErrorAction Ignore
+Remove-Item client.ext -ErrorAction Ignore
+
+Move-Item root-ca.srl "$path\root-ca.crt" -Force
+Move-Item *.pem $path -Force

@@ -88,13 +88,14 @@ services:
       start_period: 60s
 
   os:
-    image: opensearchproject/opensearch:3.6.0
+    image: opensearchproject/opensearch:${OS_VER}
     container_name: fb__os_engine
     environment:
       - discovery.type=single-node
       - bootstrap.memory_lock=true
-      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
-      - DISABLE_SECURITY_PLUGIN=true
+      - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - DISABLE_SECURITY_PLUGIN=false
       - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_INITIAL_ADMIN_PASSWORD}
       
     ulimits:
@@ -106,29 +107,36 @@ services:
         hard: 65536
     volumes:
       - osdata:/usr/share/opensearch/data
+      - ./dc/os/os_eg_cfg.yml:/usr/share/opensearch/config/opensearch.yml
       # Security
       - ./dc/os/.tls/root-ca.pem:/usr/share/opensearch/config/root-ca.pem
       - ./dc/os/.tls/admin.pem:/usr/share/opensearch/config/admin.pem
       - ./dc/os/.tls/admin-key.pem:/usr/share/opensearch/config/admin-key.pem
       - ./dc/os/.tls/node1.pem:/usr/share/opensearch/config/node1.pem
       - ./dc/os/.tls/node1-key.pem:/usr/share/opensearch/config/node1-key.pem
-      - ./dc/os/.tls/custom-opensearch.yml:/usr/share/opensearch/config/opensearch.yml
     healthcheck:
-      test: ["CMD", "curl", "-u", "admin:${OPENSEARCH_INITIAL_ADMIN_PASSWORD}", "-k", "http://localhost:9200"]
+      test: ["CMD", "curl", "-u", "admin:${OPENSEARCH_INITIAL_ADMIN_PASSWORD}", "-k", "https://localhost:9200"]
       interval: 30s
       timeout: 10s
       retries: 12
       start_period: 60s
 
   os_db:
-    image: opensearchproject/opensearch-dashboards:3.6.0
+    image: opensearchproject/opensearch-dashboards:${OS_VER}
     container_name: fb__os_dashboards
     ports:
       - "9997:5601"
     environment:
-      - OPENSEARCH_HOSTS="http://os:9200"
+      - OPENSEARCH_HOSTS="https://os:9200"
       - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_INITIAL_ADMIN_PASSWORD}
-      - DISABLE_SECURITY_DASHBOARDS_PLUGIN=true       # ← This is the key!
+      - DISABLE_SECURITY_DASHBOARDS_PLUGIN=false
+    volumes:
+      - ./dc/os/.tls/root-ca.pem:/usr/share/opensearch/config/root-ca.pem
+      - ./dc/os/.tls/admin.pem:/usr/share/opensearch/config/admin.pem
+      - ./dc/os/.tls/admin-key.pem:/usr/share/opensearch/config/admin-key.pem
+      - ./dc/os/.tls/node1.pem:/usr/share/opensearch/config/node1.pem
+      - ./dc/os/.tls/node1-key.pem:/usr/share/opensearch/config/node1-key.pem
+      - ./dc/os/os_eg_cfg.yml:/usr/share/opensearch-dashboards/config/opensearch_dashboards.yml
     depends_on:
       os:
         condition: service_healthy
@@ -156,7 +164,7 @@ services:
       # OpenSearch / Serilog settings
       # -----------------------------
       - Serilog__WriteTo__1__Name=OpenSearch
-      - Serilog__WriteTo__1__Args__nodeUris=http://os:9200
+      - Serilog__WriteTo__1__Args__nodeUris=https://os:9200
       - Serilog__WriteTo__1__Args__indexFormat=fb-api-logs-{0:yyyy.MM.dd}
       - Serilog__WriteTo__1__Args__username=admin
       - Serilog__WriteTo__1__Args__password=${OPENSEARCH_INITIAL_ADMIN_PASSWORD}

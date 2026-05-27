@@ -8,7 +8,7 @@ plugins.security.ssl.http.pemkey_filepath: node1-key.pem
 plugins.security.ssl.http.pemtrustedcas_filepath: root-ca.pem
 plugins.security.allow_default_init_securityindex: true
 plugins.security.authcz.admin_dn:
-  - CN=A,OU=FB,O=NO1,L=MASHHAD,ST=KHORASAN,C=IR
+  - 'CN=A,OU=FB,O=NO1,L=MASHHAD,ST=KHORASAN,C=IR'
 plugins.security.nodes_dn:
   - 'CN=node1.dns.a-record,OU=FB,O=NO1,L=MASHHAD,ST=KHORASAN,C=IR'
 plugins.security.audit.type: internal_opensearch
@@ -18,3 +18,5 @@ plugins.security.restapi.roles_enabled: ["all_access", "security_rest_api_access
 cluster.routing.allocation.disk.threshold_enabled: false
 opendistro_security.audit.config.disabled_rest_categories: NONE
 opendistro_security.audit.config.disabled_transport_categories: NONE
+plugins.security.ssl.http.clientauth_mode: OPTIONAL
+network.host: 0.0.0.0

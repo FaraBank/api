@@ -1,27 +1,64 @@
-# Convert admin certificate
-Get-Content .tls/root-ca.pem, .tls/admin.pem, .tls/admin-key.pem | Set-Content .tls/combined-admin.pem
+# Load .env file
+Get-Content .env | ForEach-Object {
+    if ($_ -match "^\s*([^#=]+)\s*=\s*(.*)\s*$") {
+        [System.Environment]::SetEnvironmentVariable($matches[1], $matches[2])
+    }
+}
 
-Write-Host "Enter password for admin-cert.p12"
-openssl pkcs12 `
-    -export `
-    -in .tls/combined-admin.pem `
-    -out .tls/admin-cert.p12 `
-    -name admin
+# Directories
+$src = ".tls"
+$dest = ".ks"
 
-Write-Host "Enter password for keystore.jks"
+# Create output directory
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+
+# ------------------------
+# Node certificate
+# ------------------------
+openssl pkcs12 -export `
+  -in "$src\node1.pem" `
+  -inkey "$src\node1-key.pem" `
+  -certfile "$src\root-ca.pem" `
+  -out "$dest\node1-cert.p12" `
+  -name node1 `
+  -passout "pass:$env:NODE1_P12_PASSWORD"
+
 keytool -importkeystore `
-    -srckeystore .tls/admin-cert.p12 `
-    -srcstoretype pkcs12 `
-    -destkeystore .tls/keystore.jks
+  -srckeystore "$dest\node1-cert.p12" `
+  -srcstoretype pkcs12 `
+  -srcstorepass "$env:NODE1_P12_PASSWORD" `
+  -destkeystore "$dest\keystore.jks" `
+  -deststoretype jks `
+  -deststorepass "$env:KEYSTORE_PASSWORD" `
+  -noprompt
 
-# Import certificates to truststore
+# ------------------------
+# Admin certificate
+# ------------------------
+openssl pkcs12 -export `
+  -in "$src\admin.pem" `
+  -inkey "$src\admin-key.pem" `
+  -certfile "$src\root-ca.pem" `
+  -out "$dest\admin-cert.p12" `
+  -name admin `
+  -passout "pass:$env:ADMIN_P12_PASSWORD"
+
+keytool -importkeystore `
+  -srckeystore "$dest\admin-cert.p12" `
+  -srcstoretype pkcs12 `
+  -srcstorepass "$env:ADMIN_P12_PASSWORD" `
+  -destkeystore "$dest\keystore.jks" `
+  -deststoretype jks `
+  -deststorepass "$env:KEYSTORE_PASSWORD" `
+  -noprompt
+
+# ------------------------
+# Truststore
+# ------------------------
 keytool -importcert `
-    -keystore .tls/truststore.jks `
-    -file .tls/root-ca.cer `
-    -storepass changeit `
-    -trustcacerts `
-    -deststoretype pkcs12
-
-# Cleanup
-Remove-Item .tls/combined-admin.pem -ErrorAction SilentlyContinue
-Remove-Item .tls/combined-node1.pem -ErrorAction SilentlyContinue
+  -keystore "$dest\truststore.jks" `
+  -file "$src\root-ca.pem" `
+  -storepass "$env:TRUSTSTORE_PASSWORD" `
+  -alias root-ca `
+  -noprompt `
+  -trustcacerts

@@ -90,6 +90,7 @@ services:
   os:
     image: opensearchproject/opensearch:${OS_VER}
     container_name: fb__os_engine
+    hostname: fb-os-engine
     environment:
       - discovery.type=single-node
       - bootstrap.memory_lock=true
@@ -97,7 +98,9 @@ services:
       - DISABLE_INSTALL_DEMO_CONFIG=true
       - DISABLE_SECURITY_PLUGIN=false
       - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_INITIAL_ADMIN_PASSWORD}
-      
+    ports:
+      - "9996:9200"
+      - "9995:9600"
     ulimits:
       memlock:
         soft: -1
@@ -108,6 +111,9 @@ services:
     volumes:
       - osdata:/usr/share/opensearch/data
       - ./dc/os/os_eg_cfg.yml:/usr/share/opensearch/config/opensearch.yml
+      - ./dc/os/os_eg_users.yml:/usr/share/opensearch/config/opensearch-security/internal_users.yml
+      - ./dc/os/os_eg_roles.yml:/usr/share/opensearch/config/opensearch-security/roles.yml
+      - ./dc/os/os_eg_roers.yml:/usr/share/opensearch/config/opensearch-security/roles_mapping.yml
       # Security
       - ./dc/os/.tls/root-ca.pem:/usr/share/opensearch/config/root-ca.pem
       - ./dc/os/.tls/admin.pem:/usr/share/opensearch/config/admin.pem
@@ -127,16 +133,13 @@ services:
     ports:
       - "9997:5601"
     environment:
-      - OPENSEARCH_HOSTS="https://os:9200"
-      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_INITIAL_ADMIN_PASSWORD}
       - DISABLE_SECURITY_DASHBOARDS_PLUGIN=false
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_INITIAL_ADMIN_PASSWORD}
     volumes:
-      - ./dc/os/.tls/root-ca.pem:/usr/share/opensearch/config/root-ca.pem
-      - ./dc/os/.tls/admin.pem:/usr/share/opensearch/config/admin.pem
-      - ./dc/os/.tls/admin-key.pem:/usr/share/opensearch/config/admin-key.pem
-      - ./dc/os/.tls/node1.pem:/usr/share/opensearch/config/node1.pem
-      - ./dc/os/.tls/node1-key.pem:/usr/share/opensearch/config/node1-key.pem
-      - ./dc/os/os_eg_cfg.yml:/usr/share/opensearch-dashboards/config/opensearch_dashboards.yml
+      - ./dc/os/os_db_cfg.yml:/usr/share/opensearch-dashboards/config/opensearch_dashboards.yml
+      - ./dc/os/.tls/root-ca.pem:/usr/share/opensearch-dashboards/config/root-ca.pem
+      - ./dc/os/.tls/admin.pem:/usr/share/opensearch-dashboards/config/admin.pem
+      - ./dc/os/.tls/admin-key.pem:/usr/share/opensearch-dashboards/config/admin-key.pem
     depends_on:
       os:
         condition: service_healthy

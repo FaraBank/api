@@ -8,9 +8,9 @@ plugins.security.ssl.http.pemkey_filepath: node1-key.pem
 plugins.security.ssl.http.pemtrustedcas_filepath: root-ca.pem
 plugins.security.allow_default_init_securityindex: true
 plugins.security.authcz.admin_dn:
-  - 'CN=A,OU=FB,O=NO1,L=MASHHAD,ST=KHORASAN,C=IR'
+  - 'CN=admin,OU=FB,O=NO1,L=MASHHAD,ST=KHORASAN,C=IR'
 plugins.security.nodes_dn:
-  - 'CN=node1.dns.a-record,OU=FB,O=NO1,L=MASHHAD,ST=KHORASAN,C=IR'
+  - 'CN=fb-os-engine,OU=FB,O=NO1,L=MASHHAD,ST=KHORASAN,C=IR'
 plugins.security.audit.type: internal_opensearch
 plugins.security.enable_snapshot_restore_privilege: true
 plugins.security.check_snapshot_restore_write_privileges: true

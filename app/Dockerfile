@@ -39,4 +39,5 @@ FROM base AS final
 WORKDIR /app
 
 COPY --from=publish /publish .
-ENTRYPOINT ["dotnet", "app.dll"]
+RUN ls -ahlt
+ENTRYPOINT ["dotnet", "No1.FaraBank.Api.dll"]

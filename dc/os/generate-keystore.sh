@@ -56,6 +56,26 @@ keytool -importkeystore \
   -noprompt
 
 # ------------------------
+# Client certificate
+# ------------------------
+openssl pkcs12 -export \
+  -in "$src/client.pem" \
+  -inkey "$src/client-key.pem" \
+  -certfile "$src/root-ca.pem" \
+  -out "$dest/client-cert.p12" \
+  -name client \
+  -passout pass:$CLIENT_P12_PASSWORD
+
+keytool -importkeystore \
+  -srckeystore "$dest/client-cert.p12" \
+  -srcstoretype pkcs12 \
+  -srcstorepass "$CLIENT_P12_PASSWORD" \
+  -destkeystore "$dest/keystore.p12" \
+  -deststoretype pkcs12 \
+  -deststorepass "$KEYSTORE_PASSWORD" \
+  -noprompt
+
+# ------------------------
 # Truststore
 # ------------------------
 keytool -importcert \

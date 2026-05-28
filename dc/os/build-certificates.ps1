@@ -7,7 +7,7 @@ openssl genrsa -out ./root-ca-key.pem 2048
 
 openssl req -new -x509 -sha256 `
   -key ./root-ca-key.pem `
-  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=root.dns.a-record" `
+  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=OS" `
   -out ./root-ca.pem `
   -days 730 `
   -addext "basicConstraints = critical, CA:TRUE, pathlen:0" `
@@ -29,7 +29,7 @@ openssl pkcs8 `
 openssl req `
   -new `
   -key ./admin-key.pem `
-  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=A" `
+  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=admin" `
   -out ./admin.csr
 
 openssl x509 `
@@ -57,7 +57,7 @@ openssl pkcs8 `
 openssl req `
   -new `
   -key ./node1-key.pem `
-  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=node1.dns.a-record" `
+  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=fb-os-engine" `
   -out ./node1.csr
 
 "subjectAltName=DNS:node1.dns.a-record" | Set-Content ./node1.ext
@@ -88,7 +88,7 @@ openssl pkcs8 `
 openssl req `
   -new `
   -key ./node2-key.pem `
-  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=node2.dns.a-record" `
+  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=nothing-yet" `
   -out ./node2.csr
 
 "subjectAltName=DNS:node2.dns.a-record" | Set-Content ./node2.ext
@@ -119,10 +119,13 @@ openssl pkcs8 `
 openssl req `
   -new `
   -key ./client-key.pem `
-  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=client.dns.a-record" `
+  -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=fb-api" `
   -out ./client.csr
 
-"subjectAltName=DNS:client.dns.a-record" | Set-Content ./client.ext
+@(
+  "extendedKeyUsage = clientAuth"
+  "subjectAltName=DNS:fb-api"
+) | Set-Content ./client.ext
 
 openssl x509 `
   -req `

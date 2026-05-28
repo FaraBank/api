@@ -110,10 +110,11 @@ services:
         hard: 65536
     volumes:
       - osdata:/usr/share/opensearch/data
-      - ./dc/os/os_eg_cfg.yml:/usr/share/opensearch/config/opensearch.yml
-      - ./dc/os/os_eg_users.yml:/usr/share/opensearch/config/opensearch-security/internal_users.yml
-      - ./dc/os/os_eg_roles.yml:/usr/share/opensearch/config/opensearch-security/roles.yml
-      - ./dc/os/os_eg_roers.yml:/usr/share/opensearch/config/opensearch-security/roles_mapping.yml
+      - ./dc/os/engine/os_eg_cfg.yml:/usr/share/opensearch/config/opensearch.yml
+      - ./dc/os/engine/os_eg_users.yml:/usr/share/opensearch/config/opensearch-security/internal_users.yml
+      - ./dc/os/engine/os_eg_roles.yml:/usr/share/opensearch/config/opensearch-security/roles.yml
+      - ./dc/os/engine/os_eg_roers.yml:/usr/share/opensearch/config/opensearch-security/roles_mapping.yml
+      - ./dc/os/engine/os_eg_auth_config.yml:/usr/share/opensearch/config/opensearch-security/config.yml
       # Security
       - ./dc/os/.tls/root-ca.pem:/usr/share/opensearch/config/root-ca.pem
       - ./dc/os/.tls/admin.pem:/usr/share/opensearch/config/admin.pem
@@ -136,7 +137,7 @@ services:
       - DISABLE_SECURITY_DASHBOARDS_PLUGIN=false
       - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_INITIAL_ADMIN_PASSWORD}
     volumes:
-      - ./dc/os/os_db_cfg.yml:/usr/share/opensearch-dashboards/config/opensearch_dashboards.yml
+      - ./dc/os/dashboards/os_db_cfg.yml:/usr/share/opensearch-dashboards/config/opensearch_dashboards.yml
       - ./dc/os/.tls/root-ca.pem:/usr/share/opensearch-dashboards/config/root-ca.pem
       - ./dc/os/.tls/admin.pem:/usr/share/opensearch-dashboards/config/admin.pem
       - ./dc/os/.tls/admin-key.pem:/usr/share/opensearch-dashboards/config/admin-key.pem
@@ -169,14 +170,13 @@ services:
       - Serilog__WriteTo__1__Name=OpenSearch
       - Serilog__WriteTo__1__Args__nodeUris=https://os:9200
       - Serilog__WriteTo__1__Args__indexFormat=fb-api-logs-{0:yyyy.MM.dd}
-      - Serilog__WriteTo__1__Args__username=admin
-      - Serilog__WriteTo__1__Args__password=${OPENSEARCH_INITIAL_ADMIN_PASSWORD}
       - Serilog__WriteTo__1__Args__emitEventFailure=WriteToSelfLog
       - Serilog__WriteTo__1__Args__autoRegisterTemplate=true
-      - Serilog__WriteTo__1__Args__modifyConnectionSettings=true
-      - Serilog__WriteTo__1__Args__connectionConfiguration__ServerCertificateValidationCallback=Disable
-      - Serilog__WriteTo__1__Args__connectionConfiguration__SkipCertificateValidation=true
-      - Serilog__WriteTo__1__Args__connectionConfiguration__ThrowExceptions=true
+      - "Serilog__WriteTo__1__Args__connection=No1.FaraBank.Api.Logging.ClientCertificateHttpConnection, No1.FaraBank.Api"
+    volumes:
+      - ./dc/os/.tls/root-ca.pem:/usr/share/opensearch/config/root-ca.pem
+      - ./dc/os/.tls/client.pem:/usr/share/opensearch/config/client.pem
+      - ./dc/os/.tls/client-key.pem:/usr/share/opensearch/config/client-key.pem
 
 volumes:
   pgdata:

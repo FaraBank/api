@@ -84,6 +84,7 @@
 	<PropertyGroup>
 		<BuildInstant>$([System.DateTime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss'))</BuildInstant>
 		<BuildHash>$(BUILD_HASH)</BuildHash>
+		<AssemblyName>No1.FaraBank.Api</AssemblyName>
 	</PropertyGroup>
 	<ItemGroup>
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">

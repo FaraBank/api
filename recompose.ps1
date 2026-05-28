@@ -33,12 +33,12 @@ $text = $text -replace "`r`n", "`n"
 docker compose build --progress=plain --no-cache --pull --build-arg BUILD_INSTANT=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") --build-arg BUILD_HASH=$env:BUILD_HASH
 
 docker compose -f .\compose.yml up -d
-docker exec -it fb__os_engine /usr/share/opensearch/plugins/opensearch-security/tools/securityadmin.sh `
-  -cd "/usr/share/opensearch/config/opensearch-security/" `
-  -cacert /usr/share/opensearch/config/root-ca.pem `
-  -cert /usr/share/opensearch/config/admin.pem `
-  -key /usr/share/opensearch/config/admin-key.pem `
-  -nhnv `
-  -icl
+# docker exec -it fb__os_engine /usr/share/opensearch/plugins/opensearch-security/tools/securityadmin.sh `
+#   -cd "/usr/share/opensearch/config/opensearch-security/" `
+#   -cacert /usr/share/opensearch/config/root-ca.pem `
+#   -cert /usr/share/opensearch/config/admin.pem `
+#   -key /usr/share/opensearch/config/admin-key.pem `
+#   -nhnv `
+#   -icl
 Write-Output "Finish setting up security in OPENSEARCH"
 #docker logs -f fb__api

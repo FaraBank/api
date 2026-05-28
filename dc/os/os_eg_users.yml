@@ -4,7 +4,7 @@ _meta:
 
 # The core administrator account
 admin:
-  hash: "$2a$12$V.oZUb8A9Z1kL5vV.5qJfe2pCDe9nZJk.7bV8g8R8wXz7mC4N5g7q" # Placeholder BCrypt hash
+  hash: $2y$12$ZCE75dgzBrCacy88AXQkh.cPIu9yw/Mte1G2s1cwa2PgvKnLtYwVC
   reserved: true
   backend_roles:
     - "admin"

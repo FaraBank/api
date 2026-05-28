@@ -12,7 +12,7 @@ all_access:
 
 # Maps the admin user to the built-in system role that OpenSearch Dashboards checks
 # to perform dashboard schema transformations and background index tracking
-kibana_server:
+kibana_server_role:
   reserved: true
   users:
     - "admin"

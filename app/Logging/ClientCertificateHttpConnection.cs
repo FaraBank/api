@@ -1,4 +1,6 @@
-﻿using OpenSearch.Net;
+﻿using No1.FaraBank.Api.Exceptions;
+using No1.FaraBank.Api.Utility;
+using OpenSearch.Net;
 using System.Net;
 using System.Net.Http;
 using System.Security.Cryptography.X509Certificates;
@@ -7,9 +9,9 @@ namespace No1.FaraBank.Api.Logging;
 
 public class ClientCertificateHttpConnection() : HttpConnection
 {
-	private const string Path = "/usr/share/opensearch/config/";
-	private readonly X509Certificate2 clientCertificate = X509Certificate2.CreateFromPemFile($"{Path}client.pem", $"{Path}client-key.pem");
-	private readonly X509Certificate rootCaCertificate = X509CertificateLoader.LoadCertificateFromFile($"{Path}/root-ca.pem");
+	private static readonly SerilogOpenSearchConnectionConfig Config = ConfigurationUtility.GetNeededConfig<SerilogOpenSearchConnectionConfig>();
+	private readonly X509Certificate2 clientCertificate = X509Certificate2.CreateFromPemFile(Config.ClientCertificateFile, Config.ClientPrivateKeyFile);
+	private readonly X509Certificate rootCaCertificate = X509CertificateLoader.LoadCertificateFromFile(Config.RootCertificateAuthorityFile);
 
 	protected override HttpMessageHandler CreateHttpClientHandler(RequestData requestData) {
 		var handler = new HttpClientHandler {

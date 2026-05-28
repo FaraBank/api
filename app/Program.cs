@@ -1,16 +1,13 @@
 using Autofac;
-using Autofac.Core;
 using Autofac.Extensions.DependencyInjection;
-using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.OpenApi.Models;
-using NHibernate.Util;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Exceptions.Core;
-using No1.FaraBank.Api.LocalOnly;
 using No1.FaraBank.Api.Services;
+using Serilog;
 using Swashbuckle.AspNetCore.Filters;
 using System.Reflection;
 
@@ -18,16 +15,25 @@ namespace No1.FaraBank.Api;
 
 public class Program
 {
+	private static readonly string[] OAuth2Scopes = ["openid", "profile", "email"];
+
 	protected Program() {
 	}
 
 	public static void Main(string[] args) {
 		var builder = WebApplication.CreateBuilder(args);
 		ConfigurationManager configuration = builder.Configuration;
+
+		Serilog.Debugging.SelfLog.Enable(msg => Console.WriteLine("SERILOG ERROR: " + msg));
+		Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(configuration).CreateLogger();
+		builder.Host.UseSerilog();
+
 		var environment = builder.Environment;
 		var thisAssembly = Assembly.GetExecutingAssembly();
-		var buildInstant = thisAssembly.GetCustomAttribute<AssemblyMetadataAttribute>()?.Value ?? "Undefined";
-		Console.WriteLine($"Starting in {environment.EnvironmentName} environment. Built at: {buildInstant}");
+		var buildInstant = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildInstant"))?.Value ?? "Undefined";
+		var buildHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildHash"))?.Value ?? "Undefined";
+		Console.WriteLine($"Starting in {environment.EnvironmentName} environment. Built at: {buildInstant} UTC");
+		Log.Logger.Information("Starting in {Environment} environment. Built at: {BuildInstant} UTC", environment.EnvironmentName, buildInstant);
 
 		var developmentConfig = DevelopmentConfig.Get(builder.Configuration);
 
@@ -35,8 +41,7 @@ public class Program
 		builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 		builder.Host.ConfigureContainer<ContainerBuilder>(containerBuilder => {
 			containerBuilder.RegisterType<ClockService>().AsSelf().As<IClockContract>().InstancePerLifetimeScope();
-			var configTypes = thisAssembly.GetTypes().Where(t => t.Name.EndsWith("Config") && !t.IsAbstract && !t.IsInterface && t.IsClass);
-			foreach (var config in configTypes) {
+			foreach (var config in thisAssembly.GetTypes().Where(t => t.Name.EndsWith("Config") && !t.IsAbstract && !t.IsInterface && t.IsClass)) {
 				containerBuilder.Register(_ => configuration.GetSection(config.Name).Get(config)!).AsSelf().SingleInstance();
 			}
 
@@ -61,6 +66,10 @@ public class Program
 			.AddJsonOptions(options => options.JsonSerializerOptions.WriteIndented = developmentConfig.FormatResponseJson)
 			.ConfigureApplicationPartManager(x => EnvironmentControllerFeatureProvider.Register(x, environment));
 		builder.Services.AddSwaggerGen(options => {
+			options.SwaggerDoc("v1", new OpenApiInfo {
+				Title = "FaraBank",
+				Description = $"Built at {buildInstant} (UTC). Build hash: {buildHash}",
+			});
 			options.IncludeXmlComments(thisAssembly);
 
 			options.OperationFilter<AddHeaderOperationFilter>("correlationId", "Correlation Id for the request", false);
@@ -92,7 +101,7 @@ public class Program
 							Id = "oauth2",
 						},
 					},
-					new[] { "openid", "profile", "email" }
+					OAuth2Scopes
 				},
 			});
 		});
@@ -106,11 +115,7 @@ public class Program
 
 		var app = builder.Build();
 
-		// Configure the HTTP request pipeline.
-		if (environment.IsDevelopment()) {
-			app.UseDeveloperExceptionPage();
-		}
-
+		app.UseSerilogRequestLogging();
 		app.UseExceptionHandler();
 
 		app.UseSwagger();

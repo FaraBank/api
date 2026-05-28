@@ -28,6 +28,11 @@
 		<PackageReference Include="Npgsql" Version="9.0.4">
 			<TreatAsUsed>true</TreatAsUsed>
 		</PackageReference>
+		<PackageReference Include="Serilog" Version="4.3.1" />
+		<PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
+		<PackageReference Include="Serilog.Settings.Configuration" Version="10.0.0" />
+		<PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+		<PackageReference Include="Serilog.Sinks.OpenSearch" Version="1.4.0" />
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.6">
 			<TreatAsUsed>true</TreatAsUsed>
 		</PackageReference>
@@ -42,6 +47,14 @@
 		<PackageReference Include="No1.EnvBasedEndpoints" Version="1.0.0.0" />
 		<PackageReference Include="No1.NHibernateNodaTime" Version="1.2.0.0" />
 	</ItemGroup>
+	<ItemGroup Condition="'$(IsTestProject)' == 'true'">
+		<PackageReference Include="No1.SerilogTestSink" Version="1.0.0.1" />
+	</ItemGroup>
+	<ItemGroup>
+		<InternalsVisibleTo Include="xTests" />
+		<InternalsVisibleTo Include="nTests" />
+	</ItemGroup>
+
 
 	<ItemGroup>
 		<!-- Microsoft Code Analysis -->
@@ -69,17 +82,19 @@
 		</PackageReference>
 	</ItemGroup>
 	<PropertyGroup>
-		<BuildDate>$([System.DateTime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss'))</BuildDate>
+		<BuildInstant>$([System.DateTime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss'))</BuildInstant>
+		<BuildHash>$(BUILD_HASH)</BuildHash>
+		<AssemblyName>No1.FaraBank.Api</AssemblyName>
 	</PropertyGroup>
 	<ItemGroup>
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-			<_Parameter1>BuildDate</_Parameter1>
-			<_Parameter2>$(BuildDate)</_Parameter2>
+			<_Parameter1>BuildInstant</_Parameter1>
+			<_Parameter2>$(BuildInstant)</_Parameter2>
 		</AssemblyAttribute>
-	</ItemGroup>
-	<ItemGroup>
-		<Folder Include="Controllers\Operator\" />
-		<Folder Include="Portables\Operator\" />
+		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+			<_Parameter1>BuildHash</_Parameter1>
+			<_Parameter2>$(BuildHash)</_Parameter2>
+		</AssemblyAttribute>
 	</ItemGroup>
 	<!-- Git hooks: skip in CI/Docker (no .git / not wanted in images). Local dev: run restore from repo root so dotnet-tools.json is found. -->
 	<Target Name="InstallHusky" AfterTargets="Restore" Condition="'$(HUSKY)' != '0' AND '$(CI)' != 'true'">

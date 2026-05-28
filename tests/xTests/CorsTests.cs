@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Text;
 
-namespace xests;
+namespace xTests;
 
 public class CorsTests(IntegrationTestFactory factory) : IClassFixture<IntegrationTestFactory>
 {

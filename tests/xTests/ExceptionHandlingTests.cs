@@ -13,7 +13,7 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 
-namespace xests;
+namespace xTests;
 
 public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixture<IntegrationTestFactory>
 {

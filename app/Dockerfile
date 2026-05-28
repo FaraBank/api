@@ -11,12 +11,13 @@ EXPOSE 8081
 # This stage is used to build the service project
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Debug
-ARG BUILD_TIMESTAMP=unknown
+ARG BUILD_INSTANT=unknown
+ARG BUILD_HASH=unknown
 # Skip git-hook tooling during image build (see app.csproj InstallHusky target).
 ENV CI=true
 ENV HUSKY=0
 WORKDIR /src
-RUN echo "Building at: $BUILD_TIMESTAMP"
+RUN echo "Building $BUILD_HASH at: $BUILD_INSTANT"
 
 COPY ["app/app.csproj", ""]
 RUN --mount=type=bind,source=.nuget,target=/nuget \
@@ -26,7 +27,6 @@ RUN --mount=type=bind,source=.nuget,target=/nuget \
 COPY ./app .
 COPY ./.editorconfig .
 RUN ls -ahlt
-WORKDIR "/src"
 RUN dotnet build "./app.csproj" -o /build
 
 # This stage is used to publish the service project to be copied to the final stage
@@ -37,5 +37,7 @@ RUN dotnet publish "./app.csproj" -c $BUILD_CONFIGURATION -o /publish /p:UseAppH
 # This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
 FROM base AS final
 WORKDIR /app
+
 COPY --from=publish /publish .
-ENTRYPOINT ["dotnet", "app.dll"]
+RUN ls -ahlt
+ENTRYPOINT ["dotnet", "No1.FaraBank.Api.dll"]

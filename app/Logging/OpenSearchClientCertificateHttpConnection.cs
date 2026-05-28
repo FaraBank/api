@@ -7,9 +7,9 @@ using System.Security.Cryptography.X509Certificates;
 
 namespace No1.FaraBank.Api.Logging;
 
-public class ClientCertificateHttpConnection() : HttpConnection
+public class OpenSearchClientCertificateHttpConnection() : HttpConnection
 {
-	private static readonly SerilogOpenSearchConnectionConfig Config = ConfigurationUtility.GetNeededConfig<SerilogOpenSearchConnectionConfig>();
+	private static readonly OpenSearchConnectionConfig Config = ConfigurationUtility.GetNeededConfig<OpenSearchConnectionConfig>();
 	private readonly X509Certificate2 clientCertificate = X509Certificate2.CreateFromPemFile(Config.ClientCertificateFile, Config.ClientPrivateKeyFile);
 	private readonly X509Certificate rootCaCertificate = X509CertificateLoader.LoadCertificateFromFile(Config.RootCertificateAuthorityFile);
 

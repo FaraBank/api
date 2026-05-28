@@ -172,7 +172,7 @@ services:
       - Serilog__WriteTo__1__Args__indexFormat=fb-api-logs-{0:yyyy.MM.dd}
       - Serilog__WriteTo__1__Args__emitEventFailure=WriteToSelfLog
       - Serilog__WriteTo__1__Args__autoRegisterTemplate=true
-      - "Serilog__WriteTo__1__Args__connection=No1.FaraBank.Api.Logging.ClientCertificateHttpConnection, No1.FaraBank.Api"
+      - "Serilog__WriteTo__1__Args__connection=No1.FaraBank.Api.Logging.OpenSearchClientCertificateHttpConnection, No1.FaraBank.Api"
     volumes:
       - ./dc/os/.tls/root-ca.pem:/usr/share/opensearch/config/root-ca.pem
       - ./dc/os/.tls/client.pem:/usr/share/opensearch/config/client.pem

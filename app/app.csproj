@@ -46,6 +46,8 @@
 		</PackageReference>
 		<PackageReference Include="No1.EnvBasedEndpoints" Version="1.0.0.0" />
 		<PackageReference Include="No1.NHibernateNodaTime" Version="1.2.0.0" />
+		<PackageReference Include="No1.Commons" Version="1.0.0.0" />
+		<PackageReference Include="No1.asp.NET.Commons" Version="1.0.0.0" />
 	</ItemGroup>
 	<ItemGroup Condition="'$(IsTestProject)' == 'true'">
 		<PackageReference Include="No1.SerilogTestSink" Version="1.0.0.1" />
@@ -95,10 +97,6 @@
 			<_Parameter1>BuildHash</_Parameter1>
 			<_Parameter2>$(BuildHash)</_Parameter2>
 		</AssemblyAttribute>
-	</ItemGroup>
-	<ItemGroup>
-	  <ProjectReference Include="..\No1.asp.NET.Commons\No1.asp.NET.Commons.csproj" />
-	  <ProjectReference Include="..\No1.Commons\No1.Commons.csproj" />
 	</ItemGroup>
 	<!-- Git hooks: skip in CI/Docker (no .git / not wanted in images). Local dev: run restore from repo root so dotnet-tools.json is found. -->
 	<Target Name="InstallHusky" AfterTargets="Restore" Condition="'$(HUSKY)' != '0' AND '$(CI)' != 'true'">

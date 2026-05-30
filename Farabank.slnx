@@ -3,8 +3,6 @@
   <Project Path="compose.dcproj">
     <Build />
   </Project>
-  <Project Path="No1.asp.NET.Commons/No1.asp.NET.Commons.csproj" Id="ccf09630-479a-484b-94c0-0275af6d0fb8" />
-  <Project Path="No1.Commons/No1.Commons.csproj" />
   <Project Path="tests/nTests/nTests.csproj" />
   <Project Path="tests/testsCommons/testsCommons.csproj" />
   <Project Path="tests/xTests/xTests.csproj" />

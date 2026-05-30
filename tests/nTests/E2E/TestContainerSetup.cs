@@ -1,5 +1,4 @@
-﻿using DotNet.Testcontainers.Builders;
-using FluentNHibernate.Cfg;
+﻿using FluentNHibernate.Cfg;
 using FluentNHibernate.Cfg.Db;
 using NHibernate;
 using NHibernate.Tool.hbm2ddl;
@@ -16,11 +15,11 @@ namespace tests.E2E;
 [SetUpFixture]
 public class TestContainerSetup
 {
-	public static PostgreSqlContainer Postgres { get; private set; }
+	public static PostgreSqlContainer? Postgres { get; private set; }
 
-	public static ISessionFactory SessionFactory { get; private set; }
+	public static ISessionFactory? SessionFactory { get; private set; }
 
-	public static Respawner Respawner { get; private set; }
+	public static Respawner? Respawner { get; private set; }
 
 	[OneTimeSetUp]
 	public async Task StartContainer() {

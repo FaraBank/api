@@ -1,6 +1,6 @@
-﻿using No1.FaraBank.Api.Contracts;
-using No1.FaraBank.Api.Exceptions;
-using No1.FaraBank.Api.Extensions;
+﻿using No1.Commons.Exceptions;
+using No1.Commons.Extensions;
+using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Shared;
 using System.Security.Claims;
 
@@ -25,7 +25,7 @@ public class LoggedInUserService(IHttpContextAccessor httpContextAccessor) : ILo
 			return null;
 		}
 
-		var id = Guid.Parse((user.FindFirst("sub")?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value) ?? throw new UnexptedNullException());
+		var id = Guid.Parse(NullExpressionException.Get(() => (user.FindFirst("sub")?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value)));
 		this.loggedInUser = new LoggedInUser(id, "NAME", "EMAIL", "PHONE");
 
 		return this.loggedInUser;

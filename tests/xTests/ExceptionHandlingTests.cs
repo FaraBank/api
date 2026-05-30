@@ -1,16 +1,10 @@
 ﻿using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.Configuration;
-using Microsoft.VisualStudio.TestPlatform.TestHost;
+using No1.Commons.Extensions;
 using No1.FaraBank.Api.Config;
-using No1.FaraBank.Api.Extensions;
 using No1.FaraBank.Api.LocalOnly;
-using System;
-using System.Collections.Generic;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Text;
 using System.Text.Json;
 
 namespace xTests;

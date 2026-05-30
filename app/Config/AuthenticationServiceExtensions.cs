@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json.Linq;
-using No1.FaraBank.Api.Exceptions;
+using No1.Commons.Exceptions;
 using System.Security.Claims;
 
 namespace No1.FaraBank.Api.Config;
@@ -32,7 +32,7 @@ public static class AuthenticationServiceExtensions
 			options.Events = new JwtBearerEvents {
 				OnTokenValidated = context => {
 					if (context.Principal?.Identity is ClaimsIdentity claimsIdentity) {
-						var token = context.SecurityToken as JsonWebToken ?? throw new UnexptedNullException($"context.SecurityToken is not JsonWebToken, is {context.SecurityToken?.GetType()?.Name ?? "NULL"}");
+						var token = context.SecurityToken as JsonWebToken ?? throw new NullExpressionException($"context.SecurityToken is not JsonWebToken, is {context.SecurityToken?.GetType()?.Name ?? "NULL"}");
 						ExtractRealmRoles(token, claimsIdentity);
 						ExtractResourceRoles(token, claimsIdentity, authConfig.ClientID);
 					}

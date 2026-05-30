@@ -1,4 +1,4 @@
-﻿using No1.FaraBank.Api.Exceptions;
+﻿using No1.asp.NET.Commons.Exceptions;
 
 namespace No1.FaraBank.Api.Config;
 

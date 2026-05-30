@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using No1.Commons.Exceptions;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Contracts;
+using NodaTime;
 
 namespace No1.FaraBank.Api.LocalOnly;
 
@@ -18,21 +20,31 @@ public partial class TestController(ILogger<TestController> logger, IClockContra
 	[HttpPost(nameof(InvalidModel))]
 	public SampleModel InvalidModel(SampleModel input) => input;
 
-	[HttpGet(nameof(LogTrace))]
-	public void LogTrace() => TestLogTemplates.LogTrace(logger, clock.Now());
-
-	[HttpGet(nameof(LogDebug))]
-	public void LogDebug() => TestLogTemplates.LogDebug(logger, clock.Now());
-
-	[HttpGet(nameof(LogInformation))]
-	public void LogInformation() => TestLogTemplates.LogInformation(logger, clock.Now());
-
-	[HttpGet(nameof(LogWarning))]
-	public void LogWarning() => TestLogTemplates.LogWarning(logger, clock.Now());
-
-	[HttpGet(nameof(LogError))]
-	public void LogError() => TestLogTemplates.LogError(logger, clock.Now());
-
-	[HttpGet(nameof(LogCritical))]
-	public void LogCritical() => TestLogTemplates.LogCritical(logger, clock.Now());
+	[HttpGet(nameof(Log))]
+	public void Log(LogLevel level) {
+		Instant now = clock.Now();
+		switch (level) {
+			case LogLevel.Trace:
+				TestLogTemplates.LogTrace(logger, now);
+				break;
+			case LogLevel.Debug:
+				TestLogTemplates.LogDebug(logger, now);
+				break;
+			case LogLevel.Information:
+				TestLogTemplates.LogInformation(logger, now);
+				break;
+			case LogLevel.Warning:
+				TestLogTemplates.LogWarning(logger, now);
+				break;
+			case LogLevel.Error:
+				TestLogTemplates.LogError(logger, now);
+				break;
+			case LogLevel.Critical:
+				TestLogTemplates.LogCritical(logger, now);
+				break;
+			case LogLevel.None:
+			default:
+				throw new UnsupportedEnumException<LogLevel>(level);
+		}
+	}
 }

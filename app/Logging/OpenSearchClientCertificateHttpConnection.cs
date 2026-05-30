@@ -1,8 +1,6 @@
-﻿using No1.FaraBank.Api.Exceptions;
-using No1.FaraBank.Api.Utility;
+﻿using No1.asp.NET.Commons.Utility;
 using OpenSearch.Net;
 using System.Net;
-using System.Net.Http;
 using System.Security.Cryptography.X509Certificates;
 
 namespace No1.FaraBank.Api.Logging;

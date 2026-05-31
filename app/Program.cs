@@ -1,7 +1,9 @@
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
+using FluentNHibernate.Conventions;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.OpenApi.Models;
+using No1.Commons.Extensions;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
@@ -30,8 +32,9 @@ public class Program
 
 		var environment = builder.Environment;
 		var thisAssembly = Assembly.GetExecutingAssembly();
-		var buildInstant = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildInstant"))?.Value ?? "Undefined";
-		var buildHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildHash"))?.Value ?? "Undefined";
+		var buildInstant = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildInstant"))?.Value?.OnEmpty("Unavailable") ?? "Undefined";
+		var buildHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildHash"))?.Value?.OnEmpty("Unavailable") ?? "Undefined";
+		var commitHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("CommitHash"))?.Value?.OnEmpty("Unavailable") ?? "Undefined";
 		Console.WriteLine($"Starting in {environment.EnvironmentName} environment. Built at: {buildInstant} UTC");
 		Log.Logger.Information("Starting in {Environment} environment. Built at: {BuildInstant} UTC", environment.EnvironmentName, buildInstant);
 
@@ -68,7 +71,7 @@ public class Program
 		builder.Services.AddSwaggerGen(options => {
 			options.SwaggerDoc("v1", new OpenApiInfo {
 				Title = "FaraBank",
-				Description = $"Built at {buildInstant} (UTC). Build hash: {buildHash}",
+				Description = $"Built at [**{buildInstant} (UTC)**]. Build hash: [***{buildHash}***], Commit hash: [***{commitHash}***].",
 			});
 			options.IncludeXmlComments(thisAssembly);
 

@@ -104,7 +104,7 @@
 		</PackageReference>
 	</ItemGroup>
 	<PropertyGroup>
-		<BuildInstant>$([System.DateTime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss'))</BuildInstant>
+		<BuildInstant>$([System.DateTime]::UtcNow.ToString('F'))</BuildInstant>
 		<BuildHash>$(BUILD_HASH)</BuildHash>
 		<AssemblyName>No1.FaraBank.Api</AssemblyName>
 	</PropertyGroup>
@@ -118,6 +118,24 @@
 			<_Parameter2>$(BuildHash)</_Parameter2>
 		</AssemblyAttribute>
 	</ItemGroup>
+	<Target Name="SetCommitHash" BeforeTargets="GetAssemblyAttributes">
+		<Exec Command="git -C &quot;$(MSBuildThisFileDirectory)..&quot; rev-parse --short HEAD"
+			  ConsoleToMSBuild="true"
+			  StandardOutputImportance="Low"
+			  IgnoreExitCode="true">
+			<Output TaskParameter="ConsoleOutput" PropertyName="_CommitHash" />
+		</Exec>
+		<PropertyGroup>
+			<CommitHash Condition="'$(_CommitHash)' != ''">$(_CommitHash.Trim())</CommitHash>
+			<CommitHash Condition="'$(_CommitHash)' == ''">unknown</CommitHash>
+		</PropertyGroup>
+		<ItemGroup>
+			<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+				<_Parameter1>CommitHash</_Parameter1>
+				<_Parameter2>$(CommitHash)</_Parameter2>
+			</AssemblyAttribute>
+		</ItemGroup>
+	</Target>
 	<!-- Git hooks: skip in CI/Docker (no .git / not wanted in images). Local dev: run restore from repo root so dotnet-tools.json is found. -->
 	<Target Name="InstallHusky" AfterTargets="Restore" Condition="'$(HUSKY)' != '0' AND '$(CI)' != 'true'">
 		<Exec Command="dotnet tool restore" StandardOutputImportance="Low" />

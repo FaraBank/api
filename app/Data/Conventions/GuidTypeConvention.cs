@@ -2,9 +2,11 @@
 using FluentNHibernate.Conventions.AcceptanceCriteria;
 using FluentNHibernate.Conventions.Inspections;
 using FluentNHibernate.Conventions.Instances;
+using JetBrains.Annotations;
 
 namespace No1.FaraBank.Api.Data.Conventions;
 
+[UsedImplicitly]
 public class GuidTypeConvention : IUserTypeConvention
 {
 	public void Accept(IAcceptanceCriteria<IPropertyInspector> criteria) {

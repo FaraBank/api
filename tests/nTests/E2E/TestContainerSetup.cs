@@ -48,14 +48,14 @@ public class TestContainerSetup
 	[OneTimeTearDown]
 	public async Task StopContainer() {
 		SessionFactory?.Dispose();
-		await Postgres.DisposeAsync();
+		await Postgres!.DisposeAsync();
 	}
 
 	private static ISessionFactory BuildSessionFactory(string connectionString) {
 		// Configure NHibernate with AutoMapping and InstantCompositeUserType
 		var nhCfg = Fluently.Configure()
 			.Database(PostgreSQLConfiguration.Standard
-				.ConnectionString(Postgres.GetConnectionString())
+				.ConnectionString(Postgres!.GetConnectionString())
 				.ShowSql()
 				.FormatSql()
 			)

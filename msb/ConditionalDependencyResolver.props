@@ -1,0 +1,62 @@
+<Project>
+  <ItemDefinitionGroup>
+    <ResolveConditionalDependency>
+      <ImportType>Auto</ImportType>
+    </ResolveConditionalDependency>
+  </ItemDefinitionGroup>
+
+  <!-- PackageReference items must exist before restore (CollectPackageReferences). -->
+  <Target Name="ResolveConditionalPackageReferences"
+    BeforeTargets="CollectPackageReferences"
+    Condition="'@(ResolveConditionalDependency)' != ''">
+    <ItemGroup>
+      <PackageReference Include="%(ResolveConditionalDependency.Identity)"
+        Version="%(ResolveConditionalDependency.Version)"
+        Condition="'%(ResolveConditionalDependency.ImportType)' == 'PackageReference' or ('%(ResolveConditionalDependency.ImportType)' == 'Auto' and !Exists('%(ResolveConditionalDependency.ProjectPath)'))" />
+    </ItemGroup>
+
+    <Message Importance="high"
+      Text="[Dependency Resolution] %(ResolveConditionalDependency.Identity)@%(ResolveConditionalDependency.Version) resolved to package (%(ResolveConditionalDependency.ImportType))"
+      Condition="'%(ResolveConditionalDependency.ImportType)' == 'PackageReference' or ('%(ResolveConditionalDependency.ImportType)' == 'Auto' and !Exists('%(ResolveConditionalDependency.ProjectPath)'))" />
+  </Target>
+
+  <!--
+    ProjectReference timing:
+    - BeforeResolveReferences: runs before _SplitProjectReferencesByFileExistence (compile/build).
+    - _GenerateProjectRestoreGraphPerFramework: runs when NuGet reads @(ProjectReference) (restore).
+    Do NOT use PrepareProjectReferences — its DependsOnTargets run first and see an empty list.
+  -->
+  <Target Name="ResolveConditionalProjectReferences"
+    BeforeTargets="BeforeResolveReferences;_GenerateProjectRestoreGraphPerFramework"
+    Condition="'@(ResolveConditionalDependency)' != ''">
+    <ItemGroup>
+      <ProjectReference Include="%(ResolveConditionalDependency.ProjectPath)"
+        Condition="'%(ResolveConditionalDependency.ImportType)' == 'Auto' and Exists('%(ResolveConditionalDependency.ProjectPath)')" />
+    </ItemGroup>
+
+    <Message Importance="high"
+      Text="[Dependency Resolution] %(ResolveConditionalDependency.Identity) resolved to project (Auto)"
+      Condition="'%(ResolveConditionalDependency.ImportType)' == 'Auto' and Exists('%(ResolveConditionalDependency.ProjectPath)')" />
+  </Target>
+
+  <!--
+  Usage:
+  ImportType:
+    Auto               — ProjectReference when ProjectPath exists, else PackageReference
+    PackageReference   — always PackageReference
+
+  <ItemGroup>
+    <ResolveConditionalDependency Include="MyCompany.MyLibrary">
+      <ProjectPath>..\MyLibrary\MyLibrary.csproj</ProjectPath>
+      <Version>1.2.3</Version>
+      <ImportType>Auto</ImportType>
+    </ResolveConditionalDependency>
+
+    <ResolveConditionalDependency Include="MyCompany.AnotherLib">
+      <ProjectPath>..\AnotherLib\AnotherLib.csproj</ProjectPath>
+      <Version>2.0.0</Version>
+      <ImportType>PackageReference</ImportType>
+    </ResolveConditionalDependency>
+  </ItemGroup>
+  -->
+</Project>

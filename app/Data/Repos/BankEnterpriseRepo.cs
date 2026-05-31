@@ -1,8 +1,10 @@
-﻿using NHibernate.Linq;
+﻿using JetBrains.Annotations;
+using NHibernate.Linq;
 using No1.FaraBank.Api.Models;
 
 namespace No1.FaraBank.Api.Data.Repos;
 
+[UsedImplicitly]
 public class BankEnterpriseRepo(NHibernate.ISession session)
 {
 	internal async Task<BankEnterpriseEntity?> GetBankByGlobalIdAsync(Guid globalId) {

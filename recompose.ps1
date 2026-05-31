@@ -28,9 +28,8 @@ $text = [IO.File]::ReadAllText($initSh)
 $text = $text -replace "`r`n", "`n"
 [IO.File]::WriteAllText($initSh, $text)
 
-#docker builder prune -af
-#docker compose --progress plain -f .\docker-compose.yml build --no-cache --pull
-docker compose build --progress=plain --no-cache --pull --build-arg BUILD_INSTANT=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") --build-arg BUILD_HASH=$env:BUILD_HASH
+#docker compose build --progress=plain --no-cache --pull --build-arg BUILD_INSTANT=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") --build-arg BUILD_HASH=$env:BUILD_HASH
+docker compose build --progress=plain --build-arg BUILD_INSTANT=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") --build-arg BUILD_HASH=$env:BUILD_HASH
 
 docker compose -f .\docker-compose.yml up -d
 docker exec fb__os_engine /usr/share/opensearch/plugins/opensearch-security/tools/securityadmin.sh `

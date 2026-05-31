@@ -6,8 +6,8 @@ namespace tests.E2E;
 [TestFixture]
 public abstract class NUnitTestBase
 {
-	protected ISession? Session;
-	protected ITransaction? Transaction;
+	protected ISession Session;
+	protected ITransaction Transaction;
 
 	[SetUp]
 	public void OpenSession() {

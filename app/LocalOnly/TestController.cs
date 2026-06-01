@@ -21,7 +21,7 @@ public partial class TestController(ILogger<TestController> logger, IClockContra
 	public SampleModel InvalidModel(SampleModel input) => input;
 
 	[HttpGet(nameof(Log))]
-	public void Log(LogLevel level) {
+	public SampleModel Log(LogLevel level) {
 		Instant now = clock.Now();
 		switch (level) {
 			case LogLevel.Trace:
@@ -46,5 +46,7 @@ public partial class TestController(ILogger<TestController> logger, IClockContra
 			default:
 				throw new UnsupportedEnumException<LogLevel>(level);
 		}
+
+		return new SampleModel(0, Guid.Empty, "Text", level);
 	}
 }

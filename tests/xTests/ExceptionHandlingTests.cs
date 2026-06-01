@@ -19,7 +19,7 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixt
 
 			// Override specific configuration keys for this test
 			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.PrintDetailsPublicly)}", "true");
-			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.FormatResponseJson)}", "true");
+			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.WriteIndented)}", "true");
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
@@ -51,7 +51,7 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixt
 
 			// Override specific configuration keys for this test
 			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.PrintDetailsPublicly)}", "false");
-			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.FormatResponseJson)}", "false");
+			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.WriteIndented)}", "false");
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
@@ -83,12 +83,12 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixt
 
 			// Override specific configuration keys for this test
 			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.PrintDetailsPublicly)}", "true");
-			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.FormatResponseJson)}", "true");
+			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.WriteIndented)}", "true");
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
 		var request = new HttpRequestMessage(HttpMethod.Post, "/LocalOnly/Test/InvalidModel") {
-			Content = JsonContent.Create(new SampleModel(10, Guid.Empty, ""))
+			Content = JsonContent.Create(new SampleModel(10, Guid.Empty, "", Microsoft.Extensions.Logging.LogLevel.Information))
 		};
 
 		var response = await client.SendAsync(request);
@@ -119,7 +119,7 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixt
 
 			// Override specific configuration keys for this test
 			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.PrintDetailsPublicly)}", "false");
-			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.FormatResponseJson)}", "false");
+			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.WriteIndented)}", "false");
 		}).CreateClient();
 
 		// Now test with the origin you just allowed

@@ -3,6 +3,7 @@ using Autofac.Extensions.DependencyInjection;
 using FluentNHibernate.Conventions;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.OpenApi.Models;
+using Newtonsoft.Json.Converters;
 using No1.Commons.Extensions;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
@@ -11,7 +12,10 @@ using No1.FaraBank.Api.Exceptions.Core;
 using No1.FaraBank.Api.Services;
 using Serilog;
 using Swashbuckle.AspNetCore.Filters;
+using System.Collections.Specialized;
 using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace No1.FaraBank.Api;
 
@@ -59,14 +63,14 @@ public class Program
 				context.ProblemDetails.Extensions.TryAdd("traceId", context.HttpContext.TraceIdentifier);
 			};
 		});
-		builder.Services.Configure<JsonOptions>(options => options.SerializerOptions.WriteIndented = developmentConfig.FormatResponseJson);
+		builder.Services.Configure<JsonOptions>(options => ConfigJsonOptions(options.SerializerOptions, developmentConfig));
 		builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 		// Authentication
 		var authConfig = AuthenticationExtendedConfig.Get(builder.Configuration);
 		builder.Services.AddEndpointsApiExplorer();
 		builder.Services.AddControllers()
-			.AddJsonOptions(options => options.JsonSerializerOptions.WriteIndented = developmentConfig.FormatResponseJson)
+			.AddJsonOptions(options => ConfigJsonOptions(options.JsonSerializerOptions, developmentConfig))
 			.ConfigureApplicationPartManager(x => EnvironmentControllerFeatureProvider.Register(x, environment));
 		builder.Services.AddSwaggerGen(options => {
 			options.SwaggerDoc("v1", new OpenApiInfo {
@@ -139,5 +143,10 @@ public class Program
 		app.MapControllers();
 
 		app.Run();
+	}
+
+	private static void ConfigJsonOptions(JsonSerializerOptions jsonSerializerOptions, DevelopmentConfig developmentConfig) {
+		jsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+		jsonSerializerOptions.WriteIndented = developmentConfig.WriteIndented;
 	}
 }

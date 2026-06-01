@@ -1,7 +1,10 @@
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
+using FluentNHibernate.Conventions;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.OpenApi.Models;
+using Newtonsoft.Json.Converters;
+using No1.Commons.Extensions;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
@@ -9,7 +12,10 @@ using No1.FaraBank.Api.Exceptions.Core;
 using No1.FaraBank.Api.Services;
 using Serilog;
 using Swashbuckle.AspNetCore.Filters;
+using System.Collections.Specialized;
 using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace No1.FaraBank.Api;
 
@@ -30,8 +36,9 @@ public class Program
 
 		var environment = builder.Environment;
 		var thisAssembly = Assembly.GetExecutingAssembly();
-		var buildInstant = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildInstant"))?.Value ?? "Undefined";
-		var buildHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildHash"))?.Value ?? "Undefined";
+		var buildInstant = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildInstant"))?.Value?.OnEmpty("Unavailable") ?? "Undefined";
+		var buildHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildHash"))?.Value?.OnEmpty("Unavailable") ?? "Undefined";
+		var commitHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("CommitHash"))?.Value?.OnEmpty("Unavailable") ?? "Undefined";
 		Console.WriteLine($"Starting in {environment.EnvironmentName} environment. Built at: {buildInstant} UTC");
 		Log.Logger.Information("Starting in {Environment} environment. Built at: {BuildInstant} UTC", environment.EnvironmentName, buildInstant);
 
@@ -56,19 +63,19 @@ public class Program
 				context.ProblemDetails.Extensions.TryAdd("traceId", context.HttpContext.TraceIdentifier);
 			};
 		});
-		builder.Services.Configure<JsonOptions>(options => options.SerializerOptions.WriteIndented = developmentConfig.FormatResponseJson);
+		builder.Services.Configure<JsonOptions>(options => ConfigJsonOptions(options.SerializerOptions, developmentConfig));
 		builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 		// Authentication
 		var authConfig = AuthenticationExtendedConfig.Get(builder.Configuration);
 		builder.Services.AddEndpointsApiExplorer();
 		builder.Services.AddControllers()
-			.AddJsonOptions(options => options.JsonSerializerOptions.WriteIndented = developmentConfig.FormatResponseJson)
+			.AddJsonOptions(options => ConfigJsonOptions(options.JsonSerializerOptions, developmentConfig))
 			.ConfigureApplicationPartManager(x => EnvironmentControllerFeatureProvider.Register(x, environment));
 		builder.Services.AddSwaggerGen(options => {
 			options.SwaggerDoc("v1", new OpenApiInfo {
 				Title = "FaraBank",
-				Description = $"Built at {buildInstant} (UTC). Build hash: {buildHash}",
+				Description = $"Built at [**{buildInstant} (UTC)**]. Build hash: [***{buildHash}***], Commit hash: [***{commitHash}***].",
 			});
 			options.IncludeXmlComments(thisAssembly);
 
@@ -136,5 +143,10 @@ public class Program
 		app.MapControllers();
 
 		app.Run();
+	}
+
+	private static void ConfigJsonOptions(JsonSerializerOptions jsonSerializerOptions, DevelopmentConfig developmentConfig) {
+		jsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+		jsonSerializerOptions.WriteIndented = developmentConfig.WriteIndented;
 	}
 }

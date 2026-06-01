@@ -1,16 +1,10 @@
 ﻿using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.Configuration;
-using Microsoft.VisualStudio.TestPlatform.TestHost;
+using No1.Commons.Extensions;
 using No1.FaraBank.Api.Config;
-using No1.FaraBank.Api.Extensions;
 using No1.FaraBank.Api.LocalOnly;
-using System;
-using System.Collections.Generic;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Text;
 using System.Text.Json;
 
 namespace xTests;
@@ -25,7 +19,7 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixt
 
 			// Override specific configuration keys for this test
 			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.PrintDetailsPublicly)}", "true");
-			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.FormatResponseJson)}", "true");
+			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.WriteIndented)}", "true");
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
@@ -57,7 +51,7 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixt
 
 			// Override specific configuration keys for this test
 			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.PrintDetailsPublicly)}", "false");
-			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.FormatResponseJson)}", "false");
+			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.WriteIndented)}", "false");
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
@@ -89,12 +83,12 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixt
 
 			// Override specific configuration keys for this test
 			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.PrintDetailsPublicly)}", "true");
-			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.FormatResponseJson)}", "true");
+			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.WriteIndented)}", "true");
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
 		var request = new HttpRequestMessage(HttpMethod.Post, "/LocalOnly/Test/InvalidModel") {
-			Content = JsonContent.Create(new SampleModel(10, Guid.Empty, ""))
+			Content = JsonContent.Create(new SampleModel(10, Guid.Empty, "", Microsoft.Extensions.Logging.LogLevel.Information))
 		};
 
 		var response = await client.SendAsync(request);
@@ -125,7 +119,7 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixt
 
 			// Override specific configuration keys for this test
 			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.PrintDetailsPublicly)}", "false");
-			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.FormatResponseJson)}", "false");
+			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.WriteIndented)}", "false");
 		}).CreateClient();
 
 		// Now test with the origin you just allowed

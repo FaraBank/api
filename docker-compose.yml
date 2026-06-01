@@ -1,6 +1,6 @@
 services:
   pgdb:
-    image: postgres:latest
+    image: postgres:${PG_DB_VER}
     container_name: fb__pgdb
     restart: always
     environment:
@@ -20,7 +20,7 @@ services:
       timeout: 5s
       retries: 5
   pgmg:
-    image: dpage/pgadmin4:latest
+    image: dpage/pgadmin4:${PG_MG_VER}
     container_name: fb__pgmg
     ports:
       - "9998:80"
@@ -38,7 +38,7 @@ services:
     entrypoint: ["/bin/sh", "/srv.sh"]
   
   flyway:
-    image: flyway/flyway:latest
+    image: flyway/flyway:${FL_WY_VER}
     container_name: fb__fwy
     command: migrate
     depends_on:
@@ -55,7 +55,7 @@ services:
       - ./db/flyway/migrations:/flyway/sql
 
   auth:
-    image: quay.io/keycloak/keycloak:23.0
+    image: quay.io/keycloak/keycloak:${KC_VER}
     container_name: fb__kc
     command:
       - start-dev

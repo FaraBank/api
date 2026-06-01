@@ -10,6 +10,7 @@ EXPOSE 8081
 
 # This stage is used to build the service project
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+RUN apt-get update && apt-get install -y tree
 ARG BUILD_CONFIGURATION=Debug
 ARG BUILD_INSTANT=unknown
 ARG BUILD_HASH=unknown
@@ -19,14 +20,17 @@ ENV HUSKY=0
 WORKDIR /src
 RUN echo "Building $BUILD_HASH at: $BUILD_INSTANT"
 
-COPY ["app/app.csproj", ""]
+RUN pwd
+COPY ./msb ./msb
+WORKDIR /src/app
+COPY app/app.csproj .
 RUN --mount=type=bind,source=.nuget,target=/nuget \
     dotnet nuget add source /nuget --name LocalSource && \
-    dotnet restore "./app.csproj" && \
+    dotnet restore "app.csproj" && \
     dotnet nuget remove source LocalSource
 COPY ./app .
 COPY ./.editorconfig .
-RUN ls -ahlt
+RUN tree -a -L 3 /src
 RUN dotnet build "./app.csproj" -o /build
 
 # This stage is used to publish the service project to be copied to the final stage

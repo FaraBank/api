@@ -1,4 +1,4 @@
-﻿using No1.FaraBank.Api.Models.ModelsCommons;
+﻿using No1.FaraBank.Api.Models.Core;
 
 namespace No1.FaraBank.Api.Models;
 

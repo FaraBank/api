@@ -11,7 +11,7 @@ public abstract class NUnitTestBase
 
 	[SetUp]
 	public void OpenSession() {
-		Session = TestContainerSetup.SessionFactory.OpenSession();
+		Session = TestContainerSetup.SessionFactory!.OpenSession();
 		Transaction = Session.BeginTransaction();
 	}
 
@@ -21,8 +21,8 @@ public abstract class NUnitTestBase
 		Session.Close();
 		Session.Dispose();
 
-		await using var conn = new NpgsqlConnection(TestContainerSetup.Postgres.GetConnectionString());
+		await using var conn = new NpgsqlConnection(TestContainerSetup.Postgres!.GetConnectionString());
 		await conn.OpenAsync();
-		await TestContainerSetup.Respawner.ResetAsync(conn);
+		await TestContainerSetup.Respawner!.ResetAsync(conn);
 	}
 }

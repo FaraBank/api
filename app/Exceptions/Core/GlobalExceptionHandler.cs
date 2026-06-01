@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using No1.Commons.Exceptions;
 using No1.FaraBank.Api.Config;
 
 namespace No1.FaraBank.Api.Exceptions.Core;
@@ -29,7 +30,7 @@ public class GlobalExceptionHandler(
 			Type = $"https://httpstatuses.com/{statusCode}",
 		};
 
-		var configuration = UnexptedNullException.Get(() => httpContext.RequestServices).GetRequiredService<IConfiguration>();
+		var configuration = NullExpressionException.Get(() => httpContext.RequestServices).GetRequiredService<IConfiguration>();
 		var config = DevelopmentConfig.Get(configuration);
 		if (config.PrintDetailsPublicly && !environment.IsProduction()) {
 			problemDetails.Extensions["stackTrace"] = exception.ToString()

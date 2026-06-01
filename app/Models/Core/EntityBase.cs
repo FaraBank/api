@@ -1,6 +1,6 @@
 ﻿using NodaTime;
 
-namespace No1.FaraBank.Api.Models.ModelsCommons;
+namespace No1.FaraBank.Api.Models.Core;
 
 public abstract class EntityBase
 {

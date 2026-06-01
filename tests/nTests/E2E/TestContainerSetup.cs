@@ -1,5 +1,4 @@
-﻿using DotNet.Testcontainers.Builders;
-using FluentNHibernate.Cfg;
+﻿using FluentNHibernate.Cfg;
 using FluentNHibernate.Cfg.Db;
 using NHibernate;
 using NHibernate.Tool.hbm2ddl;
@@ -16,11 +15,11 @@ namespace tests.E2E;
 [SetUpFixture]
 public class TestContainerSetup
 {
-	public static PostgreSqlContainer Postgres { get; private set; }
+	public static PostgreSqlContainer? Postgres { get; private set; }
 
-	public static ISessionFactory SessionFactory { get; private set; }
+	public static ISessionFactory? SessionFactory { get; private set; }
 
-	public static Respawner Respawner { get; private set; }
+	public static Respawner? Respawner { get; private set; }
 
 	[OneTimeSetUp]
 	public async Task StartContainer() {
@@ -49,14 +48,14 @@ public class TestContainerSetup
 	[OneTimeTearDown]
 	public async Task StopContainer() {
 		SessionFactory?.Dispose();
-		await Postgres.DisposeAsync();
+		await Postgres!.DisposeAsync();
 	}
 
 	private static ISessionFactory BuildSessionFactory(string connectionString) {
 		// Configure NHibernate with AutoMapping and InstantCompositeUserType
 		var nhCfg = Fluently.Configure()
 			.Database(PostgreSQLConfiguration.Standard
-				.ConnectionString(Postgres.GetConnectionString())
+				.ConnectionString(Postgres!.GetConnectionString())
 				.ShowSql()
 				.FormatSql()
 			)

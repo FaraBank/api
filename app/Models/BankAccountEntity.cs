@@ -1,5 +1,5 @@
 using No1.FaraBank.Api.Enums;
-using No1.FaraBank.Api.Models.ModelsCommons;
+using No1.FaraBank.Api.Models.Core;
 using NodaTime;
 
 namespace No1.FaraBank.Api.Models;

@@ -1,23 +1,8 @@
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Microsoft.VisualStudio.TestPlatform.TestHost;
-using No1.FaraBank.Api.Config;
-using No1.FaraBank.Api.Exceptions;
-using No1.FaraBank.Api.Extensions;
 using No1.FaraBank.Api.LocalOnly;
-using No1.FaraBank.TestsCommons;
 using No1.SerilogTestSink;
 using Serilog.Events;
-using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
-using System.Reflection;
-using System.Text;
-using System.Text.Json;
 
 namespace xTests;
 
@@ -33,7 +18,7 @@ public class LoggingTests : IClassFixture<IntegrationTestFactory>
 	[Fact]
 	public async Task WhenTraceMessageLogPostedThenLoggerSkips() {
 		// Arrange
-		var request = new HttpRequestMessage(HttpMethod.Get, "/LocalOnly/Test/" + nameof(TestController.LogTrace));
+		var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Trace}");
 
 		// Act
 		var response = await client.SendAsync(request);
@@ -46,7 +31,7 @@ public class LoggingTests : IClassFixture<IntegrationTestFactory>
 	[Fact]
 	public async Task WhenDebugMessageLogPostedThenLoggerSkips() {
 		// Arrange
-		var request = new HttpRequestMessage(HttpMethod.Get, "/LocalOnly/Test/" + nameof(TestController.LogDebug));
+		var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Debug}");
 
 		// Act
 		var response = await client.SendAsync(request);
@@ -57,9 +42,9 @@ public class LoggingTests : IClassFixture<IntegrationTestFactory>
 	}
 
 	[Fact]
-	public async Task WhenInfromationMessageLogPostedThenLoggerPersist() {
+	public async Task WhenInformationMessageLogPostedThenLoggerPersist() {
 		// Arrange
-		var request = new HttpRequestMessage(HttpMethod.Get, "/LocalOnly/Test/" + nameof(TestController.LogInformation));
+		var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Information}");
 
 		// Act
 		var response = await client.SendAsync(request);
@@ -71,7 +56,7 @@ public class LoggingTests : IClassFixture<IntegrationTestFactory>
 	[Fact]
 	public async Task WhenWarningMessageLogPostedThenLoggerPersist() {
 		// Arrange
-		var request = new HttpRequestMessage(HttpMethod.Get, "/LocalOnly/Test/" + nameof(TestController.LogWarning));
+		var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Warning}");
 
 		// Act
 		var response = await client.SendAsync(request);
@@ -83,7 +68,7 @@ public class LoggingTests : IClassFixture<IntegrationTestFactory>
 	[Fact]
 	public async Task WhenErrorMessageLogPostedThenLoggerPersist() {
 		// Arrange
-		var request = new HttpRequestMessage(HttpMethod.Get, "/LocalOnly/Test/" + nameof(TestController.LogError));
+		var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Error}");
 
 		// Act
 		var response = await client.SendAsync(request);
@@ -95,7 +80,7 @@ public class LoggingTests : IClassFixture<IntegrationTestFactory>
 	[Fact]
 	public async Task WhenCriticalMessageLogPostedThenLoggerPersist() {
 		// Arrange
-		var request = new HttpRequestMessage(HttpMethod.Get, "/LocalOnly/Test/" + nameof(TestController.LogCritical));
+		var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Critical}");
 
 		// Act
 		var response = await client.SendAsync(request);
@@ -107,7 +92,7 @@ public class LoggingTests : IClassFixture<IntegrationTestFactory>
 	[Fact]
 	public async Task WhenAnEndpointGetCalledThenRequestWillBeLogged() {
 		// Arrange
-		var request = new HttpRequestMessage(HttpMethod.Get, "/LocalOnly/Test/" + nameof(TestController.LogCritical));
+		var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.None}");
 
 		// Act
 		var response = await client.SendAsync(request);

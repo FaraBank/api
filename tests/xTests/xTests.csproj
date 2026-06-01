@@ -1,5 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+	<Import Project="..\..\msb\ConditionalDependencyResolver.props" />
+
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
@@ -22,6 +24,14 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\app\app.csproj" />
 		<ProjectReference Include="..\testsCommons\testsCommons.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ResolveConditionalDependency Include="No1.Commons">
+			<ProjectPath>..\..\..\libs\No1.Commons\lib\lib.csproj</ProjectPath>
+			<Version>1.0.*</Version>
+			<ImportType>Auto</ImportType>
+		</ResolveConditionalDependency>
 	</ItemGroup>
 
 	<ItemGroup>

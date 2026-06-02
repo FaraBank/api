@@ -6,8 +6,8 @@ namespace tests.E2E;
 [TestFixture]
 public abstract class NUnitTestBase
 {
-    protected ISession? Session;
-    protected ITransaction? Transaction;
+    protected ISession Session;
+    protected ITransaction Transaction;
 
     [SetUp]
     public void OpenSession()
@@ -19,8 +19,8 @@ public abstract class NUnitTestBase
     [TearDown]
     public async Task ResetDatabase()
     {
-        Transaction.Dispose();
-        Session.Close();
+        Transaction!.Dispose();
+        Session!.Close();
         Session.Dispose();
 
         await using var conn = new NpgsqlConnection(TestContainerSetup.Postgres!.GetConnectionString());

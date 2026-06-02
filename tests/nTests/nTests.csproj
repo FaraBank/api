@@ -8,6 +8,9 @@
 		<Nullable>enable</Nullable>
 		<IsPackable>false</IsPackable>
 		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+		<WarningsNotAsErrors>NU1507</WarningsNotAsErrors>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<NoWarn>CS1591,SA1600,SA1200,SA1601,SA1633,SA1500,RCS1194</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>

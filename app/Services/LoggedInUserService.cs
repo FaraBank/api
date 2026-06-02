@@ -25,7 +25,7 @@ public class LoggedInUserService(IHttpContextAccessor httpContextAccessor) : ILo
 			return null;
 		}
 
-		var id = Guid.Parse(NullExpressionException.Get(() => (user.FindFirst("sub")?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value)));
+		var id = Guid.Parse(NullExpressionException.Exec(() => (user.FindFirst("sub")?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value)));
 		this.loggedInUser = new LoggedInUser(id, "NAME", "EMAIL", "PHONE");
 
 		return this.loggedInUser;

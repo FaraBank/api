@@ -92,7 +92,7 @@ public class LoggingTests : IClassFixture<IntegrationTestFactory>
 	[Fact]
 	public async Task WhenAnEndpointGetCalledThenRequestWillBeLogged() {
 		// Arrange
-		var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.None}");
+		var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Critical}");
 
 		// Act
 		var response = await client.SendAsync(request);

@@ -48,7 +48,11 @@
 		</PackageReference>
 	</ItemGroup>
 	<ItemGroup Condition="'$(IsTestProject)' == 'true'">
-		<PackageReference Include="No1.SerilogTestSink" Version="1.0.0.1" />
+		<ResolveConditionalDependency Include="No1.SerilogTestSink">
+			<ProjectPath>..\..\..\libs\No1.SerilogTestSink\lib\lib.csproj</ProjectPath>
+			<Version>1.0.1.0</Version>
+			<ImportType>Auto</ImportType>
+		</ResolveConditionalDependency>
 	</ItemGroup>
 	<ItemGroup>
 		<InternalsVisibleTo Include="xTests" />
@@ -58,7 +62,7 @@
 	<ItemGroup>
 		<ResolveConditionalDependency Include="No1.Commons">
 			<ProjectPath>..\..\..\libs\No1.Commons\lib\lib.csproj</ProjectPath>
-			<Version>1.0.0</Version>
+			<Version>1.0.2.0</Version>
 			<ImportType>Auto</ImportType>
 		</ResolveConditionalDependency>
 		<ResolveConditionalDependency Include="No1.asp.NET.Commons">

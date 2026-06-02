@@ -11,7 +11,7 @@ public class GlobalExceptionHandler(
 	IHostEnvironment environment
 ) : IExceptionHandler
 {
-	public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken) {
+	async ValueTask<bool> IExceptionHandler.TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken) {
 		logger.LogError(exception, "Unhandled exception: {Message}", exception.Message);
 
 		var statusCode = exception switch {
@@ -30,7 +30,7 @@ public class GlobalExceptionHandler(
 			Type = $"https://httpstatuses.com/{statusCode}",
 		};
 
-		var configuration = NullExpressionException.Get(() => httpContext.RequestServices).GetRequiredService<IConfiguration>();
+		var configuration = NullExpressionException.Exec(() => httpContext.RequestServices).GetRequiredService<IConfiguration>();
 		var config = DevelopmentConfig.Get(configuration);
 		if (config.PrintDetailsPublicly && !environment.IsProduction()) {
 			problemDetails.Extensions["stackTrace"] = exception.ToString()

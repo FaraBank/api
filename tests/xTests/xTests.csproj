@@ -29,7 +29,7 @@
 	<ItemGroup>
 		<ResolveConditionalDependency Include="No1.Commons">
 			<ProjectPath>..\..\..\libs\No1.Commons\lib\lib.csproj</ProjectPath>
-			<Version>1.0.*</Version>
+			<Version>1.0.2</Version>
 			<ImportType>Auto</ImportType>
 		</ResolveConditionalDependency>
 	</ItemGroup>

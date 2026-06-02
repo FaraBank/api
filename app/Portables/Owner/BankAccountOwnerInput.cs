@@ -1,5 +1,5 @@
-﻿using No1.FaraBank.Api.Enums;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+using No1.FaraBank.Api.Enums;
 
 namespace No1.FaraBank.Api.Portables.Owner;
 
@@ -14,11 +14,11 @@ namespace No1.FaraBank.Api.Portables.Owner;
 /// <param name="Currency">Currency of Account.</param>
 /// <param name="CustomerID">CustomerID of account.</param>
 public record BankAccountOwnerInput(
-	Guid? GlobalID,
-	[StringLength(256)] string? Name,
-	[StringLength(32)] string Number,
-	[StringLength(32)] string CustomerID,
-	[Required, StringLength(26), RegularExpression(@"\w{2}\d{24}")] string IBAN,
-	Guid BankEnterpriseGlobalID,
-	Currency Currency
+    Guid? GlobalID,
+    [StringLength(256)] string? Name,
+    [StringLength(32)] string Number,
+    [StringLength(32)] string CustomerID,
+    [Required, StringLength(26), RegularExpression(@"\w{2}\d{24}")] string IBAN,
+    Guid BankEnterpriseGlobalID,
+    Currency Currency
 );

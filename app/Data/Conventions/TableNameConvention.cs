@@ -7,10 +7,11 @@ namespace No1.FaraBank.Api.Data.Conventions;
 
 public class TableNameConvention : IClassConvention
 {
-	public void Apply(IClassInstance instance) {
-		string entityName = instance.EntityType.Name[..^"Entity".Length];
-		string entityPlural = entityName.Pluralize();
-		string tableName = entityPlural.SnakeCase();
-		instance.Table(tableName);
-	}
+    public void Apply(IClassInstance instance)
+    {
+        string entityName = instance.EntityType.Name[..^"Entity".Length];
+        string entityPlural = entityName.Pluralize();
+        string tableName = entityPlural.SnakeCase();
+        instance.Table(tableName);
+    }
 }

@@ -9,10 +9,11 @@ namespace No1.FaraBank.Api.Controllers.Manager;
 [Authorize(Roles = "manager")]
 public class FileManagerController : ControllerBase
 {
-	[HttpPost]
-	[Consumes("multipart/form-data")]
-	[RequestSizeLimit(1024 * 1024 * 10)]
-	public FileManagerPortable Persist(FileManagerInput input, string entityName, Guid entityId) {
-		throw new NotImplementedException();
-	}
+    [HttpPost]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(1024 * 1024 * 10)]
+    public FileManagerPortable Persist(FileManagerInput input, string entityName, Guid entityId)
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -7,48 +7,52 @@
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<RootNamespace>No1.FaraBank.Api</RootNamespace>
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-		<WarningsAsErrors>CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625</WarningsAsErrors>
-		<NoWarn>CS1591,SA1600,SA1200,SA1601,SA1633,SA1500,RCS1194</NoWarn>
+		<NoWarn>CS1591,SA1600,SA1200,SA1601,SA1633,SA1500,RCS1194,NU1507</NoWarn>
+		<WarningsNotAsErrors>NU1507</WarningsNotAsErrors>
 		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
 		<UserSecretsId>4932b183-6815-4148-9f2d-3635a292f70c</UserSecretsId>
 		<DockerComposeProjectPath>..\docker-compose.dcproj</DockerComposeProjectPath>
+		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Autofac.Extensions.DependencyInjection" Version="11.0.0" />
-		<PackageReference Include="FluentNHibernate" Version="3.4.1" />
-		<PackageReference Include="Humanizer" Version="3.0.10" />
-		<PackageReference Include="JetBrains.Annotations" Version="2025.2.2" />
-		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
-		<PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.0" />
-		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.2">
+		<PackageReference Include="Autofac.Extensions.DependencyInjection" />
+		<PackageReference Include="FluentNHibernate" />
+		<PackageReference Include="Humanizer" />
+		<PackageReference Include="JetBrains.Annotations" />
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
+		<PackageReference Include="Microsoft.AspNetCore.OpenApi">
 			<TreatAsUsed>true</TreatAsUsed>
 		</PackageReference>
-		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0" />
-		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-		<PackageReference Include="NHibernate" Version="5.6.0" />
-		<PackageReference Include="Npgsql" Version="9.0.4">
+		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" />
+		<PackageReference Include="Newtonsoft.Json" />
+		<PackageReference Include="NHibernate" />
+		<PackageReference Include="Npgsql">
 			<TreatAsUsed>true</TreatAsUsed>
 		</PackageReference>
-		<PackageReference Include="Serilog" Version="4.3.1" />
-		<PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
-		<PackageReference Include="Serilog.Settings.Configuration" Version="10.0.0" />
-		<PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
-		<PackageReference Include="Serilog.Sinks.OpenSearch" Version="1.4.0" />
-		<PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.6">
+		<PackageReference Include="Serilog" />
+		<PackageReference Include="Serilog.AspNetCore" />
+		<PackageReference Include="Serilog.Settings.Configuration" />
+		<PackageReference Include="Serilog.Sinks.Console" />
+		<PackageReference Include="Serilog.Sinks.OpenSearch" />
+		<PackageReference Include="Swashbuckle.AspNetCore">
 			<TreatAsUsed>true</TreatAsUsed>
 		</PackageReference>
-		<PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="9.0.6">
+		<PackageReference Include="Swashbuckle.AspNetCore.Annotations">
 			<TreatAsUsed>true</TreatAsUsed>
 		</PackageReference>
-		<PackageReference Include="Swashbuckle.AspNetCore.Filters" Version="9.0.1" />
-		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="9.0.6" />
-		<PackageReference Include="NodaTime" Version="3.2.2">
+		<PackageReference Include="Swashbuckle.AspNetCore.Filters" />
+		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
+		<PackageReference Include="NodaTime">
 			<TreatAsUsed>true</TreatAsUsed>
 		</PackageReference>
 	</ItemGroup>
 	<ItemGroup Condition="'$(IsTestProject)' == 'true'">
-		<PackageReference Include="No1.SerilogTestSink" Version="1.0.0.1" />
+		<ResolveConditionalDependency Include="No1.SerilogTestSink">
+			<ProjectPath>..\..\..\libs\No1.SerilogTestSink\lib\lib.csproj</ProjectPath>
+			<ImportType>Auto</ImportType>
+		</ResolveConditionalDependency>
 	</ItemGroup>
 	<ItemGroup>
 		<InternalsVisibleTo Include="xTests" />
@@ -58,47 +62,43 @@
 	<ItemGroup>
 		<ResolveConditionalDependency Include="No1.Commons">
 			<ProjectPath>..\..\..\libs\No1.Commons\lib\lib.csproj</ProjectPath>
-			<Version>1.0.0</Version>
 			<ImportType>Auto</ImportType>
 		</ResolveConditionalDependency>
 		<ResolveConditionalDependency Include="No1.asp.NET.Commons">
 			<ProjectPath>..\..\..\libs\No1.asp.NET.Commons\lib\lib.csproj</ProjectPath>
-			<Version>1.0.0</Version>
 			<ImportType>Auto</ImportType>
 		</ResolveConditionalDependency>
 		<ResolveConditionalDependency Include="No1.EnvBasedEndpoints">
 			<ProjectPath>..\..\..\libs\No1.EnvBasedEndpoints\lib\lib.csproj</ProjectPath>
-			<Version>1.0.0</Version>
 			<ImportType>Auto</ImportType>
 		</ResolveConditionalDependency>
 		<ResolveConditionalDependency Include="No1.NHibernateNodaTime">
 			<ProjectPath>..\..\..\libs\No1.NHibernateNodaTime\lib\lib.csproj</ProjectPath>
-			<Version>1.2.0</Version>
 			<ImportType>Auto</ImportType>
 		</ResolveConditionalDependency>
 	</ItemGroup>
 
 	<ItemGroup>
 		<!-- Microsoft Code Analysis -->
-		<PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="10.0.100">
+		<PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 
 		<!-- StyleCop Analyzers -->
-		<PackageReference Include="StyleCop.Analyzers" Version="1.2.0-beta.556">
+		<PackageReference Include="StyleCop.Analyzers">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 
 		<!-- Roslynator -->
-		<PackageReference Include="Roslynator.Analyzers" Version="4.12.0">
+		<PackageReference Include="Roslynator.Analyzers">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 
 		<!-- SonarAnalyzer -->
-		<PackageReference Include="SonarAnalyzer.CSharp" Version="9.32.0.97167">
+		<PackageReference Include="SonarAnalyzer.CSharp">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
@@ -120,16 +120,17 @@
 	</ItemGroup>
 	<Target Name="SetCommitHash" BeforeTargets="GetAssemblyAttributes">
 		<Exec Command="git -C &quot;$(MSBuildThisFileDirectory)..&quot; rev-parse --short HEAD"
-			  ConsoleToMSBuild="true"
-			  StandardOutputImportance="Low"
-			  IgnoreExitCode="true">
+			ConsoleToMSBuild="true" StandardOutputImportance="Low" IgnoreExitCode="true">
 			<Output TaskParameter="ExitCode" PropertyName="_GitExitCode" />
 			<Output TaskParameter="ConsoleOutput" PropertyName="_CommitHash" />
 		</Exec>
 		<PropertyGroup>
 			<_CommitHashTrimmed>$(_CommitHash.Trim())</_CommitHashTrimmed>
-			<CommitHash Condition="'$(_GitExitCode)' == '0' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(_CommitHashTrimmed)', '^[0-9a-f]{7,40}$', System.Text.RegularExpressions.RegexOptions.IgnoreCase))">$(_CommitHashTrimmed)</CommitHash>
-			<CommitHash Condition="'$(_GitExitCode)' != '0' or !$([System.Text.RegularExpressions.Regex]::IsMatch('$(_CommitHashTrimmed)', '^[0-9a-f]{7,40}$', System.Text.RegularExpressions.RegexOptions.IgnoreCase))"></CommitHash>
+			<CommitHash
+				Condition="'$(_GitExitCode)' == '0' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(_CommitHashTrimmed)', '^[0-9a-f]{7,40}$', System.Text.RegularExpressions.RegexOptions.IgnoreCase))">
+				$(_CommitHashTrimmed)</CommitHash>
+			<CommitHash
+				Condition="'$(_GitExitCode)' != '0' or !$([System.Text.RegularExpressions.Regex]::IsMatch('$(_CommitHashTrimmed)', '^[0-9a-f]{7,40}$', System.Text.RegularExpressions.RegexOptions.IgnoreCase))"></CommitHash>
 		</PropertyGroup>
 		<ItemGroup>
 			<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
@@ -138,8 +139,10 @@
 			</AssemblyAttribute>
 		</ItemGroup>
 	</Target>
-	<!-- Git hooks: skip in CI/Docker (no .git / not wanted in images). Local dev: run restore from repo root so dotnet-tools.json is found. -->
-	<Target Name="InstallHusky" AfterTargets="Restore" Condition="'$(HUSKY)' != '0' AND '$(CI)' != 'true'">
+	<!-- Git hooks: skip in CI/Docker (no .git / not wanted in images). Local dev: run restore from
+	repo root so dotnet-tools.json is found. -->
+	<Target Name="InstallHusky" AfterTargets="Restore"
+		Condition="'$(HUSKY)' != '0' AND '$(CI)' != 'true'">
 		<Exec Command="dotnet tool restore" StandardOutputImportance="Low" />
 		<Exec Command="dotnet husky install" StandardOutputImportance="Low" />
 	</Target>

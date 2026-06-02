@@ -13,13 +13,13 @@
 
 	<ItemGroup>
 		<PackageReference Include="Serilog" Version="4.3.1" />
-		<PackageReference Include="Testcontainers" Version="4.11.0" />
-		<PackageReference Include="Testcontainers.PostgreSql" Version="4.11.0" />
+		<PackageReference Include="Testcontainers" Version="4.12.0" />
+		<PackageReference Include="Testcontainers.PostgreSql" Version="4.12.0" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<!-- Microsoft Code Analysis -->
-		<PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="10.0.100">
+		<PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="10.0.300">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
@@ -31,13 +31,13 @@
 		</PackageReference>
 
 		<!-- Roslynator -->
-		<PackageReference Include="Roslynator.Analyzers" Version="4.12.0">
+		<PackageReference Include="Roslynator.Analyzers" Version="4.15.0">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 
 		<!-- SonarAnalyzer -->
-		<PackageReference Include="SonarAnalyzer.CSharp" Version="9.32.0.97167">
+		<PackageReference Include="SonarAnalyzer.CSharp" Version="10.27.0.140913">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>

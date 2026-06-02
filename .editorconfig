@@ -9,7 +9,10 @@ dotnet_diagnostic.SA1009.severity = none
 dotnet_diagnostic.SA1111.severity = none
 dotnet_diagnostic.S6964.severity = none
 dotnet_diagnostic.SA1128.severity = none
+max_line_length = 200
 
+[*.props]
+max_line_length = 140
 
 #### Core EditorConfig Options ####
 

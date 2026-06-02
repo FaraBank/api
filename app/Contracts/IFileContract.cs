@@ -5,5 +5,5 @@ namespace No1.FaraBank.Api.Contracts;
 
 public interface IFileContract
 {
-	Task<FileEntity?> ProcessAsync<TOwnerEntity>(FileEntity? current, FileManagerInput input, Guid ownerEntityGlobalId, string name, CancellationToken cancellationToken = default);
+    Task<FileEntity?> ProcessAsync<TOwnerEntity>(FileEntity? current, FileManagerInput input, Guid ownerEntityGlobalId, string name, CancellationToken cancellationToken = default);
 }

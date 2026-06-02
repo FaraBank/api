@@ -7,7 +7,7 @@
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<RootNamespace>No1.FaraBank.Api</RootNamespace>
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-		<NoWarn>CS1591,SA1600,SA1200,SA1601,SA1633,SA1500,RCS1194</NoWarn>
+		<NoWarn>CS1591,SA1600,SA1200,SA1601,SA1633,SA1500,RCS1194,NU1507</NoWarn>
 		<WarningsNotAsErrors>NU1507</WarningsNotAsErrors>
 		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
 		<UserSecretsId>4932b183-6815-4148-9f2d-3635a292f70c</UserSecretsId>

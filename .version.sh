@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Version 260604.1049
 
 files=(
   ".dockerignore"
@@ -11,29 +12,31 @@ files=(
 
 timestamp=$(date +"%y%m%d.%H%M")
 
-tmp=$(mktemp)
-dump_file="sh_hash_input.txt"
-: > "$dump_file"
-
-for f in $(printf "%s\n" "${files[@]}" | sort); do
-
-  content=$(sed 's/\r$//' "$f")
-
-  # remove comment lines
-  clean=$(echo "$content" | grep -v '^[[:space:]]*#')
-
-  # append canonical input
-  printf "%s\n" "$clean" >> "$dump_file"
-
-  printf "%s\n" "$clean" >> "$tmp"
-
+# Add version line as second line in each file
+for f in "${files[@]}"; do
+    if [ -f "$f" ]; then
+        head -n 1 "$f" > "$f.tmp"
+        echo "# Version $timestamp" >> "$f.tmp"
+        tail -n +2 "$f" >> "$f.tmp" 2>/dev/null || true
+        mv "$f.tmp" "$f"
+    fi
 done
 
-hash=$(cat "$tmp" | md5sum | awk '{print toupper($1)}')
+# Compute final hash
+combined=""
 
-formatted=$(echo "$hash" | sed 's/\(..\)/\1_/g; s/_$//')
+for f in $(printf '%s\n' "${files[@]}" | sort); do
+    # Normalize, remove comments, trim lines, remove empty lines
+    clean=$(sed 's/\r$//' "$f" | grep -v '^[[:space:]]*#' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | sed '/^$/d')
+
+    # Hash this file
+    filehash=$(echo -n "$clean" | md5sum | awk '{print toupper($1)}')
+    combined="${combined}${filehash}"
+done
+
+# Final hash
+finalhash=$(echo -n "$combined" | md5sum | awk '{print toupper($1)}')
+formatted=$(echo "$finalhash" | sed 's/\(..\)/\1_/g; s/_$//')
 
 echo "${timestamp}:${formatted}" >> .version
 echo "${timestamp}:${formatted}"
-
-rm -f "$tmp"

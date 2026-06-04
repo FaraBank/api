@@ -1,9 +1,6 @@
 # Global EditorStyle file
-# Version: 260604.0932
-# Version: 260604.0932
-# Version: 260604.0930
-# Version: 260604.0929
-# Version: 260604.0926
+# Version 260604.1049
+
 # Remove the line below if you want to inherit .editorconfig settings from higher directories
 root = true
 

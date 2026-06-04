@@ -1,3 +1,6 @@
+# Global Hash calculator file
+# Version 260604.1049
+
 $files = @(
     ".dockerignore",
     ".editorconfig",
@@ -9,42 +12,46 @@ $files = @(
 
 $timestamp = Get-Date -Format "yyMMdd.HHmm"
 
-$hashAlg = [System.Security.Cryptography.MD5]::Create()
-$enc = [System.Text.Encoding]::UTF8
-
-$dump = @()
-
-$files |
-    Sort-Object |
-    ForEach-Object {
-
-        $content = Get-Content $_ -Raw
-        $content = $content -replace "`r`n", "`n"
-
-        # remove comment lines
-        $clean = ($content -split "`n" |
-            Where-Object { $_ -notmatch '^\s*#' }
-        ) -join "`n"
-
-        # collect canonical input (THIS is what is hashed)
-        $dump += $clean
-
-        $bytes = $enc.GetBytes($clean)
-        $hashAlg.TransformBlock($bytes, 0, $bytes.Length, $null, 0) | Out-Null
+# Add version line as second line in each file
+foreach ($f in $files) {
+    if (Test-Path $f) {
+        $content = Get-Content $f -Raw
+        $lines = $content -split "`r`n|`n"
+        $newContent = $lines[0] + "`n# Version $timestamp`n" + ($lines[1..$lines.Count] -join "`n")
+        $newContent | Set-Content $f -Encoding UTF8 -NoNewline
     }
+}
 
-$hashAlg.TransformFinalBlock(@(), 0, 0) | Out-Null
+# Compute final hash
+$enc = [System.Text.Encoding]::UTF8
+$hashAlg = [System.Security.Cryptography.MD5]::Create()
+$combined = ""
 
-$hash = [Convert]::ToHexString($hashAlg.Hash)
+foreach ($f in ($files | Sort-Object)) {
+    $raw = Get-Content $f -Raw
 
-# format AA_BB_CC
-$hash = ($hash -split '(?<=..)(?=..)') -join '_'
+    $normalized = $raw -replace "`r`n", "`n" -replace "`r", "`n"
 
-# write dump file (canonical PS input)
-$dump -join "`n" | Set-Content "ps_hash_input.txt" -Encoding UTF8
+    $cleanLines = $normalized -split "`n" |
+        Where-Object { $_ -notmatch '^\s*#' } |
+        Where-Object { $_.Trim() -ne '' } |
+        ForEach-Object { $_.Trim() }
 
-# write version line
-$line = "{0}:{1}" -f $timestamp, $hash
-Add-Content ".version" $line
+    $cleanText = $cleanLines -join "`n"
 
-Write-Host $line
+    $bytes = $enc.GetBytes($cleanText)
+    $fileHash = [Convert]::ToHexString($hashAlg.ComputeHash($bytes))
+
+    $combined += $fileHash
+}
+
+# Final hash
+$finalBytes = $enc.GetBytes($combined)
+$finalHash = [Convert]::ToHexString($hashAlg.ComputeHash($finalBytes))
+
+# Correct formatting: every 2 characters with underscore
+$formatted = [regex]::Replace($finalHash, '(.{2})', '$1_').TrimEnd('_')
+
+# Save result
+"${timestamp}:${formatted}" | Add-Content ".version" -Encoding UTF8
+Write-Host "PS : ${timestamp}:${formatted}"

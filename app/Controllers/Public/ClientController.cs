@@ -10,9 +10,8 @@ namespace No1.FaraBank.Api.Controllers.Public;
 [ApiController]
 public class ClientController(ILoggedInUserContract loggedInUserProvider) : ControllerBase
 {
-    [HttpGet("Profile")]
-    public LoggedInUser? Profile()
-    {
-        return loggedInUserProvider.GetLoggedInUser();
-    }
+	[HttpGet("Profile")]
+	public LoggedInUser? Profile() {
+		return loggedInUserProvider.GetLoggedInUser();
+	}
 }

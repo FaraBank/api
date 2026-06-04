@@ -5,5 +5,5 @@ namespace No1.FaraBank.Api.Services;
 
 public class ClockService : IClockContract
 {
-    Instant IClockContract.Now(string? usage) => SystemClock.Instance.GetCurrentInstant();
+	Instant IClockContract.Now(string? usage) => SystemClock.Instance.GetCurrentInstant();
 }

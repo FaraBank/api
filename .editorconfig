@@ -1,6 +1,10 @@
 # Remove the line below if you want to inherit .editorconfig settings from higher directories
-# version: 2600531.1546	
+# version: 260604.0834	
 root = true
+
+[*]
+indent_style = tab
+indent_size = tab
 
 # C# files
 [*.cs]
@@ -10,9 +14,6 @@ dotnet_diagnostic.SA1111.severity = none
 dotnet_diagnostic.S6964.severity = none
 dotnet_diagnostic.SA1128.severity = none
 max_line_length = 200
-
-[*.props]
-max_line_length = 140
 
 #### Core EditorConfig Options ####
 

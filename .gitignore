@@ -1,5 +1,9 @@
-# version: 260604.0834
-
+# Global Git Ignore
+# Version: 260604.0932
+# Version: 260604.0932
+# Version: 260604.0930
+# Version: 260604.0929
+# Version: 260604.0926
 .*/
 .*
 .env

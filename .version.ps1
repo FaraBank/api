@@ -1,37 +1,50 @@
-# Files to include
 $files = @(
     ".dockerignore",
     ".editorconfig",
     ".gitattributes",
     ".gitignore",
-    ".version.ps1"
+    ".version.ps1",
+    ".version.sh"
 )
 
+$timestamp = Get-Date -Format "yyMMdd.HHmm"
+
 $hashAlg = [System.Security.Cryptography.MD5]::Create()
+$enc = [System.Text.Encoding]::UTF8
+
+$dump = @()
 
 $files |
-    Sort-Object { [System.IO.Path]::GetFileName($_) } |
+    Sort-Object |
     ForEach-Object {
-        $path = Resolve-Path $_
 
-        $stream = [System.IO.File]::OpenRead($path)
-        try {
-            $buffer = New-Object byte[] 8192
-            while (($read = $stream.Read($buffer, 0, $buffer.Length)) -gt 0) {
-                $hashAlg.TransformBlock($buffer, 0, $read, $null, $null) | Out-Null
-            }
-        }
-        finally {
-            $stream.Dispose()
-        }
+        $content = Get-Content $_ -Raw
+        $content = $content -replace "`r`n", "`n"
+
+        # remove comment lines
+        $clean = ($content -split "`n" |
+            Where-Object { $_ -notmatch '^\s*#' }
+        ) -join "`n"
+
+        # collect canonical input (THIS is what is hashed)
+        $dump += $clean
+
+        $bytes = $enc.GetBytes($clean)
+        $hashAlg.TransformBlock($bytes, 0, $bytes.Length, $null, 0) | Out-Null
     }
 
 $hashAlg.TransformFinalBlock(@(), 0, 0) | Out-Null
+
 $hash = [Convert]::ToHexString($hashAlg.Hash)
-$hash = (($hash -split '(.{2})' | Where-Object { $_ }) -join '_')
 
-$line = "{0}:{1}" -f (Get-Date -Format "yyMMdd.HHmm"), $hash
+# format AA_BB_CC
+$hash = ($hash -split '(?<=..)(?=..)') -join '_'
 
-Add-Content -Path ".version" -Value $line
+# write dump file (canonical PS input)
+$dump -join "`n" | Set-Content "ps_hash_input.txt" -Encoding UTF8
+
+# write version line
+$line = "{0}:{1}" -f $timestamp, $hash
+Add-Content ".version" $line
 
 Write-Host $line

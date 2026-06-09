@@ -29,3 +29,9 @@ In FaraBank I wanted erros to be:
 - Detailed & readable on development
 - Minimal and fast on production
 
+```
+dotnet tool install --global dotnet-outdated-tool   
+dotnet outdated        # to show outdated deps
+dotnet outdated -u   # to update deps
+```
+

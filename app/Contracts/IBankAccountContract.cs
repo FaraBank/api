@@ -6,7 +6,7 @@ namespace No1.FaraBank.Api.Contracts;
 
 public interface IBankAccountContract
 {
-    Task<Paged<BankAccountOwnerPortable>> GetAccountsAsync(Pagination<BankAccountEntity> pagination, CancellationToken cancellationToken);
+	Task<Paged<BankAccountOwnerPortable>> GetAccountsAsync(Pagination<BankAccountEntity> pagination, CancellationToken cancellationToken);
 
-    Task<BankAccountOwnerPortable> PersistAsync(Guid ownerId, BankAccountOwnerInput input, CancellationToken cancellationToken = default);
+	Task<BankAccountOwnerPortable> PersistAsync(Guid ownerId, BankAccountOwnerInput input, CancellationToken cancellationToken = default);
 }

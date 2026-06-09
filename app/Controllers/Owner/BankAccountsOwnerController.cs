@@ -9,17 +9,15 @@ namespace No1.FaraBank.Api.Controllers.Owner;
 [Route("[controller]")]
 public class BankAccountsOwnerController(IBankAccountContract bankAccountService, ILoggedInUserContract loggedInUser) : ControllerBase
 {
-    [HttpGet]
-    [Authorize(Roles = "owner")]
-    public IEnumerable<BankAccountOwnerPortable> Get()
-    {
-        return [];
-    }
+	[HttpGet]
+	[Authorize(Roles = "owner")]
+	public IEnumerable<BankAccountOwnerPortable> Get() {
+		return [];
+	}
 
-    [HttpPost]
-    [Authorize(Roles = "owner")]
-    public Task<BankAccountOwnerPortable> Post(BankAccountOwnerInput input, CancellationToken cancellationToken = default)
-    {
-        return bankAccountService.PersistAsync(loggedInUser.GetLoggedInUser()!.GlobalID, input, cancellationToken);
-    }
+	[HttpPost]
+	[Authorize(Roles = "owner")]
+	public Task<BankAccountOwnerPortable> Post(BankAccountOwnerInput input, CancellationToken cancellationToken = default) {
+		return bankAccountService.PersistAsync(loggedInUser.GetLoggedInUser()!.GlobalID, input, cancellationToken);
+	}
 }

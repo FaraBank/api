@@ -1,4 +1,8 @@
-﻿**/.classpath
+# Global Docker gnore
+# Version 260604.1109
+# Version 260604.1049
+
+**/.classpath
 **/.dockerignore
 **/.env
 **/.git

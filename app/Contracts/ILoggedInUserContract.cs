@@ -4,5 +4,5 @@ namespace No1.FaraBank.Api.Contracts;
 
 public interface ILoggedInUserContract
 {
-    LoggedInUser? GetLoggedInUser();
+	LoggedInUser? GetLoggedInUser();
 }

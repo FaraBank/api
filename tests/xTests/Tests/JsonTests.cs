@@ -3,14 +3,13 @@ using Microsoft.Extensions.Logging;
 using No1.FaraBank.Api.LocalOnly;
 using No1.SerilogTestSink;
 using Serilog.Events;
+using xTests.Core;
 
-namespace xTests;
+namespace xTests.Tests;
 
-public class JsonTests : IClassFixture<IntegrationTestFactory>
+public class JsonTests(IntegrationTestFactory factory) : IClassFixture<IntegrationTestFactory>
 {
-	private readonly HttpClient client;
-
-	public JsonTests(IntegrationTestFactory factory) => client = factory.WithWebHostBuilder(builder => { builder.UseEnvironment("Xest"); }).CreateClient();
+	private readonly HttpClient client = factory.WithWebHostBuilder(static builder => { builder.UseEnvironment("Xest"); }).CreateClient();
 
 	[Fact]
 	public async Task WhenEndpointCalledWithValidTextualEnumValueThenReturnsValidTextualEnumValue() {

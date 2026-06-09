@@ -26,7 +26,9 @@ public class LoggedInUserService(IHttpContextAccessor httpContextAccessor) : ILo
 		}
 
 		var id = Guid.Parse(NullExpressionException.Exec(() => (user.FindFirst("sub")?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value)));
-		this.loggedInUser = new LoggedInUser(id, "NAME", "EMAIL", "PHONE");
+		var email = user.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress")?.Value;
+		var name = user.FindFirst("name")?.Value;
+		this.loggedInUser = new LoggedInUser(id, name, email, null);
 
 		return this.loggedInUser;
 	}

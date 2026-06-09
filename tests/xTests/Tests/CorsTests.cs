@@ -1,8 +1,9 @@
 ﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using System.Net;
+using xTests.Core;
 
-namespace xTests;
+namespace xTests.Tests;
 
 public class CorsTests(IntegrationTestFactory factory) : IClassFixture<IntegrationTestFactory>
 {

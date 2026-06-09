@@ -3,8 +3,9 @@ using Microsoft.Extensions.Logging;
 using No1.FaraBank.Api.LocalOnly;
 using No1.SerilogTestSink;
 using Serilog.Events;
+using xTests.Core;
 
-namespace xTests;
+namespace xTests.Tests;
 
 public class LoggingTests : IClassFixture<IntegrationTestFactory>
 {
@@ -24,7 +25,7 @@ public class LoggingTests : IClassFixture<IntegrationTestFactory>
 		var response = await client.SendAsync(request);
 
 		// Assert
-		Assert.True(TestSerilogSink.LogEvents.Any());
+		Assert.False(TestSerilogSink.LogEvents.IsEmpty);
 		Assert.DoesNotContain(TestSerilogSink.LogEvents, x => x.Match<TestLogTemplates>(nameof(TestLogTemplates.LogTrace)));
 	}
 
@@ -37,7 +38,7 @@ public class LoggingTests : IClassFixture<IntegrationTestFactory>
 		var response = await client.SendAsync(request);
 
 		// Assert
-		Assert.True(TestSerilogSink.LogEvents.Any());
+		Assert.False(TestSerilogSink.LogEvents.IsEmpty);
 		Assert.DoesNotContain(TestSerilogSink.LogEvents, x => x.Match<TestLogTemplates>(nameof(TestLogTemplates.LogDebug)));
 	}
 

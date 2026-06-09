@@ -6,8 +6,9 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using xTests.Core;
 
-namespace xTests;
+namespace xTests.Tests;
 
 public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixture<IntegrationTestFactory>
 {

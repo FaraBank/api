@@ -3,12 +3,15 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json.Linq;
 using No1.Commons.Exceptions;
+using No1.FaraBank.Api.Logging;
+using Serilog;
 using System.Security.Claims;
 
 namespace No1.FaraBank.Api.Config;
 
 public static class AuthenticationServiceExtensions
 {
+	[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S2629:Logging templates should be constant", Justification = "<>")]
 	public static IServiceCollection ConfigAuthentication(this IServiceCollection services, AuthenticationExtendedConfig authConfig) {
 		services.AddAuthentication(options => {
 			options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -30,6 +33,10 @@ public static class AuthenticationServiceExtensions
 				NameClaimType = "preferred_username", // Use preferred_username for IIdentity.Name
 			};
 			options.Events = new JwtBearerEvents {
+				OnAuthenticationFailed = context => {
+					Log.Logger.Warning($"Authentication failed. {context.Exception}");
+					return Task.CompletedTask;
+				},
 				OnTokenValidated = context => {
 					if (context.Principal?.Identity is ClaimsIdentity claimsIdentity) {
 						var token = context.SecurityToken as JsonWebToken ?? throw new NullExpressionException($"context.SecurityToken is not JsonWebToken, is {context.SecurityToken?.GetType()?.Name ?? "NULL"}");

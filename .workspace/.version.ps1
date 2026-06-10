@@ -1,4 +1,5 @@
 # Global Hash calculator file
+# Version 260610.1214
 # Version 260610.1211
 # Version 260604.1110
 # Version 260604.1109

@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using No1.FaraBank.Api.LocalOnly;
-using No1.SerilogTestSink;
-using Serilog.Events;
 using xTests.Core;
 
 namespace xTests.Tests;

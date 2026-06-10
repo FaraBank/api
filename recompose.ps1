@@ -21,7 +21,7 @@ mkdir .nuget
 
 Copy-Item $env:NUGET_HOME/* .nuget/
 
-docker compose -f .\compose.yml down -v
+docker compose -f ./compose.yml down -v
 
 $initSh = Join-Path $PSScriptRoot 'db/pg/init.sh'
 $text = [IO.File]::ReadAllText($initSh)
@@ -31,7 +31,7 @@ $text = $text -replace "`r`n", "`n"
 #docker compose build --progress=plain --no-cache --pull --build-arg BUILD_INSTANT=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") --build-arg BUILD_HASH=$env:BUILD_HASH
 docker compose build --progress=plain --build-arg BUILD_INSTANT=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") --build-arg BUILD_HASH=$env:BUILD_HASH
 
-docker compose -f .\docker-compose.yml up -d
+docker compose -f ./docker-compose.yml up -d
 docker exec fb__os_engine /usr/share/opensearch/plugins/opensearch-security/tools/securityadmin.sh `
   -cd "/usr/share/opensearch/config/opensearch-security/" `
   -cacert /usr/share/opensearch/config/root-ca.pem `

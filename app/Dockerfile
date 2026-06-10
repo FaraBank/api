@@ -31,7 +31,7 @@ RUN --mount=type=bind,source=.nuget,target=/nuget \
     dotnet nuget remove source LocalSource
 COPY ./app .
 COPY ./.editorconfig .
-RUN tree -a -L 3 /src
+RUN tree -a -L 9 /src
 RUN dotnet build "./app.csproj" -o /build
 
 # This stage is used to publish the service project to be copied to the final stage

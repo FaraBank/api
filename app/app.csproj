@@ -119,18 +119,15 @@
 		</AssemblyAttribute>
 	</ItemGroup>
 	<Target Name="SetCommitHash" BeforeTargets="GetAssemblyAttributes">
-		<Exec Command="git -C &quot;$(MSBuildThisFileDirectory)..&quot; rev-parse --short HEAD"
-			ConsoleToMSBuild="true" StandardOutputImportance="Low" IgnoreExitCode="true">
+		<Exec Command="git -C &quot;$(MSBuildThisFileDirectory)..&quot; rev-parse --short HEAD" ConsoleToMSBuild="true" StandardOutputImportance="Low" IgnoreExitCode="true">
 			<Output TaskParameter="ExitCode" PropertyName="_GitExitCode" />
 			<Output TaskParameter="ConsoleOutput" PropertyName="_CommitHash" />
 		</Exec>
 		<PropertyGroup>
 			<_CommitHashTrimmed>$(_CommitHash.Trim())</_CommitHashTrimmed>
-			<CommitHash
-				Condition="'$(_GitExitCode)' == '0' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(_CommitHashTrimmed)', '^[0-9a-f]{7,40}$', System.Text.RegularExpressions.RegexOptions.IgnoreCase))">
+			<CommitHash Condition="'$(_GitExitCode)' == '0' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(_CommitHashTrimmed)', '^[0-9a-f]{7,40}$', System.Text.RegularExpressions.RegexOptions.IgnoreCase))">
 				$(_CommitHashTrimmed)</CommitHash>
-			<CommitHash
-				Condition="'$(_GitExitCode)' != '0' or !$([System.Text.RegularExpressions.Regex]::IsMatch('$(_CommitHashTrimmed)', '^[0-9a-f]{7,40}$', System.Text.RegularExpressions.RegexOptions.IgnoreCase))"></CommitHash>
+			<CommitHash Condition="'$(_GitExitCode)' != '0' or !$([System.Text.RegularExpressions.Regex]::IsMatch('$(_CommitHashTrimmed)', '^[0-9a-f]{7,40}$', System.Text.RegularExpressions.RegexOptions.IgnoreCase))"></CommitHash>
 		</PropertyGroup>
 		<ItemGroup>
 			<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
@@ -141,8 +138,7 @@
 	</Target>
 	<!-- Git hooks: skip in CI/Docker (no .git / not wanted in images). Local dev: run restore from
 	repo root so dotnet-tools.json is found. -->
-	<Target Name="InstallHusky" AfterTargets="Restore"
-		Condition="'$(HUSKY)' != '0' AND '$(CI)' != 'true'">
+	<Target Name="InstallHusky" AfterTargets="Restore" Condition="'$(HUSKY)' != '0' AND '$(CI)' != 'true'">
 		<Exec Command="dotnet tool restore" StandardOutputImportance="Low" />
 		<Exec Command="dotnet husky install" StandardOutputImportance="Low" />
 	</Target>

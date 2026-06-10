@@ -8,6 +8,7 @@ root = true
 [*]
 indent_style = tab
 indent_size = tab
+max_line_length = 200
 
 # C# files
 [*.cs]
@@ -16,7 +17,7 @@ dotnet_diagnostic.SA1009.severity = none
 dotnet_diagnostic.SA1111.severity = none
 dotnet_diagnostic.S6964.severity = none
 dotnet_diagnostic.SA1128.severity = none
-max_line_length = 200
+dotnet_diagnostic.IDE0005.severity = error
 
 #### Core EditorConfig Options ####
 

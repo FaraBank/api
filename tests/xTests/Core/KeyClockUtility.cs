@@ -1,13 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net.Http.Json;
-using System.Text;
+﻿using System.Net.Http.Json;
 
 namespace xTests.Core;
 
 internal static class KeyClockUtility
 {
-	internal static async Task<string> Token(HttpClient httpClient, string kcUrl, string realm, string clientId, string clientSecret, string user, string pass) {
+	private static readonly HttpClient httpClient = new();
+
+	internal static async Task<string> Token(IntegrationTestFactory factory, string user, string pass) {
+		return await Token(factory.KcUrl(), "fb", "SwaggerUI", "UBZJJQiHzv8L5dk1X5mEAK8nFoFrWD41", user, pass);
+	}
+
+	internal static async Task<string> Token(string kcUrl, string realm, string clientId, string clientSecret, string user, string pass) {
 		var response = await httpClient.PostAsync(
 				$"{kcUrl}/realms/{realm}/protocol/openid-connect/token",
 				new FormUrlEncodedContent(new Dictionary<string, string> {

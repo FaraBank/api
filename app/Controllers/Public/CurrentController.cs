@@ -5,10 +5,10 @@ using No1.FaraBank.Api.Shared;
 
 namespace No1.FaraBank.Api.Controllers.Public;
 
-[Route("Client")]
+[Route("Current")]
 [AllowAnonymous]
 [ApiController]
-public class ClientController(ILoggedInUserContract loggedInUserProvider) : ControllerBase
+public class CurrentController(ILoggedInUserContract loggedInUserProvider) : ControllerBase
 {
 	[HttpGet("Profile")]
 	public LoggedInUser? Profile() {

@@ -20,7 +20,7 @@
 		<PackageVersion Include="Swashbuckle.AspNetCore.Filters" Version="9.0.1" />
 		<PackageVersion Include="Swashbuckle.AspNetCore.SwaggerUI" Version="9.0.6" />
 		<PackageVersion Include="NodaTime" Version="3.3.2" />
-		<PackageVersion Include="No1.Commons" Version="1.0.2" />
+		<PackageVersion Include="No1.Commons" Version="1.1.0.0" />
 		<PackageVersion Include="No1.asp.NET.Commons" Version="1.0.0" />
 		<PackageVersion Include="No1.EnvBasedEndpoints" Version="1.0.0" />
 		<PackageVersion Include="No1.NHibernateNodaTime" Version="1.2.0" />

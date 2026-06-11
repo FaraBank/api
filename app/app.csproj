@@ -16,6 +16,9 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<PackageReference Include="AspNetCore.HealthChecks.UI" />
+		<PackageReference Include="AspNetCore.HealthChecks.UI.InMemory.Storage" />
+		<PackageReference Include="AspNetCore.HealthChecks.UI.SQLite.Storage" />
 		<PackageReference Include="Autofac.Extensions.DependencyInjection" />
 		<PackageReference Include="FluentNHibernate" />
 		<PackageReference Include="Humanizer" />
@@ -47,6 +50,7 @@
 		<PackageReference Include="NodaTime">
 			<TreatAsUsed>true</TreatAsUsed>
 		</PackageReference>
+		<PackageReference Include="KubernetesClient" />
 	</ItemGroup>
 	<ItemGroup Condition="'$(IsTestProject)' == 'true'">
 		<ResolveConditionalDependency Include="No1.SerilogTestSink">
@@ -117,6 +121,9 @@
 			<_Parameter1>BuildHash</_Parameter1>
 			<_Parameter2>$(BuildHash)</_Parameter2>
 		</AssemblyAttribute>
+	</ItemGroup>
+	<ItemGroup>
+	  <Compile Remove="Config\SecurityAccessDefaults.cs" />
 	</ItemGroup>
 	<Target Name="SetCommitHash" BeforeTargets="GetAssemblyAttributes">
 		<Exec Command="git -C &quot;$(MSBuildThisFileDirectory)..&quot; rev-parse --short HEAD" ConsoleToMSBuild="true" StandardOutputImportance="Low" IgnoreExitCode="true">

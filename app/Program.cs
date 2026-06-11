@@ -1,3 +1,4 @@
+using Autofac.Core;
 using Microsoft.AspNetCore.Http.Json;
 using No1.Commons.Extensions;
 using No1.EnvBasedEndpoints;
@@ -30,6 +31,13 @@ public class Program
 		Log.Logger.Information("Starting in {Environment} environment. Built at: {BuildInstant} UTC", environment.EnvironmentName, buildInstant);
 
 		var developmentConfig = DevelopmentConfig.Get(builder.Configuration);
+
+		// Health check.
+		var healthConfig = HealthConfig.Get(configuration);
+		if (healthConfig.Enabled) {
+			builder.Services.AddHealthChecks();
+			builder.Services.AddHealthChecksUI().AddSqliteStorage($"Data Source=sqlite.db");
+		}
 
 		// Atofac
 		builder.ConfigureAutofac();
@@ -67,13 +75,19 @@ public class Program
 		app.UseSwagger();
 		app.EnableSwaggerUI(authConfig);
 
+		if (healthConfig.Enabled) {
+			app.MapHealthChecks(healthConfig.Url).RequireHost(healthConfig.RequiredHosts).Secure(healthConfig.SecurityExpression);
+		}
+
 		// CORS must run before authentication/authorization so preflight requests
 		// are handled without requiring an authenticated user.
 		app.UseCors();
+
 		app.UseAuthentication();
 		app.UseAuthorization();
 		app.UseHttpsRedirection();
 		app.MapControllers();
+		app.UseRouting().UseEndpoints(config => config.MapHealthChecksUI());
 
 		app.Run();
 	}

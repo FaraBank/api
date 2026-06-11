@@ -29,9 +29,16 @@ In FaraBank I wanted erros to be:
 - Detailed & readable on development
 - Minimal and fast on production
 
+## Find and update the outdated deps:
+
 ```
 dotnet tool install --global dotnet-outdated-tool   
 dotnet outdated        # to show outdated deps
 dotnet outdated -u   # to update deps
 ```
 
+## Add repo hooks:
+
+```shell
+git config --local core.hooksPath .husky
+```

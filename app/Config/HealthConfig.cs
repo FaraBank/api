@@ -1,7 +1,4 @@
-﻿using Microsoft.Extensions.Configuration;
-using No1.asp.NET.Commons.Utility;
-using System;
-using System.Linq;
+﻿using No1.asp.NET.Commons.Utility;
 
 namespace No1.FaraBank.Api.Config;
 
@@ -18,9 +15,8 @@ public record HealthConfig(bool Enabled, string[] RequiredHosts, string Security
 		var securityExpression = section.GetValue<string>(nameof(SecurityExpression)) ?? string.Empty;
 		var url = section.GetValue<string>(nameof(Url)) ?? "/app/health/status";
 
-		// Handle RequiredHosts robustly: can be an array, a single string, a comma-separated string, or missing
-		var reqSection = section.GetSection(nameof(RequiredHosts));
-		string[] requiredHosts = ConfigurationUtility.ReadStringArray(reqSection);
+		var requiredHostsSection = section.GetSection(nameof(RequiredHosts));
+		string[] requiredHosts = ConfigurationUtility.ReadStringArray(requiredHostsSection);
 
 		return new HealthConfig(enabled, requiredHosts, securityExpression, url);
 	}

@@ -15,7 +15,7 @@ $env:BUILD_HASH = ($hashLine -split '=', 2)[1]
 
 ./decompose.ps1
 
-Remove-Item -Path ".nuget" -Recurse -Force
+Remove-Item -Path ".nuget" -Recurse -Force  -ErrorAction SilentlyContinue
 
 mkdir .nuget
 

@@ -14,7 +14,9 @@ internal static class ProgramAutofacExtensions
 		builder.Host.ConfigureContainer<ContainerBuilder>(containerBuilder => {
 			containerBuilder.RegisterType<ClockService>().AsSelf().As<IClockContract>().InstancePerLifetimeScope();
 			foreach (var config in thisAssembly.GetTypes().Where(t => t.Name.EndsWith("Config") && !t.IsAbstract && !t.IsInterface && t.IsClass)) {
-				containerBuilder.Register(_ => builder.Configuration.GetSection(config.Name).Get(config)!).AsSelf().SingleInstance();
+				// When registering via a non-generic factory Autofac infers the implementation type as object,
+				// so use As(config) to register the service under the actual config Type so it can be resolved.
+				containerBuilder.Register(_ => builder.Configuration.GetSection(config.Name).Get(config)!).As(config).SingleInstance();
 			}
 
 			containerBuilder.RegisterAssemblyTypes(thisAssembly).Where(t => t.Name.EndsWith("Repo")).AsSelf();

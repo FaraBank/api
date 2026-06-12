@@ -1,2 +1,2 @@
-docker compose -f .\compose.yml down
-docker compose -f .\compose.yml up -d
+./decompose.ps1
+docker compose up -d

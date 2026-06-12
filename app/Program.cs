@@ -1,9 +1,13 @@
-using Autofac.Core;
+using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http.Json;
+using No1.asp.NET.Commons.Extensions;
 using No1.Commons.Extensions;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Exceptions.Core;
+using No1.FaraBank.Api.Extensions;
+using No1.FaraBank.Api.HealthChecks;
 using Serilog;
 using System.Reflection;
 using System.Text.Json;
@@ -30,13 +34,21 @@ public class Program
 		Console.WriteLine($"Starting in {environment.EnvironmentName} environment. Built at: {buildInstant} UTC");
 		Log.Logger.Information("Starting in {Environment} environment. Built at: {BuildInstant} UTC", environment.EnvironmentName, buildInstant);
 
-		var developmentConfig = DevelopmentConfig.Get(builder.Configuration);
+		var devConfig = configuration.GetNeededConfig<DevelopmentConfig>();
+		var authConfig = configuration.GetNeededConfig<AuthenticationExtendedConfig>();
+
+		builder.RegisterOpenSearchCertificateSignedHttpClient();
 
 		// Health check.
 		var healthConfig = HealthConfig.Get(configuration);
+		var databaseSettings = NHibernateExtendedConfig.Get(configuration);
 		if (healthConfig.Enabled) {
-			builder.Services.AddHealthChecks();
-			builder.Services.AddHealthChecksUI().AddSqliteStorage($"Data Source=sqlite.db");
+			builder.Services
+				.AddHealthChecks()
+				.AddNpgSql(databaseSettings.ConnectionString, name: "PostgreSQL")
+				.AddUrlGroup(new Uri(authConfig.HealthUrl), name: "KeyCloak")
+				.AddCheck<OpenSearchHealthCheck>("OpenSearch")
+				.AddApplicationInsightsPublisher();
 		}
 
 		// Atofac
@@ -49,14 +61,13 @@ public class Program
 				context.ProblemDetails.Extensions.TryAdd("traceId", context.HttpContext.TraceIdentifier);
 			};
 		});
-		builder.Services.Configure<JsonOptions>(options => ConfigJsonOptions(options.SerializerOptions, developmentConfig));
+		builder.Services.Configure<JsonOptions>(options => ConfigJsonOptions(options.SerializerOptions, devConfig));
 		builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 		// Authentication
-		var authConfig = AuthenticationExtendedConfig.Get(builder.Configuration);
 		builder.Services.AddEndpointsApiExplorer();
 		builder.Services.AddControllers()
-			.AddJsonOptions(options => ConfigJsonOptions(options.JsonSerializerOptions, developmentConfig))
+			.AddJsonOptions(options => ConfigJsonOptions(options.JsonSerializerOptions, devConfig))
 			.ConfigureApplicationPartManager(x => EnvironmentControllerFeatureProvider.Register(x, environment));
 		builder.EnableSwagger(authConfig);
 
@@ -76,6 +87,7 @@ public class Program
 		app.EnableSwaggerUI(authConfig);
 
 		if (healthConfig.Enabled) {
+			app.UseHealthChecks(healthConfig.Url, new HealthCheckOptions() { Predicate = _ => true, ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse });
 			app.MapHealthChecks(healthConfig.Url).RequireHost(healthConfig.RequiredHosts).Secure(healthConfig.SecurityExpression);
 		}
 
@@ -87,7 +99,6 @@ public class Program
 		app.UseAuthorization();
 		app.UseHttpsRedirection();
 		app.MapControllers();
-		app.UseRouting().UseEndpoints(config => config.MapHealthChecksUI());
 
 		app.Run();
 	}

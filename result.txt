@@ -1,0 +1,145 @@
+docker compose exec api /bin/bash -c "openssl s_client -connect os:9200 -servername os -showcerts </dev/null 2>/dev/null | openssl x509 -noout -text"
+
+
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            46:98:e0:f9:31:8b:71:09:66:b2:ac:f3:2c:25:d5:bd:a6:0f:4a:3c
+        Signature Algorithm: sha256WithRSAEncryption
+        Issuer: C = IR, ST = KHORASAN, L = MASHHAD, O = NO1, OU = FB, CN = OS
+        Validity
+            Not Before: Jun 12 16:42:21 2026 GMT
+            Not After : Jun 11 16:42:21 2028 GMT
+        Subject: C = IR, ST = KHORASAN, L = MASHHAD, O = NO1, OU = FB, CN = fb-os-engine
+        Subject Public Key Info:
+            Public Key Algorithm: rsaEncryption
+                Public-Key: (2048 bit)
+                Modulus:
+                    00:e1:9a:1d:47:34:af:e7:1a:86:fd:33:d2:cf:cc:
+                    e0:37:0b:39:64:23:6a:68:4a:f1:49:06:07:1a:50:
+                    b2:0b:24:ae:5b:9a:0f:a5:9c:29:1a:bd:f9:2a:f3:
+                    09:62:99:ac:4d:47:8f:84:7a:f6:7f:a9:bc:c6:a9:
+                    2b:53:24:4f:c4:1d:62:da:79:df:6d:b6:d5:c3:d3:
+                    36:11:cd:49:89:36:44:84:48:ce:af:c7:95:59:72:
+                    6e:04:e6:31:b6:ad:96:7f:ce:3f:02:dc:0a:7f:3a:
+                    e6:20:ce:97:d4:9e:4f:c6:a4:60:91:c7:e5:53:30:
+                    8f:8e:2f:d9:26:fe:6c:64:7b:af:df:1f:94:f7:30:
+                    dd:e2:bf:eb:69:3d:31:3a:e5:94:d3:f9:00:ee:3c:
+                    5c:0e:f9:18:d9:a8:40:29:8d:2c:39:50:e5:62:7c:
+                    c2:8c:a7:a3:9a:7a:51:1b:66:dd:77:1c:67:be:7e:
+                    9b:a0:94:81:83:d9:09:a5:8e:6e:cd:d8:90:94:ec:
+                    f7:6b:f7:ba:75:49:3a:24:c4:19:33:f7:68:27:76:
+                    87:03:c5:5e:48:34:3b:c9:eb:41:85:68:57:0b:85:
+                    d8:b8:f1:6c:02:37:7b:a2:15:2e:95:d8:b5:7c:70:
+                    af:58:7c:37:af:3f:1e:0c:62:0d:29:ab:64:3d:4c:
+                    41:35
+                Exponent: 65537 (0x10001)
+        X509v3 extensions:
+            X509v3 Subject Alternative Name: 
+                DNS:node1.dns.a-record
+            X509v3 Subject Key Identifier: 
+                B0:FA:6E:C8:59:26:54:8C:83:4F:30:83:DB:04:D9:F9:51:B6:5E:6E
+            X509v3 Authority Key Identifier: 
+                F2:D7:B1:D1:2B:EE:7A:FB:5E:CC:6E:0E:2A:22:04:A4:1E:F8:0C:BD
+    Signature Algorithm: sha256WithRSAEncryption
+    Signature Value:
+        9f:d2:41:d9:f1:95:3f:4f:27:54:0d:4c:be:3f:74:24:05:d0:
+        62:a1:a5:46:94:ee:45:6d:58:0f:63:83:97:69:1e:80:20:1e:
+        57:4c:20:53:4e:48:b7:8d:aa:a3:50:a5:1f:43:8c:53:16:fe:
+        8b:6b:09:ff:82:fe:a2:5f:b2:c9:5e:e7:99:04:9d:2b:db:3f:
+        51:2f:e4:96:14:38:dd:e4:8f:db:f9:a9:f6:b7:1c:59:a6:7f:
+        78:39:7e:0c:8c:90:69:20:dc:cf:90:a0:b0:04:08:a3:e1:1b:
+        d9:d8:10:ef:ed:10:51:bd:2c:42:00:ef:64:eb:e2:9d:03:b9:
+        d8:3e:e6:bb:e6:aa:da:fc:5a:7e:85:a9:3a:61:99:c2:44:f9:
+        ad:73:88:8c:6f:b0:26:0c:aa:50:e1:d3:f0:ab:14:15:61:7a:
+        0b:07:22:1a:9b:88:2b:95:01:4a:9d:03:93:3a:72:5e:17:d1:
+        d9:a4:be:d2:72:a7:d2:dd:bd:a7:28:6b:b5:b7:21:82:af:fb:
+        f7:4a:c9:bd:33:c2:3d:a7:c8:f9:45:c9:04:5f:ac:df:25:7f:
+        30:12:d5:4d:c5:f8:71:ef:12:1f:e6:76:d5:8b:63:f2:84:a2:
+        c1:30:03:7d:a7:db:0a:cb:13:7e:7c:4c:da:e0:b8:57:2f:7c:
+        53:48:85:80
+
+
+-------------------------------------------
+docker compose exec api /bin/bash -c "openssl s_client -connect os:9200 -servername os -showcerts </dev/null 2>/dev/null | openssl x509 -noout -subject -ext subjectAltName"
+
+
+
+subject=C = IR, ST = KHORASAN, L = MASHHAD, O = NO1, OU = FB, CN = fb-os-engine
+X509v3 Subject Alternative Name: 
+    DNS:node1.dns.a-record
+
+---------------------------------------------
+docker compose exec api /bin/bash -c "openssl s_client -connect os:9200 -servername os </dev/null 2>/dev/null | openssl x509 -noout -subject -ext subjectAltName && echo '--- verify against host os ---' && openssl s_client -connect os:9200 -servername os -verify 5 </dev/null 2>&1 | sed -n '1,120p'"
+
+
+
+subject=C = IR, ST = KHORASAN, L = MASHHAD, O = NO1, OU = FB, CN = fb-os-engine
+X509v3 Subject Alternative Name: 
+    DNS:node1.dns.a-record
+--- verify against host os ---
+verify depth is 5
+depth=0 C = IR, ST = KHORASAN, L = MASHHAD, O = NO1, OU = FB, CN = fb-os-engine
+verify error:num=20:unable to get local issuer certificate
+verify return:1
+depth=0 C = IR, ST = KHORASAN, L = MASHHAD, O = NO1, OU = FB, CN = fb-os-engine
+verify error:num=21:unable to verify the first certificate
+verify return:1
+depth=0 C = IR, ST = KHORASAN, L = MASHHAD, O = NO1, OU = FB, CN = fb-os-engine
+verify return:1
+CONNECTED(00000003)
+---
+Certificate chain
+ 0 s:C = IR, ST = KHORASAN, L = MASHHAD, O = NO1, OU = FB, CN = fb-os-engine
+   i:C = IR, ST = KHORASAN, L = MASHHAD, O = NO1, OU = FB, CN = OS
+   a:PKEY: rsaEncryption, 2048 (bit); sigalg: RSA-SHA256
+   v:NotBefore: Jun 12 16:42:21 2026 GMT; NotAfter: Jun 11 16:42:21 2028 GMT
+---
+Server certificate
+-----BEGIN CERTIFICATE-----
+MIIDrTCCApWgAwIBAgIURpjg+TGLcQlmsqzzLCXVvaYPSjwwDQYJKoZIhvcNAQEL
+BQAwWjELMAkGA1UEBhMCSVIxETAPBgNVBAgMCEtIT1JBU0FOMRAwDgYDVQQHDAdN
+QVNISEFEMQwwCgYDVQQKDANOTzExCzAJBgNVBAsMAkZCMQswCQYDVQQDDAJPUzAe
+Fw0yNjA2MTIxNjQyMjFaFw0yODA2MTExNjQyMjFaMGQxCzAJBgNVBAYTAklSMREw
+DwYDVQQIDAhLSE9SQVNBTjEQMA4GA1UEBwwHTUFTSEhBRDEMMAoGA1UECgwDTk8x
+MQswCQYDVQQLDAJGQjEVMBMGA1UEAwwMZmItb3MtZW5naW5lMIIBIjANBgkqhkiG
+9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4ZodRzSv5xqG/TPSz8zgNws5ZCNqaErxSQYH
+GlCyCySuW5oPpZwpGr35KvMJYpmsTUePhHr2f6m8xqkrUyRPxB1i2nnfbbbVw9M2
+Ec1JiTZEhEjOr8eVWXJuBOYxtq2Wf84/AtwKfzrmIM6X1J5PxqRgkcflUzCPji/Z
+Jv5sZHuv3x+U9zDd4r/raT0xOuWU0/kA7jxcDvkY2ahAKY0sOVDlYnzCjKejmnpR
+G2bddxxnvn6boJSBg9kJpY5uzdiQlOz3a/e6dUk6JMQZM/doJ3aHA8VeSDQ7yetB
+hWhXC4XYuPFsAjd7ohUuldi1fHCvWHw3rz8eDGINKatkPUxBNQIDAQABo2EwXzAd
+BgNVHREEFjAUghJub2RlMS5kbnMuYS1yZWNvcmQwHQYDVR0OBBYEFLD6bshZJlSM
+g08wg9sE2flRtl5uMB8GA1UdIwQYMBaAFPLXsdEr7nr7XsxuDioiBKQe+Ay9MA0G
+CSqGSIb3DQEBCwUAA4IBAQCf0kHZ8ZU/TydUDUy+P3QkBdBioaVGlO5FbVgPY4OX
+aR6AIB5XTCBTTki3jaqjUKUfQ4xTFv6Lawn/gv6iX7LJXueZBJ0r2z9RL+SWFDjd
+5I/b+an2txxZpn94OX4MjJBpINzPkKCwBAij4RvZ2BDv7RBRvSxCAO9k6+KdA7nY
+Pua75qra/Fp+hak6YZnCRPmtc4iMb7AmDKpQ4dPwqxQVYXoLByIam4grlQFKnQOT
+OnJeF9HZpL7ScqfS3b2nKGu1tyGCr/v3Ssm9M8I9p8j5RckEX6zfJX8wEtVNxfhx
+7xIf5nbVi2PyhKLBMAN9p9sKyxN+fEza4LhXL3xTSIWA
+-----END CERTIFICATE-----
+subject=C = IR, ST = KHORASAN, L = MASHHAD, O = NO1, OU = FB, CN = fb-os-engine
+issuer=C = IR, ST = KHORASAN, L = MASHHAD, O = NO1, OU = FB, CN = OS
+---
+Acceptable client certificate CA names
+C = IR, ST = KHORASAN, L = MASHHAD, O = NO1, OU = FB, CN = OS
+Requested Signature Algorithms: ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:Ed25519:Ed448:RSA-PSS+SHA256:RSA-PSS+SHA384:RSA-PSS+SHA512:RSA-PSS+SHA256:RSA-PSS+SHA384:RSA-PSS+SHA512
+Shared Requested Signature Algorithms: ECDSA+SHA256:ECDSA+SHA384:ECDSA+SHA512:Ed25519:Ed448:RSA-PSS+SHA256:RSA-PSS+SHA384:RSA-PSS+SHA512:RSA-PSS+SHA256:RSA-PSS+SHA384:RSA-PSS+SHA512
+Peer signing digest: SHA256
+Peer signature type: RSA-PSS
+Server Temp Key: X25519, 253 bits
+---
+SSL handshake has read 1634 bytes and written 398 bytes
+Verification error: unable to verify the first certificate
+---
+New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+Server public key is 2048 bit
+Secure Renegotiation IS NOT supported
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 21 (unable to verify the first certificate)
+---
+DONE

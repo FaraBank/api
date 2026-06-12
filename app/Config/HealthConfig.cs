@@ -1,4 +1,4 @@
-﻿using No1.asp.NET.Commons.Utility;
+﻿using No1.asp.NET.Commons.Extensions;
 
 namespace No1.FaraBank.Api.Config;
 
@@ -16,7 +16,7 @@ public record HealthConfig(bool Enabled, string[] RequiredHosts, string Security
 		var url = section.GetValue<string>(nameof(Url)) ?? "/app/health/status";
 
 		var requiredHostsSection = section.GetSection(nameof(RequiredHosts));
-		string[] requiredHosts = ConfigurationUtility.ReadStringArray(requiredHostsSection);
+		string[] requiredHosts = requiredHostsSection.ReadStringArray();
 
 		return new HealthConfig(enabled, requiredHosts, securityExpression, url);
 	}

@@ -1,5 +1,8 @@
 $ErrorActionPreference = 'Stop'
 
+./decompose.ps1
+./oshp.ps1
+
 # hash.sh must use LF line endings; CRLF (common on Windows) breaks bash ($'\r': command not found).
 $hashSh = Join-Path $PSScriptRoot 'hash.sh'
 $hashText = [IO.File]::ReadAllText($hashSh)
@@ -12,8 +15,6 @@ $output | ForEach-Object { Write-Host $_ }
 # extract BUILD_HASH
 $hashLine = $output | Select-String '^BUILD_HASH='
 $env:BUILD_HASH = ($hashLine -split '=', 2)[1]
-
-./decompose.ps1
 
 Remove-Item -Path ".nuget" -Recurse -Force  -ErrorAction SilentlyContinue
 

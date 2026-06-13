@@ -2,7 +2,6 @@ using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http.Json;
 using No1.asp.NET.Commons.Extensions;
-using No1.Commons.Extensions;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Exceptions.Core;

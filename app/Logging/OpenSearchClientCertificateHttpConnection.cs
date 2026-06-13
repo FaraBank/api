@@ -7,7 +7,7 @@ namespace No1.FaraBank.Api.Logging;
 
 public class OpenSearchClientCertificateHttpConnection() : HttpConnection
 {
-	private static readonly OpenSearchConnectionConfig Config = ConfigurationUtility.GetNeededConfig<OpenSearchConnectionConfig>();
+	private static readonly OpenSearchConfig Config = ConfigurationUtility.GetNeededConfig<OpenSearchConfig>();
 	private readonly X509Certificate2 clientCertificate = X509Certificate2.CreateFromPemFile(Config.ClientCertificateFile, Config.ClientPrivateKeyFile);
 	private readonly X509Certificate rootCaCertificate = X509CertificateLoader.LoadCertificateFromFile(Config.RootCertificateAuthorityFile);
 

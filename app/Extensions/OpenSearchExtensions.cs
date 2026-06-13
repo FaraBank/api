@@ -11,14 +11,16 @@ public static class OpenSearchExtensions
 	internal const string OpenSearchKey = nameof(OpenSearchKey);
 
 	public static void RegisterOpenSearchCertificateSignedHttpClient(this WebApplicationBuilder builder) {
-		var osConfig = builder.Configuration.GetNeededConfig<OpenSearchConnectionConfig>();
-		builder.Services.AddHttpClient(
-			OpenSearchKey,
-			client => client.BaseAddress = new Uri(osConfig.HealthUrl)
-		).ConfigurePrimaryHttpMessageHandler(() => Handler(osConfig));
+		var osConfig = builder.Configuration.GetOptionalConfig<OpenSearchConfig>();
+		if (osConfig.HasValue() && osConfig.HealthUrl.IsUsable()) {
+			builder.Services.AddHttpClient(
+				OpenSearchKey,
+				client => client.BaseAddress = new Uri(osConfig.HealthUrl)
+			).ConfigurePrimaryHttpMessageHandler(() => Handler(osConfig));
+		}
 	}
 
-	private static HttpClientHandler Handler(OpenSearchConnectionConfig osConfig) {
+	private static HttpClientHandler Handler(OpenSearchConfig osConfig) {
 		var handler = new HttpClientHandler {
 			ClientCertificateOptions = ClientCertificateOption.Manual,
 			SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13,

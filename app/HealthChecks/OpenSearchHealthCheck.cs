@@ -4,7 +4,7 @@ using No1.FaraBank.Api.Logging;
 
 namespace No1.FaraBank.Api.HealthChecks;
 
-public class OpenSearchHealthCheck(IHttpClientFactory factory, OpenSearchConnectionConfig config) : IHealthCheck
+public class OpenSearchHealthCheck(IHttpClientFactory factory, OpenSearchConfig config) : IHealthCheck
 {
 	public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default) {
 		try {

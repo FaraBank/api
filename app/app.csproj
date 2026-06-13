@@ -57,6 +57,10 @@
 			<TreatAsUsed>true</TreatAsUsed>
 		</PackageReference>
 		<PackageReference Include="KubernetesClient" />
+		<PackageReference Include="No1.Commons"/>
+		<PackageReference Include="No1.asp.NET.Commons"/>
+		<PackageReference Include="No1.EnvBasedEndpoints"/>
+		<PackageReference Include="No1.NHibernateNodaTime"/>
 	</ItemGroup>
 	<ItemGroup Condition="'$(IsTestProject)' == 'true'">
 		<ResolveConditionalDependency Include="No1.SerilogTestSink">
@@ -67,25 +71,6 @@
 	<ItemGroup>
 		<InternalsVisibleTo Include="xTests" />
 		<InternalsVisibleTo Include="nTests" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<ResolveConditionalDependency Include="No1.Commons">
-			<ProjectPath>..\..\..\libs\No1.Commons\lib\lib.csproj</ProjectPath>
-			<ImportType>Auto</ImportType>
-		</ResolveConditionalDependency>
-		<ResolveConditionalDependency Include="No1.asp.NET.Commons">
-			<ProjectPath>..\..\..\libs\No1.asp.NET.Commons\lib\lib.csproj</ProjectPath>
-			<ImportType>Auto</ImportType>
-		</ResolveConditionalDependency>
-		<ResolveConditionalDependency Include="No1.EnvBasedEndpoints">
-			<ProjectPath>..\..\..\libs\No1.EnvBasedEndpoints\lib\lib.csproj</ProjectPath>
-			<ImportType>Auto</ImportType>
-		</ResolveConditionalDependency>
-		<ResolveConditionalDependency Include="No1.NHibernateNodaTime">
-			<ProjectPath>..\..\..\libs\No1.NHibernateNodaTime\lib\lib.csproj</ProjectPath>
-			<ImportType>Auto</ImportType>
-		</ResolveConditionalDependency>
 	</ItemGroup>
 
 	<ItemGroup>
@@ -129,7 +114,7 @@
 		</AssemblyAttribute>
 	</ItemGroup>
 	<ItemGroup>
-	  <Compile Remove="Config\SecurityAccessDefaults.cs" />
+		<Compile Remove="Config\SecurityAccessDefaults.cs" />
 	</ItemGroup>
 	<Target Name="SetCommitHash" BeforeTargets="GetAssemblyAttributes">
 		<Exec Command="git -C &quot;$(MSBuildThisFileDirectory)..&quot; rev-parse --short HEAD" ConsoleToMSBuild="true" StandardOutputImportance="Low" IgnoreExitCode="true">
@@ -139,7 +124,8 @@
 		<PropertyGroup>
 			<_CommitHashTrimmed>$(_CommitHash.Trim())</_CommitHashTrimmed>
 			<CommitHash Condition="'$(_GitExitCode)' == '0' and $([System.Text.RegularExpressions.Regex]::IsMatch('$(_CommitHashTrimmed)', '^[0-9a-f]{7,40}$', System.Text.RegularExpressions.RegexOptions.IgnoreCase))">
-				$(_CommitHashTrimmed)</CommitHash>
+				$(_CommitHashTrimmed)
+			</CommitHash>
 			<CommitHash Condition="'$(_GitExitCode)' != '0' or !$([System.Text.RegularExpressions.Regex]::IsMatch('$(_CommitHashTrimmed)', '^[0-9a-f]{7,40}$', System.Text.RegularExpressions.RegexOptions.IgnoreCase))"></CommitHash>
 		</PropertyGroup>
 		<ItemGroup>

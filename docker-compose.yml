@@ -184,7 +184,7 @@ services:
       # -----------------------------
       # OpenSearch settings
       # -----------------------------
-      - OpenSearchConnectionConfig__HealthUrl=https://os:9200/_cluster/health
+      - OpenSearchConfig__HealthUrl=https://os:9200/_cluster/health
 
       # -----------------------------
       # OpenSearch / Serilog settings

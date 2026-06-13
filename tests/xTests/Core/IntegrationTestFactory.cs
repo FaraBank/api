@@ -33,6 +33,7 @@ public class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLife
 		builder.UseSetting("NHibernateExtendedConfig:ConnectionString", dbContainer.GetConnectionString());
 		builder.UseSetting("AuthenticationExtendedConfig:PublicUrl", $"{kcContainer.GetBaseAddress()}realms/fb");
 		builder.UseSetting("AuthenticationExtendedConfig:PrivateUrl", $"{kcContainer.GetBaseAddress()}realms/fb");
+		builder.UseSetting("AuthenticationExtendedConfig:HealthUrl", $"{kcContainer.GetBaseAddress()}health/ready");
 	}
 
 	async Task IAsyncLifetime.DisposeAsync() {

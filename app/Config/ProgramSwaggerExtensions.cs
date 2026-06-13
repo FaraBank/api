@@ -1,5 +1,4 @@
 ﻿using Microsoft.OpenApi.Models;
-using No1.Commons.Extensions;
 using Swashbuckle.AspNetCore.Filters;
 using System.Reflection;
 

@@ -111,9 +111,6 @@
 			<_Parameter2>$(BuildHash)</_Parameter2>
 		</AssemblyAttribute>
 	</ItemGroup>
-	<ItemGroup>
-		<Compile Remove="Config\SecurityAccessDefaults.cs" />
-	</ItemGroup>
 	<Target Name="SetCommitHash" BeforeTargets="GetAssemblyAttributes">
 		<Exec Command="git -C &quot;$(MSBuildThisFileDirectory)..&quot; rev-parse --short HEAD" ConsoleToMSBuild="true" StandardOutputImportance="Low" IgnoreExitCode="true">
 			<Output TaskParameter="ExitCode" PropertyName="_GitExitCode" />

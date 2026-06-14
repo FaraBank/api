@@ -60,7 +60,8 @@ openssl req `
   -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=fb-os-engine" `
   -out ./node1.csr
 
-"subjectAltName=DNS:node1.dns.a-record" | Set-Content ./node1.ext
+# Include all DNS names the server should present/validate for (add os and fb-os-engine)
+"subjectAltName=DNS:node1,DNS:os,DNS:fb-os-engine" | Set-Content ./node1.ext
 
 openssl x509 `
   -req `
@@ -91,7 +92,7 @@ openssl req `
   -subj "/C=IR/ST=KHORASAN/L=MASHHAD/O=NO1/OU=FB/CN=nothing-yet" `
   -out ./node2.csr
 
-"subjectAltName=DNS:node2.dns.a-record" | Set-Content ./node2.ext
+"subjectAltName=DNS:node2" | Set-Content ./node2.ext
 
 openssl x509 `
   -req `

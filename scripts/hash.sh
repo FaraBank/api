@@ -8,7 +8,7 @@ fi
 
 export LC_ALL=C
 
-ROOT_DIR="$(cd "$(dirname "$0")" && pwd)/app"
+ROOT_DIR="$(cd "$(dirname "$0")" && pwd)/../app"
 
 echo "Root directory: $ROOT_DIR"
 echo ""

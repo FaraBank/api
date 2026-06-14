@@ -1,5 +1,4 @@
-﻿using No1.Commons.Extensions;
-using No1.FaraBank.Api.Config;
+﻿using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Data.Repos;
 using No1.FaraBank.Api.Models;

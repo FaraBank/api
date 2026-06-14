@@ -3,7 +3,5 @@
   <Project Path="compose.dcproj">
     <Build />
   </Project>
-  <Project Path="tests/nTests/nTests.csproj" />
-  <Project Path="tests/testsCommons/testsCommons.csproj" />
-  <Project Path="tests/xTests/xTests.csproj" />
+  <Project Path="test/test.csproj" />
 </Solution>

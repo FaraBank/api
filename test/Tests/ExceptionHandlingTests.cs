@@ -6,9 +6,9 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using xTests.Core;
+using test.Core;
 
-namespace xTests.Tests;
+namespace test.Tests;
 
 public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixture<IntegrationTestFactory>
 {
@@ -16,7 +16,7 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixt
 	public async Task WhenRequestAnEndpointThatThrowsExceptionThenExpectDetailsOnNonProductionAndFormattedJson() {
 		// Create a customized client for this test only
 		var client = factory.WithWebHostBuilder(builder => {
-			builder.UseEnvironment("Xest");
+			builder.UseEnvironment("test");
 
 			// Override specific configuration keys for this test
 			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.PrintDetailsPublicly)}", "true");
@@ -24,7 +24,7 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixt
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
-		var request = new HttpRequestMessage(HttpMethod.Get, "/LocalOnly/Test/ThrowException");
+		using var request = new HttpRequestMessage(HttpMethod.Get, "/LocalOnly/Test/ThrowException");
 
 		var response = await client.SendAsync(request);
 		var json = await response.Content.ReadAsStringAsync();
@@ -48,7 +48,7 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixt
 	public async Task WhenRequestAnEndpointThatThrowsExceptionThenExpectNoDetailsOnProductionAndSingleLineJson() {
 		// Create a customized client for this test only
 		var client = factory.WithWebHostBuilder(builder => {
-			builder.UseEnvironment("Xest");
+			builder.UseEnvironment("test");
 
 			// Override specific configuration keys for this test
 			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.PrintDetailsPublicly)}", "false");
@@ -56,7 +56,7 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixt
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
-		var request = new HttpRequestMessage(HttpMethod.Get, "/LocalOnly/Test/ThrowException");
+		using var request = new HttpRequestMessage(HttpMethod.Get, "/LocalOnly/Test/ThrowException");
 
 		var response = await client.SendAsync(request);
 		var json = await response.Content.ReadAsStringAsync();
@@ -80,7 +80,7 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixt
 	public async Task WhenRequestWithInvalidDataAndTrueFormatReponseJsonThenReturn400AndFormattedJsonProblemDetails() {
 		// Create a customized client for this test only
 		var client = factory.WithWebHostBuilder(builder => {
-			builder.UseEnvironment("Xest");
+			builder.UseEnvironment("test");
 
 			// Override specific configuration keys for this test
 			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.PrintDetailsPublicly)}", "true");
@@ -88,8 +88,8 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixt
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
-		var request = new HttpRequestMessage(HttpMethod.Post, "/LocalOnly/Test/InvalidModel") {
-			Content = JsonContent.Create(new SampleModel(10, Guid.Empty, "", Microsoft.Extensions.Logging.LogLevel.Information))
+		using var request = new HttpRequestMessage(HttpMethod.Post, "/LocalOnly/Test/InvalidModel") {
+			Content = JsonContent.Create(new SampleModel(10, Guid.Empty, string.Empty, Microsoft.Extensions.Logging.LogLevel.Information)),
 		};
 
 		var response = await client.SendAsync(request);
@@ -116,7 +116,7 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixt
 	public async Task WhenRequestWithInvalidModelAndFalseFormatReponseJsonThenExpect400AndSingleLineJsonOutput() {
 		// Create a customized client for this test only
 		var client = factory.WithWebHostBuilder(builder => {
-			builder.UseEnvironment("Xest");
+			builder.UseEnvironment("test");
 
 			// Override specific configuration keys for this test
 			builder.UseSetting($"{nameof(DevelopmentConfig)}:{nameof(DevelopmentConfig.PrintDetailsPublicly)}", "false");
@@ -124,8 +124,8 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixt
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
-		var request = new HttpRequestMessage(HttpMethod.Post, "/LocalOnly/Test/InvalidModel") {
-			Content = new StringContent("{'ID': '10', GlobalID: '', Text: 12)}", MediaTypeHeaderValue.Parse("text/json"))
+		using var request = new HttpRequestMessage(HttpMethod.Post, "/LocalOnly/Test/InvalidModel") {
+			Content = new StringContent("{'ID': '10', GlobalID: '', Text: 12)}", MediaTypeHeaderValue.Parse("text/json")),
 		};
 
 		var response = await client.SendAsync(request);

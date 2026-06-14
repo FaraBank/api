@@ -13,7 +13,7 @@ services:
       POSTGRES_KC_OWNER_PASSWORD: ${PGDB_KC_PWD}
     volumes:
       - ./db/pg/init.sh:/docker-entrypoint-initdb.d/10-init-db.sh
-      - pgdata:/var/lib/postgresql
+      - pg_vl:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U pg -d fb"]
       interval: 5s
@@ -109,7 +109,7 @@ services:
         soft: 65536
         hard: 65536
     volumes:
-      - osdata:/usr/share/opensearch/data
+      - os_vl:/usr/share/opensearch/data
       - ./dc/os/engine/os_eg_cfg.yml:/usr/share/opensearch/config/opensearch.yml
       - ./dc/os/engine/os_eg_users.yml:/usr/share/opensearch/config/opensearch-security/internal_users.yml
       - ./dc/os/engine/os_eg_roles.yml:/usr/share/opensearch/config/opensearch-security/roles.yml
@@ -145,6 +145,22 @@ services:
       os:
         condition: service_healthy
 
+  hc:
+    image: xabarilcoding/healthchecksui
+    container_name: fb__hc
+    ports:
+      - "9994:80"
+    environment:
+      - storage_provider=Sqlite
+      - storage_connection=Data Source=health.db
+      - Logging:LogLevel:Default=Debug
+      - Logging:Loglevel:Microsoft=Warning
+      - Logging:LogLevel:HealthChecks=Debug
+      - HealthChecksUI:HealthChecks:0:Name=FB [api]
+      - HealthChecksUI:HealthChecks:0:Uri=http://api:8080/app/health/status
+    volumes:
+      - hc_vl:/config
+
   api:
     build:
       context: .
@@ -162,7 +178,13 @@ services:
       - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PGDB_FB_DML_API_PWD}
       - AuthenticationExtendedConfig__PublicUrl=http://localhost:9999/realms/fb
       - AuthenticationExtendedConfig__PrivateUrl=http://auth:8080/realms/fb
+      - AuthenticationExtendedConfig__HealthUrl=http://auth:8080/health/ready
       - ASPNETCORE_ENVIRONMENT=DockerDevelopment
+
+      # -----------------------------
+      # OpenSearch settings
+      # -----------------------------
+      - OpenSearchConfig__HealthUrl=https://os:9200/_cluster/health
 
       # -----------------------------
       # OpenSearch / Serilog settings
@@ -179,10 +201,12 @@ services:
       - ./dc/os/.tls/client-key.pem:/usr/share/opensearch/config/client-key.pem
 
 volumes:
-  pgdata:
-    name: fb__pgvl
-  osdata:
-    name: fb__osvl
+  pg_vl:
+    name: fb__pg_vl
+  os_vl:
+    name: fb__os_vl
+  hc_vl:
+    name: fb__hc_vl
 networks:
   default:
     name: fb__net

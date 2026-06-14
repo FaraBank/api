@@ -16,6 +16,11 @@ $output | ForEach-Object { Write-Host $_ }
 $hashLine = $output | Select-String '^BUILD_HASH='
 $env:BUILD_HASH = ($hashLine -split '=', 2)[1]
 
+if ([string]::IsNullOrWhiteSpace($env:NUGET_HOME) -or -not (Test-Path -Path $env:NUGET_HOME -PathType Container)) {
+    Write-Error "NUGET_HOME is not set or does not point to an existing directory."
+    exit 1
+}
+
 Remove-Item -Path ".nuget" -Recurse -Force  -ErrorAction SilentlyContinue
 
 mkdir .nuget

@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using System.Net;
-using xTests.Core;
+using test.Core;
 
-namespace xTests.Tests;
+namespace test.Tests;
 
 public class CorsTests(IntegrationTestFactory factory) : IClassFixture<IntegrationTestFactory>
 {
@@ -11,7 +11,7 @@ public class CorsTests(IntegrationTestFactory factory) : IClassFixture<Integrati
 	public async Task WhenRequestFromAllowedOriginThenGetAllowedResponse() {
 		// Create a customized client for this test only
 		var client = factory.WithWebHostBuilder(builder => {
-			builder.UseEnvironment("Xest");
+			builder.UseEnvironment("test");
 
 			// Override specific configuration keys for this test
 			builder.ConfigureAppConfiguration((context, config) => {
@@ -22,21 +22,21 @@ public class CorsTests(IntegrationTestFactory factory) : IClassFixture<Integrati
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
-		var request = new HttpRequestMessage(HttpMethod.Options, "/Client/Profile");
+		using var request = new HttpRequestMessage(HttpMethod.Options, "/Client/Profile");
 		request.Headers.Add("Origin", "https://the-allowed-origin.com");
 		request.Headers.Add("Access-Control-Request-Method", "GET");
 
 		var response = await client.SendAsync(request);
 
 		Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-		Assert.Contains("https://the-allowed-origin.com", response.Headers.GetValues("Access-Control-Allow-Origin").FirstOrDefault() ?? "");
+		Assert.Contains("https://the-allowed-origin.com", response.Headers.GetValues("Access-Control-Allow-Origin").FirstOrDefault() ?? string.Empty, StringComparison.InvariantCultureIgnoreCase);
 	}
 
 	[Fact]
 	public async Task WhenRequestFromDisallowedOriginThenGetDisallowedResponse() {
 		// Create a customized client for this test only
 		var client = factory.WithWebHostBuilder(builder => {
-			builder.UseEnvironment("Xest");
+			builder.UseEnvironment("test");
 
 			// Override specific configuration keys for this test
 			builder.ConfigureAppConfiguration((context, config) => {
@@ -47,7 +47,7 @@ public class CorsTests(IntegrationTestFactory factory) : IClassFixture<Integrati
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
-		var request = new HttpRequestMessage(HttpMethod.Options, "/Client/Profile");
+		using var request = new HttpRequestMessage(HttpMethod.Options, "/Client/Profile");
 		request.Headers.Add("Origin", "https://not-allowed-origin.com");
 		request.Headers.Add("Access-Control-Request-Method", "GET");
 

@@ -3,13 +3,7 @@ $ErrorActionPreference = 'Stop'
 ./decompose.ps1
 ./oshp.ps1
 
-# hash.sh must use LF line endings; CRLF (common on Windows) breaks bash ($'\r': command not found).
-$hashSh = Join-Path $PSScriptRoot 'hash.sh'
-$hashText = [IO.File]::ReadAllText($hashSh)
-$hashText = $hashText -replace "`r`n", "`n" -replace "`r", "`n"
-$utf8NoBom = New-Object System.Text.UTF8Encoding $false
-[IO.File]::WriteAllText($hashSh, $hashText, $utf8NoBom)
-$output = bash ./hash.sh 2>&1
+$output = & (Join-Path $PSScriptRoot 'hash.ps1') 2>&1
 # print all script output
 $output | ForEach-Object { Write-Host $_ }
 # extract BUILD_HASH

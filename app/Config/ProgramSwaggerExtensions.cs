@@ -1,4 +1,4 @@
-﻿using Microsoft.OpenApi.Models;
+﻿using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.Filters;
 using System.Reflection;
 
@@ -11,13 +11,14 @@ internal static class ProgramSwaggerExtensions
 	internal static void EnableSwagger(this WebApplicationBuilder builder, AuthenticationExtendedConfig authConfig) {
 		var thisAssembly = Assembly.GetExecutingAssembly();
 
-		var buildInstant = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildInstant"))?.Value?.OnEmpty("Unavailable") ?? "Undefined";
-		var buildHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildHash"))?.Value?.OnEmpty("Unavailable") ?? "Undefined";
-		var commitHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("CommitHash"))?.Value?.OnEmpty("Unavailable") ?? "Undefined";
+		var buildInstant = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildInstant"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
+		var buildHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildHash"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
+		var commitHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("CommitHash"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
 
 		builder.Services.AddSwaggerGen(options => {
 			options.SwaggerDoc("v1", new OpenApiInfo {
 				Title = "FaraBank",
+				Version = "v1",
 				Description = $"Built at [**{buildInstant} (UTC)**]. Build hash: [***{buildHash}***], Commit hash: [***{commitHash}***].",
 			});
 			options.IncludeXmlComments(thisAssembly);
@@ -26,7 +27,7 @@ internal static class ProgramSwaggerExtensions
 			options.OperationFilter<AddResponseHeadersFilter>(); // [SwaggerResponseHeader]
 			options.OperationFilter<AppendAuthorizeToSummaryOperationFilter>();
 			options.OperationFilter<SecurityRequirementsOperationFilter>();
-			options.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme {
+			var securityScheme = new OpenApiSecurityScheme {
 				Type = SecuritySchemeType.OAuth2,
 				Flows = new OpenApiOAuthFlows {
 					AuthorizationCode = new OpenApiOAuthFlow {
@@ -39,19 +40,12 @@ internal static class ProgramSwaggerExtensions
 						},
 					},
 				},
-			});
-			options.AddSecurityRequirement(new OpenApiSecurityRequirement
-			{
+			};
+			options.AddSecurityDefinition("oauth2", securityScheme);
+			options.AddSecurityRequirement(document => new OpenApiSecurityRequirement {
 				{
-					new OpenApiSecurityScheme
-					{
-						Reference = new OpenApiReference
-						{
-							Type = ReferenceType.SecurityScheme,
-							Id = "oauth2",
-						},
-					},
-					OAuth2Scopes
+					new OpenApiSecuritySchemeReference("oauth2", document),
+					OAuth2Scopes.ToList()
 				},
 			});
 		});

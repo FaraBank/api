@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Portables.Owner;
 
-namespace No1.FaraBank.Api.Controllers.Owner;
+namespace No1.FaraBank.Api.Controllers.Version1.Owner;
 
 [ApiController]
 [Route("[controller]")]

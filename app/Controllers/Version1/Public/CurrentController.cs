@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Shared;
 
-namespace No1.FaraBank.Api.Controllers.Public;
+namespace No1.FaraBank.Api.Controllers.Version1.Public;
 
 [Route("Current")]
 [AllowAnonymous]

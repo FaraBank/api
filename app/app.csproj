@@ -56,10 +56,10 @@
 			<TreatAsUsed>true</TreatAsUsed>
 		</PackageReference>
 		<PackageReference Include="KubernetesClient" />
-		<PackageReference Include="No1.Commons"/>
-		<PackageReference Include="No1.asp.NET.Commons"/>
-		<PackageReference Include="No1.EnvBasedEndpoints"/>
-		<PackageReference Include="No1.NHibernateNodaTime"/>
+		<PackageReference Include="No1.Commons" />
+		<PackageReference Include="No1.asp.NET.Commons" />
+		<PackageReference Include="No1.EnvBasedEndpoints" />
+		<PackageReference Include="No1.NHibernateNodaTime" />
 	</ItemGroup>
 	<ItemGroup Condition="'$(IsTestProject)' == 'true'">
 		<ResolveConditionalDependency Include="No1.SerilogTestSink">

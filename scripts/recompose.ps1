@@ -30,8 +30,11 @@ $text = $text -replace "`r`n", "`n"
 Write-Output "init.sh prepared"
 
 Write-Output "Building docker..."
-docker compose -f ../docker-compose.yml build --progress=plain --no-cache --pull --build-arg BUILD_INSTANT=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") --build-arg BUILD_HASH=$env:BUILD_HASH
-#docker compose -f ../docker-compose.yml build --progress=plain --build-arg BUILD_INSTANT=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") --build-arg BUILD_HASH=$env:BUILD_HASH
+#docker compose -f ../docker-compose.yml build --progress=plain --no-cache --pull --build-arg BUILD_INSTANT=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") --build-arg BUILD_HASH=$env:BUILD_HASH
+docker compose -f ../docker-compose.yml build --progress=plain --build-arg BUILD_INSTANT=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") --build-arg BUILD_HASH=$env:BUILD_HASH
+if ($LASTEXITCODE -ne 0) {
+    throw "Docker build failed."
+}
 Write-Output "Docker built"
 
 docker compose -f ../docker-compose.yml up -d

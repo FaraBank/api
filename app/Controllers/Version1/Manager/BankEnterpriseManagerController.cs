@@ -5,7 +5,7 @@ using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Portables.Manager;
 
-namespace No1.FaraBank.Api.Controllers.Manager;
+namespace No1.FaraBank.Api.Controllers.Version1.Manager;
 
 [ApiController]
 [Route("[controller]")]

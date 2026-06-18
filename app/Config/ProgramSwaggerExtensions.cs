@@ -1,6 +1,11 @@
-﻿using Microsoft.OpenApi;
+﻿using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.OpenApi;
+using No1.Commons.Exceptions;
+using Serilog;
 using Swashbuckle.AspNetCore.Filters;
+using System.Configuration;
 using System.Reflection;
+using static No1.FaraBank.Api.Controllers.Core.VersionedAudiencedEndpoint;
 
 namespace No1.FaraBank.Api.Config;
 
@@ -8,7 +13,7 @@ internal static class ProgramSwaggerExtensions
 {
 	private static readonly string[] OAuth2Scopes = ["openid", "profile", "email"];
 
-	internal static void EnableSwagger(this WebApplicationBuilder builder, AuthenticationExtendedConfig authConfig) {
+	internal static void EnableSwagger(this WebApplicationBuilder builder, OAuth2Config authConfig) {
 		var thisAssembly = Assembly.GetExecutingAssembly();
 
 		var buildInstant = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildInstant"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
@@ -16,13 +21,40 @@ internal static class ProgramSwaggerExtensions
 		var commitHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("CommitHash"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
 
 		builder.Services.AddSwaggerGen(options => {
-			options.SwaggerDoc("v1", new OpenApiInfo {
-				Title = "FaraBank",
-				Version = "v1",
-				Description = $"Built at [**{buildInstant} (UTC)**]. Build hash: [***{buildHash}***], Commit hash: [***{commitHash}***].",
+			var desc = $"Built at [**{buildInstant} (UTC)**]. Build hash: [***{buildHash.Trim()}***], Commit hash: [***{commitHash.Trim()}***].";
+			options.SwaggerDoc("_", new OpenApiInfo {
+				Title = "Default",
+				Version = "_",
+				Description = desc,
 			});
-			options.IncludeXmlComments(thisAssembly);
 
+			foreach (var version in Versions) {
+				options.SwaggerDoc(version.Name, new OpenApiInfo {
+					Title = $"FaraBank Version {version.Version} for {version.Audience}",
+					Version = version.UrlPrefix,
+					Description = desc,
+				});
+			}
+
+			options.DocInclusionPredicate((docName, apiDesc) => {
+				var descriptor = NullExpressionException.Exec(() => apiDesc.ActionDescriptor as ControllerActionDescriptor);
+				string @namespace = descriptor.ControllerTypeInfo.Namespace!;
+				string controller = descriptor.ControllerTypeInfo.Name.StripEnd("Controller");
+
+				var version = Versions.FirstOrDefault(v => v.Name == docName);
+
+				if (version.HasValue()) {
+					bool namespaceMatched = @namespace.Contains(version.NamespaceKeyPeriodSurrounded);
+					bool controllerMatched = @controller.EndsWith(version.Audience.ToString());
+
+					return namespaceMatched && controllerMatched;
+				} else {
+					// Default. When there is no related version.
+					return !Versions.Any(x => @namespace.Contains(x.NamespaceKeyPeriodSurrounded));
+				}
+			});
+
+			options.IncludeXmlComments(thisAssembly);
 			options.OperationFilter<AddHeaderOperationFilter>("correlationId", "Correlation Id for the request", false);
 			options.OperationFilter<AddResponseHeadersFilter>(); // [SwaggerResponseHeader]
 			options.OperationFilter<AppendAuthorizeToSummaryOperationFilter>();
@@ -51,13 +83,39 @@ internal static class ProgramSwaggerExtensions
 		});
 	}
 
-	internal static void EnableSwaggerUI(this WebApplication app, AuthenticationExtendedConfig authConfig) {
+	internal static void EnableSwagger(this WebApplication app, OAuth2Config authConfig, SwaggerConfig swaggerConfig) {
+		app.Use(async (context, next) => {
+			if (context.Request.Path.StartsWithSegments("/swagger")) {
+				if (swaggerConfig.AllowedNetworks.IsUsable()) {
+					var remoteIp = context.Connection.RemoteIpAddress;
+
+					if (remoteIp is null || !swaggerConfig.AllowedNetworks.Any(ip => ip.Contains(remoteIp))) {
+						context.Response.StatusCode = StatusCodes.Status403Forbidden;
+						await context.Response.WriteAsync("Forbidden");
+						return;
+					}
+				} else {
+					if (app.Environment.IsProduction()) {
+						throw new ConfigurationErrorsException("No allowed IP is specified for accessing swagger on production.");
+					}
+
+					Log.Warning("No allowed IP is specified for accessing swagger.");
+				}
+			}
+
+			await next();
+		});
+		app.UseSwagger();
 		app.UseSwaggerUI(options => {
 			options.OAuthClientId(authConfig.ClientID);
 			options.OAuthClientSecret(authConfig.ClientSecret); // Optional
 			options.OAuthRealm(authConfig.Realm);
 			options.OAuthAppName("SwaggerUI");
 			options.OAuthUsePkce();
+			options.SwaggerEndpoint($"/swagger/_/swagger.json", "Default");
+			foreach (var versionName in Versions.Select(v => v.Name)) {
+				options.SwaggerEndpoint($"/swagger/{versionName}/swagger.json", versionName);
+			}
 		});
 	}
 }

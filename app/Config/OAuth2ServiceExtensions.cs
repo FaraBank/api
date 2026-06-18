@@ -8,10 +8,10 @@ using System.Security.Claims;
 
 namespace No1.FaraBank.Api.Config;
 
-public static class AuthenticationServiceExtensions
+public static class OAuth2ServiceExtensions
 {
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S2629:Logging templates should be constant", Justification = "<>")]
-	public static IServiceCollection ConfigAuthentication(this IServiceCollection services, AuthenticationExtendedConfig authConfig) {
+	public static IServiceCollection ConfigAuthentication(this IServiceCollection services, OAuth2Config authConfig) {
 		services.AddAuthentication(options => {
 			options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
 			options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;

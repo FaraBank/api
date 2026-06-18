@@ -34,7 +34,8 @@ public class Program
 		Log.Logger.Information("Starting in {Environment} environment. Built at: {BuildInstant} UTC", environment.EnvironmentName, buildInstant);
 
 		var devConfig = configuration.GetNeededConfig<DevelopmentConfig>();
-		var authConfig = configuration.GetNeededConfig<AuthenticationExtendedConfig>();
+		var authConfig = configuration.GetNeededConfig<OAuth2Config>();
+		var swaggerConfig = configuration.GetNeededConfig<SwaggerConfig>();
 
 		builder.RegisterOpenSearchCertificateSignedHttpClient();
 
@@ -82,8 +83,7 @@ public class Program
 		app.UseSerilogRequestLogging();
 		app.UseExceptionHandler();
 
-		app.UseSwagger();
-		app.EnableSwaggerUI(authConfig);
+		app.EnableSwagger(authConfig, swaggerConfig);
 
 		if (healthConfig.Enabled) {
 			app.UseHealthChecks(healthConfig.Url, new HealthCheckOptions() { Predicate = _ => true, ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse });

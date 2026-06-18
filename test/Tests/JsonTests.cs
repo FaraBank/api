@@ -7,7 +7,7 @@ namespace test.Tests;
 
 public class JsonTests(IntegrationTestFactory factory) : IClassFixture<IntegrationTestFactory>
 {
-	private readonly HttpClient client = factory.WithWebHostBuilder(static builder => { builder.UseEnvironment("test"); }).CreateClient();
+	private readonly HttpClient client = factory.WithWebHostBuilder(static builder => builder.UseEnvironment("test")).CreateClient();
 
 	[Fact]
 	public async Task WhenEndpointCalledWithValidTextualEnumValueThenReturnsValidTextualEnumValue() {

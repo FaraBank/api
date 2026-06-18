@@ -39,9 +39,9 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		ArgumentNullException.ThrowIfNull(builder);
 		builder.UseEnvironment("test");
 		builder.UseSetting("NHibernateExtendedConfig:ConnectionString", this.dbContainer.GetConnectionString());
-		builder.UseSetting("AuthenticationExtendedConfig:PublicUrl", $"{this.kcContainer.GetBaseAddress()}realms/fb");
-		builder.UseSetting("AuthenticationExtendedConfig:PrivateUrl", $"{this.kcContainer.GetBaseAddress()}realms/fb");
-		builder.UseSetting("AuthenticationExtendedConfig:HealthUrl", $"{this.kcContainer.GetBaseAddress()}health/ready");
+		builder.UseSetting("OAuth2Config:PublicUrl", $"{this.kcContainer.GetBaseAddress()}realms/fb");
+		builder.UseSetting("OAuth2Config:PrivateUrl", $"{this.kcContainer.GetBaseAddress()}realms/fb");
+		builder.UseSetting("OAuth2Config:HealthUrl", $"{this.kcContainer.GetBaseAddress()}health/ready");
 	}
 
 	private static async Task RunFlywayMigrationsAsync(string connectionString) {

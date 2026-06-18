@@ -14,7 +14,7 @@ internal static partial class KeyCloakUtility
 		using var content = new FormUrlEncodedContent(new Dictionary<string, string> {
 			["grant_type"] = "password",
 			["client_id"] = clientId,
-			["client_secret"] = clientSecret,
+			["client_secret"] = string.Empty,
 			["username"] = user,
 			["password"] = pass,
 		});

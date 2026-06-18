@@ -11,7 +11,7 @@ namespace No1.FaraBank.Api.LocalOnly;
 [ApiController]
 [NonProduction]
 [AllowAnonymous]
-public partial class TestController(ILogger<TestController> logger, IClockContract clock) : ControllerBase
+public class TestController(ILogger<TestController> logger, IClockContract clock) : ControllerBase
 {
 	[HttpGet(nameof(ThrowException))]
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S112:General or reserved exceptions should never be thrown", Justification = "Keep")]

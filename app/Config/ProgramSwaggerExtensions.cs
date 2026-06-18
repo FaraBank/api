@@ -1,6 +1,10 @@
-﻿using Microsoft.OpenApi;
+﻿using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.OpenApi;
+using No1.Commons.Exceptions;
+using No1.FaraBank.Api.No1Commons;
 using Swashbuckle.AspNetCore.Filters;
 using System.Reflection;
+using static No1.FaraBank.Api.Controllers.Core.VersionedAudiencedEndpoint;
 
 namespace No1.FaraBank.Api.Config;
 
@@ -16,13 +20,40 @@ internal static class ProgramSwaggerExtensions
 		var commitHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("CommitHash"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
 
 		builder.Services.AddSwaggerGen(options => {
-			options.SwaggerDoc("v1", new OpenApiInfo {
-				Title = "FaraBank",
-				Version = "v1",
-				Description = $"Built at [**{buildInstant} (UTC)**]. Build hash: [***{buildHash}***], Commit hash: [***{commitHash}***].",
+			var desc = $"Built at [**{buildInstant} (UTC)**]. Build hash: [***{buildHash.Trim()}***], Commit hash: [***{commitHash.Trim()}***].";
+			options.SwaggerDoc("_", new OpenApiInfo {
+				Title = "Default",
+				Version = "_",
+				Description = desc,
 			});
-			options.IncludeXmlComments(thisAssembly);
 
+			foreach (var version in Versions) {
+				options.SwaggerDoc(version.Name, new OpenApiInfo {
+					Title = $"FaraBank Version {version.Version} for {version.Audience}",
+					Version = version.UrlPrefix,
+					Description = desc,
+				});
+			}
+
+			options.DocInclusionPredicate((docName, apiDesc) => {
+				var descriptor = NullExpressionException.Exec(() => apiDesc.ActionDescriptor as ControllerActionDescriptor);
+				string @namespace = descriptor.ControllerTypeInfo.Namespace!;
+				string controller = descriptor.ControllerTypeInfo.Name.StripEnd("Controller");
+
+				var version = Versions.FirstOrDefault(v => v.Name == docName);
+
+				if (version.HasValue()) {
+					bool namespaceMatched = @namespace.Contains(version.NamespaceKeyPeriodSurrounded);
+					bool controllerMatched = @controller.EndsWith(version.Audience.ToString());
+
+					return namespaceMatched && controllerMatched;
+				} else {
+					// Default. When there is no related version.
+					return !Versions.Any(x => @namespace.Contains(x.NamespaceKeyPeriodSurrounded));
+				}
+			});
+
+			options.IncludeXmlComments(thisAssembly);
 			options.OperationFilter<AddHeaderOperationFilter>("correlationId", "Correlation Id for the request", false);
 			options.OperationFilter<AddResponseHeadersFilter>(); // [SwaggerResponseHeader]
 			options.OperationFilter<AppendAuthorizeToSummaryOperationFilter>();
@@ -58,6 +89,10 @@ internal static class ProgramSwaggerExtensions
 			options.OAuthRealm(authConfig.Realm);
 			options.OAuthAppName("SwaggerUI");
 			options.OAuthUsePkce();
+			options.SwaggerEndpoint($"/swagger/_/swagger.json", "Default");
+			foreach (var versionName in Versions.Select(v => v.Name)) {
+				options.SwaggerEndpoint($"/swagger/{versionName}/swagger.json", versionName);
+			}
 		});
 	}
 }

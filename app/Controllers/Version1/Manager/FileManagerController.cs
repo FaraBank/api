@@ -1,10 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Portables.Manager;
 
 namespace No1.FaraBank.Api.Controllers.Version1.Manager;
 
-[Route("Manager/Files")]
+[Route($"{VersionedAudiencedEndpoint.Version1Manager.Prefix}/Files")]
 [ApiController]
 [Authorize(Roles = "manager")]
 public class FileManagerController : ControllerBase

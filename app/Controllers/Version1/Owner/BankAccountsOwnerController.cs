@@ -1,12 +1,13 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using No1.FaraBank.Api.Contracts;
+using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Portables.Owner;
 
 namespace No1.FaraBank.Api.Controllers.Version1.Owner;
 
 [ApiController]
-[Route("[controller]")]
+[Route($"{VersionedAudiencedEndpoint.Version1Owner.Prefix}/BankAccounts")]
 public class BankAccountsOwnerController(IBankAccountContract bankAccountService, ILoggedInUserContract loggedInUser) : ControllerBase
 {
 	[HttpGet]

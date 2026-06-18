@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using No1.FaraBank.Api.Shared;
 using System.Net;
-using System.Net.Http.Json;
+using System.Text.Json;
 using test.Core;
 
 namespace test.Tests;
@@ -12,13 +14,15 @@ public class UserInfoTests(IntegrationTestFactory factory) : IClassFixture<Integ
 	public async Task WhenAuthenticatedWithValidTokenThenReturnDetails() {
 		// Arrange
 		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/Current/Profile");
+		using var request = new HttpRequestMessage(HttpMethod.Get, "/v1/Public/Current/Profile");
 		var token = await KeyCloakUtility.Token(factory, "id@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
+		var jsonOptions = factory.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Mvc.JsonOptions>>().Value.JsonSerializerOptions;
 
 		// Act
 		var response = await client.SendAsync(request);
-		var result = await response.Content.ReadFromJsonAsync<LoggedInUser>();
+		var body = await response.Content.ReadAsStringAsync();
+		var result = JsonSerializer.Deserialize<LoggedInUser>(body, jsonOptions);
 
 		// Assert
 		Assert.NotNull(result);
@@ -32,14 +36,14 @@ public class UserInfoTests(IntegrationTestFactory factory) : IClassFixture<Integ
 	public async Task WhenAnonymousRequestThenReturnNoContent() {
 		// Arrange
 		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/Current/Profile");
+		using var request = new HttpRequestMessage(HttpMethod.Get, "/v1/Public/Current/Profile");
 
 		// Act
 		var response = await client.SendAsync(request);
-		var result = await response.Content.ReadAsStringAsync();
+		var body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-		Assert.Empty(result);
+		Assert.Empty(body);
 	}
 }

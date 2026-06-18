@@ -2,7 +2,9 @@
 using Microsoft.OpenApi;
 using No1.Commons.Exceptions;
 using No1.FaraBank.Api.No1Commons;
+using Serilog;
 using Swashbuckle.AspNetCore.Filters;
+using System.Configuration;
 using System.Reflection;
 using static No1.FaraBank.Api.Controllers.Core.VersionedAudiencedEndpoint;
 
@@ -12,7 +14,7 @@ internal static class ProgramSwaggerExtensions
 {
 	private static readonly string[] OAuth2Scopes = ["openid", "profile", "email"];
 
-	internal static void EnableSwagger(this WebApplicationBuilder builder, AuthenticationExtendedConfig authConfig) {
+	internal static void EnableSwagger(this WebApplicationBuilder builder, OAuth2Config authConfig) {
 		var thisAssembly = Assembly.GetExecutingAssembly();
 
 		var buildInstant = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildInstant"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
@@ -82,7 +84,29 @@ internal static class ProgramSwaggerExtensions
 		});
 	}
 
-	internal static void EnableSwaggerUI(this WebApplication app, AuthenticationExtendedConfig authConfig) {
+	internal static void EnableSwagger(this WebApplication app, OAuth2Config authConfig, SwaggerConfig swaggerConfig) {
+		app.Use(async (context, next) => {
+			if (context.Request.Path.StartsWithSegments("/swagger")) {
+				if (swaggerConfig.AllowedNetworks.IsUsable()) {
+					var remoteIp = context.Connection.RemoteIpAddress;
+
+					if (remoteIp is null || !swaggerConfig.AllowedNetworks.Any(ip => ip.Contains(remoteIp))) {
+						context.Response.StatusCode = StatusCodes.Status403Forbidden;
+						await context.Response.WriteAsync("Forbidden");
+						return;
+					}
+				} else {
+					if (app.Environment.IsProduction()) {
+						throw new ConfigurationErrorsException("No allowed IP is specified for accessing swagger on production.");
+					}
+
+					Log.Warning("No allowed IP is specified for accessing swagger.");
+				}
+			}
+
+			await next();
+		});
+		app.UseSwagger();
 		app.UseSwaggerUI(options => {
 			options.OAuthClientId(authConfig.ClientID);
 			options.OAuthClientSecret(authConfig.ClientSecret); // Optional

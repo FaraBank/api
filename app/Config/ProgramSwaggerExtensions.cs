@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.OpenApi;
 using No1.Commons.Exceptions;
-using No1.FaraBank.Api.No1Commons;
 using Serilog;
 using Swashbuckle.AspNetCore.Filters;
 using System.Configuration;

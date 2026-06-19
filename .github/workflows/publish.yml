@@ -57,6 +57,13 @@ jobs:
       - name: Lowercase repository owner
         run: |
           echo "OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+      
+      - name: Create Root CA file
+        env:
+          ROOT_CA: ${{ secrets.ROOT_CA }}
+        run: |
+          mkdir -p ./dc/os/.tls
+          echo "$ROOT_CA" > ./dc/os/.tls/root-ca.pem
 
       - name: Build and push images
         uses: docker/build-push-action@v4

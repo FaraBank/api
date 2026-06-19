@@ -1,0 +1,58 @@
+name: Build and publish Docker image
+
+on:
+	push:
+		branches: [ main, 31 ]
+	pull_request:
+		types: [ closed ]
+		branches: [ main ]
+
+permissions:
+	contents: read
+	packages: write
+
+env:
+	IMAGE_NAME: ${{ github.event.repository.name }}
+
+jobs:
+	build-and-push:
+		runs-on: ubuntu-latest
+		# run on direct pushes to main or when a PR targeting main is closed and merged
+		if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.merged == true)
+		steps:
+			- name: Checkout repository
+				uses: actions/checkout@v4
+
+			- name: Set up QEMU
+				uses: docker/setup-qemu-action@v2
+
+			- name: Set up Docker Buildx
+				uses: docker/setup-buildx-action@v3
+
+			- name: Log in to GitHub Container Registry
+				uses: docker/login-action@v2
+				with:
+					registry: ghcr.io
+					username: ${{ github.actor }}
+					password: ${{ secrets.GITHUB_TOKEN }}
+
+			- name: Log in to Docker Hub
+				if: ${{ variables.DOCKERHUB_USERNAME && secrets.DOCKERHUB_TOKEN }}
+				uses: docker/login-action@v2
+				with:
+					registry: docker.io
+					username: ${{ variables.DOCKERHUB_USERNAME }}
+					password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+			- name: Build and push images
+				uses: docker/build-push-action@v4
+				with:
+					context: .
+					file: ./Dockerfile
+					platforms: linux/amd64,linux/arm64
+					push: true
+					tags: |
+						ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+						ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:latest
+						docker.io/${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+						docker.io/${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:latest

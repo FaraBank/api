@@ -78,7 +78,7 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: |
-            ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${{ env.IMAGE_NAME }}:${{ github.sha }}
-            ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${{ env.IMAGE_NAME }}:latest
+            ghcr.io/${{GITHUB_REPOSITORY_OWNER,,}}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+            ghcr.io/${{GITHUB_REPOSITORY_OWNER,,}}/${{ env.IMAGE_NAME }}:latest
             docker.io/${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
             docker.io/${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:latest

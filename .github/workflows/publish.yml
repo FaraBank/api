@@ -70,7 +70,6 @@ jobs:
         with:
           context: .
           file: ./app/Dockerfile
-          platforms: linux/amd64,linux/arm64
           push: true
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ env.IMAGE_NAME }}:${{ github.sha }}

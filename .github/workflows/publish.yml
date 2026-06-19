@@ -54,25 +54,11 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
       
-      - name: Get lowercase owner
-        id: owner
-        shell: bash
+      - name: Lowercase repository owner
         run: |
-          echo "value=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
-
-      - name: Debug
-        run: |
-          echo "OWNER_LC=$OWNER_LC"
-          echo "env.OWNER_LC=${{ env.OWNER_LC }}"
-      
-      - name: Prepare lowercase owner
-        id: lowercase
-        run: echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> $GITHUB_OUTPUT
-      
-      - name: Use lowercase owner
-        run: |
-          echo "Original: ${{ github.repository_owner }}"
-          echo "${GITHUB_REPOSITORY_OWNER,,}"
+          echo "OWNER_LOWERCASE=${OWNER,,}" >> $GITHUB_ENV
+        env:
+          OWNER: ${{ github.repository_owner }}
 
       - name: Build and push images
         uses: docker/build-push-action@v4
@@ -82,7 +68,7 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: |
-            ghcr.io/${{ steps.lowercase.outputs.owner }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
-            ghcr.io/${{ steps.lowercase.outputs.owner }}/${{ env.IMAGE_NAME }}:latest
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ env.IMAGE_NAME }}:latest
             docker.io/${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
             docker.io/${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:latest

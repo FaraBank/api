@@ -67,7 +67,6 @@ jobs:
       
       - name: Use lowercase owner
         run: |
-          echo "Lowercase owner: ${{ toLower(github.repository_owner) }}"
           echo "Original: ${{ github.repository_owner }}"
           echo "${GITHUB_REPOSITORY_OWNER,,}"
 

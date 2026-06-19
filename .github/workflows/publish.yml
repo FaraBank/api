@@ -2,7 +2,7 @@ name: Build and publish Docker image
 
 on:
   push:
-    branches: [ main, "31" ]
+    branches: [ main ]
   pull_request:
     types: [ closed ]
     branches: [ main ]

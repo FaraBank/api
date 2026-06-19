@@ -68,5 +68,5 @@ jobs:
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
             ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ env.IMAGE_NAME }}:latest
-            docker.io/${{ var.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
-            docker.io/${{ var.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:latest
+            docker.io/${{ vars.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+            docker.io/${{ vars.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:latest

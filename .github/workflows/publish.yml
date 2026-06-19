@@ -60,6 +60,11 @@ jobs:
         run: |
           echo "value=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
 
+      - name: Debug
+        run: |
+          echo "OWNER_LC=$OWNER_LC"
+          echo "env.OWNER_LC=${{ env.OWNER_LC }}"
+
       - name: Build and push images
         uses: docker/build-push-action@v4
         with:

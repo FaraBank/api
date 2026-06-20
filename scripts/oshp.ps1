@@ -11,6 +11,85 @@ Write-Host "ENV file   : $envFile"
 Write-Host "TARGET file: $usersFile"
 
 # -----------------------------
+# Ensure global zxcvbn (idempotent)
+# -----------------------------
+function Ensure-ZxcvbnGlobal {
+    $check = npm list -g zxcvbn --depth=0 2>$null
+
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Installing zxcvbn globally..."
+        npm install -g zxcvbn | Out-Null
+    }
+}
+
+Ensure-ZxcvbnGlobal
+
+# -----------------------------
+# Locate global node modules path
+# -----------------------------
+$npmRoot = npm root -g
+$env:NODE_PATH = $npmRoot
+
+Write-Host "Using global NODE_PATH: $npmRoot"
+
+# -----------------------------
+# Ensure helper script exists (idempotent)
+# -----------------------------
+$helperDir  = Join-Path $scriptDir ".tools"
+$helperFile = Join-Path $helperDir "zxcvbn-check.js"
+
+if (-not (Test-Path $helperDir)) {
+    New-Item -ItemType Directory -Path $helperDir | Out-Null
+}
+
+if (-not (Test-Path $helperFile)) {
+
+@"
+const zxcvbn = require('zxcvbn');
+
+let input = '';
+process.stdin.setEncoding('utf8');
+
+process.stdin.on('data', chunk => input += chunk);
+process.stdin.on('end', () => {
+    const result = zxcvbn(input.trim());
+    process.stdout.write(result.score.toString());
+});
+"@ | Set-Content -Path $helperFile -Encoding UTF8
+
+}
+
+# -----------------------------
+# Secure password check (stdin, no leakage)
+# -----------------------------
+function Test-PasswordStrength {
+    param(
+        [string]$Password,
+        [string]$HelperFile
+    )
+
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = "node"
+    $psi.Arguments = "`"$HelperFile`""
+    $psi.RedirectStandardInput = $true
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $psi.EnvironmentVariables["NODE_PATH"] = $env:NODE_PATH
+
+    $process = [System.Diagnostics.Process]::Start($psi)
+
+    $process.StandardInput.Write($Password)
+    $process.StandardInput.Close()
+
+    $score = $process.StandardOutput.ReadToEnd().Trim()
+    $process.WaitForExit()
+
+    return [int]$score
+}
+
+# -----------------------------
 # Read password from .env
 # -----------------------------
 $passwordLine = Get-Content $envFile |
@@ -20,6 +99,21 @@ $passwordLine = Get-Content $envFile |
 if (-not $passwordLine) {
     throw "OPENSEARCH_INITIAL_ADMIN_PASSWORD not found in $envFile"
 }
+
+$password = ($passwordLine -split '=', 2)[1].Trim()
+
+# -----------------------------
+# Validate strength
+# -----------------------------
+$score = Test-PasswordStrength -Password $password -HelperFile $helperFile
+
+Write-Host "Password strength score: $score"
+
+if ($score -ne 4) {
+    throw "Password is too weak (zxcvbn score: $score). Required score is 4."
+}
+
+#================================
 
 $password = $passwordLine -replace '^OPENSEARCH_INITIAL_ADMIN_PASSWORD=', ''
 $password = $password.Trim()

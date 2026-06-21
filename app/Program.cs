@@ -7,6 +7,8 @@ using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Exceptions.Core;
 using No1.FaraBank.Api.Extensions;
 using No1.FaraBank.Api.HealthChecks;
+using No1.FaraBank.Api.Logging;
+using OpenTelemetry.Trace;
 using Serilog;
 using System.Reflection;
 using System.Text.Json;
@@ -24,8 +26,13 @@ public class Program
 		ConfigurationManager configuration = builder.Configuration;
 
 		Serilog.Debugging.SelfLog.Enable(msg => Console.WriteLine("SERILOG ERROR: " + msg));
-		Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(configuration).CreateLogger();
+		Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(configuration).Enrich.With<ActivityEnricher>().CreateLogger();
 		builder.Host.UseSerilog();
+
+		builder.Services.AddOpenTelemetry().WithTracing(builder => builder
+				.AddAspNetCoreInstrumentation()
+				.AddHttpClientInstrumentation()
+		);
 
 		var environment = builder.Environment;
 		var thisAssembly = Assembly.GetExecutingAssembly();

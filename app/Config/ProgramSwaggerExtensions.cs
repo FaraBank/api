@@ -55,7 +55,6 @@ internal static class ProgramSwaggerExtensions
 			});
 
 			options.IncludeXmlComments(thisAssembly);
-			options.OperationFilter<AddHeaderOperationFilter>("correlationId", "Correlation Id for the request", false);
 			options.OperationFilter<AddResponseHeadersFilter>(); // [SwaggerResponseHeader]
 			options.OperationFilter<AppendAuthorizeToSummaryOperationFilter>();
 			options.OperationFilter<SecurityRequirementsOperationFilter>();

@@ -21,26 +21,26 @@ public class TestController(ILogger<TestController> logger, IClockContract clock
 	public SampleModel InvalidModel(SampleModel input) => input;
 
 	[HttpGet(nameof(Log))]
-	public SampleModel Log(LogLevel level) {
+	public SampleModel Log(LogLevel level, string message = "") {
 		Instant now = clock.Now();
 		switch (level) {
 			case LogLevel.Trace:
-				TestLogTemplates.LogTrace(logger, now);
+				TestLogTemplates.LogTrace(logger, now, message);
 				break;
 			case LogLevel.Debug:
-				TestLogTemplates.LogDebug(logger, now);
+				TestLogTemplates.LogDebug(logger, now, message);
 				break;
 			case LogLevel.Information:
-				TestLogTemplates.LogInformation(logger, now);
+				TestLogTemplates.LogInformation(logger, now, message);
 				break;
 			case LogLevel.Warning:
-				TestLogTemplates.LogWarning(logger, now);
+				TestLogTemplates.LogWarning(logger, now, message);
 				break;
 			case LogLevel.Error:
-				TestLogTemplates.LogError(logger, now);
+				TestLogTemplates.LogError(logger, now, message);
 				break;
 			case LogLevel.Critical:
-				TestLogTemplates.LogCritical(logger, now);
+				TestLogTemplates.LogCritical(logger, now, message);
 				break;
 			case LogLevel.None:
 			default:

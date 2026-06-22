@@ -2,7 +2,7 @@ name: Build and publish Docker image
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main,43 ]
   workflow_dispatch:
 
 permissions:
@@ -55,7 +55,9 @@ jobs:
         with:
           context: .
           file: ./app/Dockerfile
-          push: true
+          push: false
+					build-args: |
+      			BUILD_MODE=CI
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
             ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ env.IMAGE_NAME }}:latest

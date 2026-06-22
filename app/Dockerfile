@@ -25,7 +25,9 @@ COPY ./msb ./msb
 WORKDIR /src/app
 COPY app/app.csproj .
 COPY Directory.Packages.props .
-RUN dotnet restore "app.csproj"
+ARG BUILD_MODE=local
+RUN --mount=type=bind,source=.nuget,target=/nuget if [ "$BUILD_MODE" = "local" ]; then dotnet nuget add source /nuget --name LocalSource && dotnet restore "app.csproj" && dotnet nuget remove source LocalSource; fi
+RUN if [ "$BUILD_MODE" = "ci" ]; then dotnet restore "app.csproj"; fi
 COPY ./app .
 COPY ./.editorconfig .
 RUN tree -a -L 9 /src

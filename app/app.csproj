@@ -29,15 +29,12 @@
 		<PackageReference Include="JetBrains.Annotations" />
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
-		<PackageReference Include="Microsoft.AspNetCore.OpenApi">
-			<TreatAsUsed>true</TreatAsUsed>
-		</PackageReference>
+		<PackageReference Include="Microsoft.AspNetCore.OpenApi" />
 		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" />
 		<PackageReference Include="Newtonsoft.Json" />
 		<PackageReference Include="NHibernate" />
-		<PackageReference Include="Npgsql">
-			<TreatAsUsed>true</TreatAsUsed>
-		</PackageReference>
+		<PackageReference Include="No1.OpenSearchCommons" />
+		<PackageReference Include="Npgsql" />
 		<PackageReference Include="Npgsql.OpenTelemetry" />
 		<PackageReference Include="OpenTelemetry.Extensions.Hosting" />
 		<PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
@@ -47,17 +44,11 @@
 		<PackageReference Include="Serilog.Settings.Configuration" />
 		<PackageReference Include="Serilog.Sinks.Console" />
 		<PackageReference Include="Serilog.Sinks.OpenSearch" />
-		<PackageReference Include="Swashbuckle.AspNetCore">
-			<TreatAsUsed>true</TreatAsUsed>
-		</PackageReference>
-		<PackageReference Include="Swashbuckle.AspNetCore.Annotations">
-			<TreatAsUsed>true</TreatAsUsed>
-		</PackageReference>
+		<PackageReference Include="Swashbuckle.AspNetCore" />
+		<PackageReference Include="Swashbuckle.AspNetCore.Annotations" />
 		<PackageReference Include="Swashbuckle.AspNetCore.Filters" />
 		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
-		<PackageReference Include="NodaTime">
-			<TreatAsUsed>true</TreatAsUsed>
-		</PackageReference>
+		<PackageReference Include="NodaTime" />
 		<PackageReference Include="KubernetesClient" />
 		<PackageReference Include="No1.Commons" />
 		<PackageReference Include="No1.asp.NET.Commons" />

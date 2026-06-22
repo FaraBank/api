@@ -15,9 +15,9 @@ if ([string]::IsNullOrWhiteSpace($env:NUGET_HOME) -or -not (Test-Path -Path $env
     Write-Error "NUGET_HOME is not set or does not point to an existing directory."
     exit 1
 }
-Remove-Item -Path ".nuget" -Recurse -Force  -ErrorAction SilentlyContinue
-mkdir .nuget
-Copy-Item $env:NUGET_HOME/* .nuget/
+Remove-Item -Path "../.nuget" -Recurse -Force  -ErrorAction SilentlyContinue
+mkdir ../.nuget
+Copy-Item $env:NUGET_HOME/* ../.nuget/
 Write-Output "Nuget copied."
 
 #docker compose -f ../docker-compose.yml down -v
@@ -30,8 +30,8 @@ $text = $text -replace "`r`n", "`n"
 Write-Output "init.sh prepared"
 
 Write-Output "Building docker..."
-#docker compose -f ../docker-compose.yml build --progress=plain --no-cache --pull --build-arg BUILD_INSTANT=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") --build-arg BUILD_HASH=$env:BUILD_HASH
-docker compose -f ../docker-compose.yml build --progress=plain --build-arg BUILD_INSTANT=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") --build-arg BUILD_HASH=$env:BUILD_HASH
+docker compose -f ../docker-compose.yml build --progress=plain --no-cache --pull --build-arg BUILD_INSTANT=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") --build-arg BUILD_HASH=$env:BUILD_HASH
+#docker compose -f ../docker-compose.yml build --progress=plain --build-arg BUILD_INSTANT=$(Get-Date -Format "yyyy-MM-dd HH:mm:ss") --build-arg BUILD_HASH=$env:BUILD_HASH
 if ($LASTEXITCODE -ne 0) {
     throw "Docker build failed."
 }

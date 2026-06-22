@@ -23,7 +23,7 @@ Write-Output "Nuget copied."
 #docker compose -f ../docker-compose.yml down -v
 
 Write-Output "Preparing init.sh"
-$initSh = Join-Path $PSScriptRoot '../db/pg/init.sh'
+$initSh = Join-Path $PSScriptRoot '../dc/pg/init.sh'
 $text = [IO.File]::ReadAllText($initSh)
 $text = $text -replace "`r`n", "`n"
 [IO.File]::WriteAllText($initSh, $text)

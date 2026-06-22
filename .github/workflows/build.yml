@@ -2,7 +2,7 @@ name: Build api
 
 on:
   push:
-    branches-ignore: [ "main",43 ]
+    branches-ignore: [ "main" ]
   workflow_dispatch:
 
 jobs:

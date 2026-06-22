@@ -56,8 +56,8 @@ jobs:
           context: .
           file: ./app/Dockerfile
           push: false
-					build-args: |
-      			BUILD_MODE=CI
+          build-args: |
+            BUILD_MODE=CI
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
             ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ env.IMAGE_NAME }}:latest

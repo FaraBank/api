@@ -117,16 +117,6 @@ create table security_requirements (
 	primary key (id)
 );
 
-ALTER TABLE
-	bank_account
-add
-	CONSTRAINT FK_98A5B8ED FOREIGN key (bank_official_id) REFERENCES bank_official;
-
-ALTER TABLE
-	bank_official
-add
-	CONSTRAINT FK_CDDDE635 FOREIGN key (logo_id) REFERENCES file;
-
 alter table
 	bank_accounts
 add

@@ -42,6 +42,7 @@ public class Program
 		var devConfig = configuration.GetNeededConfig<DevelopmentConfig>();
 		var authConfig = configuration.GetNeededConfig<OAuth2Config>();
 		var swaggerConfig = configuration.GetNeededConfig<SwaggerConfig>();
+		var securityMappingConfig = configuration.GetNeededConfig<SecurityMappingConfig>();
 
 		builder.RegisterOpenSearchCertificateSignedHttpClient();
 
@@ -86,6 +87,7 @@ public class Program
 
 		var app = builder.Build();
 
+		app.PersistSecurityMappings(securityMappingConfig).ConfigureAwait(false);
 		app.UseSerilogRequestLogging();
 		app.UseExceptionHandler();
 

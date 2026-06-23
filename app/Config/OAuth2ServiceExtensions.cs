@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json.Linq;
@@ -68,11 +69,7 @@ public static class OAuth2ServiceExtensions
 			options.SignedOutCallbackPath = "/signout-callback-oidc";
 		});
 
-		services.AddAuthorizationBuilder()
-			.SetFallbackPolicy(new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
-			.RequireAuthenticatedUser()
-			.Build()
-		);
+		services.AddAuthorizationBuilder().SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
 		return services;
 	}

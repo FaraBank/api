@@ -1,10 +1,10 @@
 ﻿using No1.FaraBank.Api.Models.Core;
 
-namespace No1.FaraBank.Api.Security;
+namespace No1.FaraBank.Api.Models;
 
 public class RolePermissionEntity : EntityBase
 {
-	public RoleEntity? Role { get; set; }
+	public virtual string Role { get; set; } = string.Empty;
 
-	public PermissionEntity? Permission { get; set; }
+	public virtual string Permission { get; set; } = string.Empty;
 }

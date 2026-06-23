@@ -3,11 +3,19 @@ using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Shared;
 using System.Security.Claims;
 
-namespace No1.FaraBank.Api.Services;
+namespace No1.FaraBank.Api.Services.Security;
 
 public class LoggedInUserService(IHttpContextAccessor httpContextAccessor) : ILoggedInUserContract
 {
 	private LoggedInUser? loggedInUser;
+
+	public static LoggedInUser ExtractUser(ClaimsPrincipal user) {
+		var id = Guid.Parse(NullExpressionException.Exec(() => (user.FindFirst("sub")?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value)));
+		var email = user.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress")?.Value;
+		var name = user.FindFirst("name")?.Value;
+		var roles = Array.Empty<string>();
+		return new LoggedInUser(id, name, email, null, roles);
+	}
 
 	LoggedInUser? ILoggedInUserContract.GetLoggedInUser() {
 		if (this.loggedInUser.HasValue()) {
@@ -24,11 +32,7 @@ public class LoggedInUserService(IHttpContextAccessor httpContextAccessor) : ILo
 			return null;
 		}
 
-		var id = Guid.Parse(NullExpressionException.Exec(() => (user.FindFirst("sub")?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value)));
-		var email = user.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress")?.Value;
-		var name = user.FindFirst("name")?.Value;
-		this.loggedInUser = new LoggedInUser(id, name, email, null);
-
+		this.loggedInUser = ExtractUser(user);
 		return this.loggedInUser;
 	}
 }

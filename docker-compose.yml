@@ -46,7 +46,7 @@ services:
         condition: service_healthy
     environment:
       - FLYWAY_URL=jdbc:postgresql://pgdb:5432/fb
-      - FLYWAY_USER=fb__ddl_flyway
+      - FLYWAY_USER=fb_ddl_flyway
       - FLYWAY_PASSWORD=${PGDB_FB_DDL_FLYWAY_PWD}
       - FLYWAY_SCHEMAS=public
       - FLYWAY_LOCATIONS=filesystem:/flyway/sql
@@ -76,7 +76,7 @@ services:
     ports:
       - "9999:8080"
     volumes:
-      - ./kc/import:/opt/keycloak/data/import
+      - ./dc/kc/import:/opt/keycloak/data/import
     depends_on:
       pgdb:
         condition: service_healthy

@@ -3,11 +3,12 @@ using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Data.Repos.Core;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Models;
+using No1.FaraBank.Api.Models.Security;
 
 namespace No1.FaraBank.Api.Data.Repos;
 
 [UsedImplicitly]
-public class BankAccountRepo(NHibernate.ISession session, IClockContract clock) : RepoBase<SecurityRolePermissionEntity>(session, clock)
+public class BankAccountRepo(NHibernate.ISession session, IClockContract clock) : RepoBase<AuthorizationRolePermissionEntity>(session, clock)
 {
 	public IList<BankAccountEntity> Paged(Pagination<BankAccountEntity> pagination) {
 		return [.. session

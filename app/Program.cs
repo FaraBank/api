@@ -20,7 +20,7 @@ public class Program
 	protected Program() {
 	}
 
-	public static void Main(string[] args) {
+	public static async Task Main(string[] args) {
 		var builder = WebApplication.CreateBuilder(args);
 		ConfigurationManager configuration = builder.Configuration;
 
@@ -87,7 +87,7 @@ public class Program
 
 		var app = builder.Build();
 
-		app.PersistSecurityMappings(securityMappingConfig).ConfigureAwait(false);
+		await app.PersistSecurityMappings(securityMappingConfig);
 		app.UseSerilogRequestLogging();
 		app.UseExceptionHandler();
 
@@ -107,7 +107,7 @@ public class Program
 		app.UseHttpsRedirection();
 		app.MapControllers();
 
-		app.Run();
+		await app.RunAsync();
 	}
 
 	private static void ConfigJsonOptions(JsonSerializerOptions jsonSerializerOptions, DevelopmentConfig developmentConfig) {

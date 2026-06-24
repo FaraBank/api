@@ -71,6 +71,7 @@ public static class NHibernateServiceExtensions
 			.Conventions.Add<SnakeCaseColumnNameConvention>()
 			.Conventions.Add<SnakeCaseForeignKeyConvention>()
 			.Conventions.Add<SnakeCaseIdConvention>()
+			.Conventions.Add<UniqueConvention>()
 			.Conventions.EnableNodaTime()
 		;
 		var autoMappingsContainer = m.AutoMappings.Add(autoPersistenceModel);

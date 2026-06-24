@@ -1,14 +1,14 @@
 ﻿using No1.FaraBank.Api.Data.Attributes;
 using No1.FaraBank.Api.Models.Core;
 
-namespace No1.FaraBank.Api.Models;
+namespace No1.FaraBank.Api.Models.Security;
 
-public class SecurityRequirementEntity : EntityBase
+public class AuthorizationRequirementEntity : EntityBase
 {
-	[UniqueColumn]
+	[UniqueKeyAttribute]
 	public virtual string Name { get; set; } = string.Empty;
 
-	public virtual required Type Type { get; set; } = null!;
+	public virtual Type Class { get; set; } = null!;
 
 	public virtual string Data { get; set; } = string.Empty;
 }

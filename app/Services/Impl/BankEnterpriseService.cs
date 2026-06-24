@@ -5,7 +5,7 @@ using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Portables.Manager;
 
-namespace No1.FaraBank.Api.Services;
+namespace No1.FaraBank.Api.Services.Impl;
 
 public class BankEnterpriseService(BankEnterpriseRepo repo, IClockContract clock, IFileContract files) : IBankEnterpriseContract
 {

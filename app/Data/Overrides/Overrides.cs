@@ -1,6 +1,7 @@
 using FluentNHibernate.Automapping;
 using FluentNHibernate.Automapping.Alterations;
 using No1.FaraBank.Api.Models;
+using No1.FaraBank.Api.Models.Security;
 using No1.FaraBank.Api.Repos.Conventions;
 using No1.NHibernateNodaTime;
 
@@ -10,11 +11,11 @@ public class Overrides :
 	IAutoMappingOverride<BankAccountEntity>,
 	IAutoMappingOverride<BankEnterpriseEntity>,
 	IAutoMappingOverride<FileEntity>,
-	IAutoMappingOverride<SecurityRequirementEntity>,
-	IAutoMappingOverride<SecurityPermissionEntity>,
-	IAutoMappingOverride<SecurityRoleEntity>,
-	IAutoMappingOverride<SecurityRolePermissionEntity>,
-	IAutoMappingOverride<SecurityRolePermissionRequirementEntity>
+	IAutoMappingOverride<AuthorizationRequirementEntity>,
+	IAutoMappingOverride<AuthorizationPermissionEntity>,
+	IAutoMappingOverride<AuthorizationRoleEntity>,
+	IAutoMappingOverride<AuthorizationRolePermissionEntity>,
+	IAutoMappingOverride<AuthorizationRolePermissionRequirementEntity>
 {
 	void IAutoMappingOverride<BankAccountEntity>.Override(AutoMapping<BankAccountEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
@@ -28,23 +29,23 @@ public class Overrides :
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
-	void IAutoMappingOverride<SecurityPermissionEntity>.Override(AutoMapping<SecurityPermissionEntity> mapping) {
+	void IAutoMappingOverride<AuthorizationPermissionEntity>.Override(AutoMapping<AuthorizationPermissionEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
-	void IAutoMappingOverride<SecurityRequirementEntity>.Override(AutoMapping<SecurityRequirementEntity> mapping) {
+	void IAutoMappingOverride<AuthorizationRequirementEntity>.Override(AutoMapping<AuthorizationRequirementEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
-	void IAutoMappingOverride<SecurityRolePermissionEntity>.Override(AutoMapping<SecurityRolePermissionEntity> mapping) {
+	void IAutoMappingOverride<AuthorizationRolePermissionEntity>.Override(AutoMapping<AuthorizationRolePermissionEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
-	void IAutoMappingOverride<SecurityRoleEntity>.Override(AutoMapping<SecurityRoleEntity> mapping) {
+	void IAutoMappingOverride<AuthorizationRoleEntity>.Override(AutoMapping<AuthorizationRoleEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
-	void IAutoMappingOverride<SecurityRolePermissionRequirementEntity>.Override(AutoMapping<SecurityRolePermissionRequirementEntity> mapping) {
+	void IAutoMappingOverride<AuthorizationRolePermissionRequirementEntity>.Override(AutoMapping<AuthorizationRolePermissionRequirementEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 }

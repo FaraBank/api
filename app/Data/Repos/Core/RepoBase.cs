@@ -19,7 +19,7 @@ where TEntity : EntityBase
 	}
 
 	public async Task PersistAsync(TEntity item, CancellationToken cancellationToken = default) {
-		await session.PersistAsync(item, cancellationToken);
+		await session.SaveOrUpdateAsync(item, cancellationToken);
 	}
 
 	public async Task DeleteAsync(TEntity entity, CancellationToken cancellationToken = default) {
@@ -27,5 +27,5 @@ where TEntity : EntityBase
 		await session.UpdateAsync(entity, cancellationToken);
 	}
 
-	public async Task<bool> AnyAsync(CancellationToken cancellationToken = default) => (await session.Query<TEntity>().Select(x => x.ID).Take(1).FirstOrDefaultAsync(cancellationToken: cancellationToken)).HasValue();
+	public async Task<bool> AnyAsync(CancellationToken cancellationToken = default) => (await session.Query<TEntity>().Select(x => (long?)x.ID).Take(1).FirstOrDefaultAsync(cancellationToken: cancellationToken)).HasValue();
 }

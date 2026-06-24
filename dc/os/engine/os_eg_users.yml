@@ -4,7 +4,7 @@ _meta:
 
 # The core administrator account
 admin:
-  hash: $2y$12$fYzCjF57DyrrNjXj4QCF1e4BAFFDlWW9jGnl9hqJSgjYpoc2azk0y
+  hash: $2y$12$UcOvUTEwOS7erBbvyzQAYeBptJJGZw.Fq51XYblrSABPJp7zKmCbi
   reserved: true
   backend_roles:
     - "admin"

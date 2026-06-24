@@ -1,6 +1,6 @@
-﻿using No1.FaraBank.Api.Contracts;
-using No1.FaraBank.Api.Data.Repos;
-using No1.FaraBank.Api.Models;
+﻿using No1.Commons.Exceptions;
+using No1.FaraBank.Api.Contracts.Security;
+using No1.FaraBank.Api.Models.Security;
 
 namespace No1.FaraBank.Api.Config;
 
@@ -12,38 +12,49 @@ public static class SecurityMappingExtensions
 		}
 
 		await using var scope = app.Services.CreateAsyncScope();
-		var policyRequirementRepo = scope.ServiceProvider.GetRequiredService<SecurityPermissionRepo>();
-		var securutyRequirementRepo = scope.ServiceProvider.GetRequiredService<SecurityRequirementRepo>();
-		var roleRepo = scope.ServiceProvider.GetRequiredService<SecurityRoleRepo>();
-		var rolePermissionRepo = scope.ServiceProvider.GetRequiredService<SecurityRolePermissionRepo>();
-		var rolePermissionRequirementRepo = scope.ServiceProvider.GetRequiredService<SecurityRolePermissionRequirementRepo>();
+		using var session = NullExpressionException.Exec(() => app.Services.GetService<NHibernate.ISession>());
 
-		if (
-			await policyRequirementRepo.AnyAsync(cancellationToken) ||
-			await securutyRequirementRepo.AnyAsync(cancellationToken) ||
-			await roleRepo.AnyAsync(cancellationToken) ||
-			await rolePermissionRepo.AnyAsync(cancellationToken) ||
-			await rolePermissionRequirementRepo.AnyAsync(cancellationToken)) {
+		var requirementService = scope.ServiceProvider.GetRequiredService<IAuthorizationRequirementContract>();
+		var permissionService = scope.ServiceProvider.GetRequiredService<IAuthorizationPermissionContract>();
+		var roleService = scope.ServiceProvider.GetRequiredService<IAuthorizationRoleContract>();
+		var rolePermissionService = scope.ServiceProvider.GetRequiredService<IAuthorizationRolePermissionContract>();
+		var rolePermissionRequirementService = scope.ServiceProvider.GetRequiredService<IAuthorizationRolePermissionRequirementContract>();
+
+		if (await requirementService.AnyAsync(cancellationToken)) {
 			return;
 		}
 
-		var requirementService = scope.ServiceProvider.GetRequiredService<ISecurityRequirementContract>();
-		var permissionService = scope.ServiceProvider.GetRequiredService<ISecurityPermissionContract>();
-		var roleService = scope.ServiceProvider.GetRequiredService<ISecurityRoleContract>();
-		var rolePermissionService = scope.ServiceProvider.GetRequiredService<ISecurityRolePermissionContract>();
-		var rolePermissionRequirementService = scope.ServiceProvider.GetRequiredService<ISecurityRolePermissionRequirementContract>();
+		if (await permissionService.AnyAsync(cancellationToken)) {
+			return;
+		}
 
-		var requirements = new Dictionary<string, SecurityRequirementEntity>();
-		foreach (var requirement in config.SecurityRequirements) {
+		if (await roleService.AnyAsync(cancellationToken)) {
+			return;
+		}
+
+		if (await rolePermissionService.AnyAsync(cancellationToken)) {
+			return;
+		}
+
+		if (await rolePermissionRequirementService.AnyAsync(cancellationToken)) {
+			return;
+		}
+
+		var requirements = new Dictionary<string, AuthorizationRequirementEntity>();
+		foreach (var requirement in config.Requirements) {
 			requirements.Add(requirement.Name, await requirementService.EnsureCreatedAsync(requirement, cancellationToken));
 		}
 
-		foreach (var role in config.RolePermissionsRequirements) {
-			var roleEntity = await roleService.EnsureCreatedAsync(role.Key, cancellationToken);
-			foreach (var permissionEntry in role.Value) {
-				var permissionEntity = await permissionService.EnsureCreatedAsync(permissionEntry.Key, cancellationToken);
+		foreach (var permissionEntry in config.PermissionsRoleRequirements) {
+			var permissionEntity = await permissionService.EnsureCreatedAsync(permissionEntry.Key, cancellationToken);
+			foreach (var roleEntry in permissionEntry.Value) {
+				var roleEntity = await roleService.EnsureCreatedAsync(roleEntry.Key, cancellationToken);
 				var rolePermission = await rolePermissionService.EnsureCreatedAsync(roleEntity, permissionEntity, cancellationToken);
-				foreach (var requirementKey in permissionEntry.Value) {
+				foreach (var requirementKey in roleEntry.Value) {
+					if (requirementKey.IsUseless()) {
+						continue;
+					}
+
 					var requirementEntity = requirements[requirementKey];
 					await rolePermissionRequirementService.EnsureCreatedAsync(rolePermission, requirementEntity, cancellationToken);
 				}

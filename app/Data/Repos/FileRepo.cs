@@ -5,7 +5,7 @@ using No1.FaraBank.Api.Models;
 
 namespace No1.FaraBank.Api.Data.Repos;
 
-public class FileRepo(NHibernate.ISession session, IClockContract clock) : RepoBase<RolePermissionEntity>(session, clock)
+public class FileRepo(NHibernate.ISession session, IClockContract clock) : RepoBase<SecurityRolePermissionEntity>(session, clock)
 {
 	public async Task DeleteAsync(FileEntity file, CancellationToken cancellationToken = default) {
 		file.Deleted = clock.Now();

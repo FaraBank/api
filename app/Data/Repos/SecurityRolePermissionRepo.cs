@@ -4,6 +4,6 @@ using No1.FaraBank.Api.Models;
 
 namespace No1.FaraBank.Api.Data.Repos;
 
-internal class RolePermissionRepo(NHibernate.ISession session, IClockContract clock) : RepoBase<RolePermissionEntity>(session, clock)
+public class SecurityRolePermissionRepo(NHibernate.ISession session, IClockContract clock) : RepoBase<SecurityRolePermissionEntity>(session, clock)
 {
 }

@@ -7,7 +7,7 @@ using No1.FaraBank.Api.Models;
 namespace No1.FaraBank.Api.Data.Repos;
 
 [UsedImplicitly]
-public class BankEnterpriseRepo(NHibernate.ISession session, IClockContract clock) : RepoBase<RolePermissionEntity>(session, clock)
+public class BankEnterpriseRepo(NHibernate.ISession session, IClockContract clock) : RepoBase<SecurityRolePermissionEntity>(session, clock)
 {
 	public async Task<BankEnterpriseEntity?> GetBankByGlobalIdAsync(Guid globalId) {
 		return await session.Query<BankEnterpriseEntity>().Where(x => x.Deleted == null && x.GlobalID == globalId).FirstOrDefaultAsync();

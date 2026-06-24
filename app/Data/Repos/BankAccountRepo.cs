@@ -7,7 +7,7 @@ using No1.FaraBank.Api.Models;
 namespace No1.FaraBank.Api.Data.Repos;
 
 [UsedImplicitly]
-public class BankAccountRepo(NHibernate.ISession session, IClockContract clock) : RepoBase<RolePermissionEntity>(session, clock)
+public class BankAccountRepo(NHibernate.ISession session, IClockContract clock) : RepoBase<SecurityRolePermissionEntity>(session, clock)
 {
 	public IList<BankAccountEntity> Paged(Pagination<BankAccountEntity> pagination) {
 		return [.. session

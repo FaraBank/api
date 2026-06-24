@@ -2,11 +2,9 @@
 
 public class SecurityMappingConfig
 {
-	public Dictionary<string, List<string>> RolePermissions { get; set; } = [];
+	public List<SecurityRequirementEntry> SecurityRequirements { get; set; } = [];
 
-	public List<(string Name, Type Type, string Data)> Requirements { get; set; } = [];
+	public Dictionary<string, Dictionary<string, List<string>>> RolePermissionsRequirements { get; set; } = [];
 
-	internal bool IsEmpty() {
-		return this.RolePermissions.IsUseless() || this.Requirements.IsUseless();
-	}
+	internal bool IsEmpty() => this.SecurityRequirements.IsUseless() && this.RolePermissionsRequirements.IsUseless();
 }

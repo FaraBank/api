@@ -6,7 +6,7 @@ using No1.FaraBank.Api.Services.Security;
 namespace No1.FaraBank.Api.Security;
 
 public partial class PermissionRequirementHandler(
-	IRolePermissionContract rolePermissionService,
+	ISecurityRolePermissionContract rolePermissionService,
 	ILogger<PermissionRequirementHandler> logger
 ) : AuthorizationHandler<PermissionRequirement>, IAutoRegisterContractService
 {

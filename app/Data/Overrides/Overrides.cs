@@ -10,9 +10,11 @@ public class Overrides :
 	IAutoMappingOverride<BankAccountEntity>,
 	IAutoMappingOverride<BankEnterpriseEntity>,
 	IAutoMappingOverride<FileEntity>,
-	IAutoMappingOverride<PolicyRequirementEntity>,
 	IAutoMappingOverride<SecurityRequirementEntity>,
-	IAutoMappingOverride<RolePermissionEntity>
+	IAutoMappingOverride<SecurityPermissionEntity>,
+	IAutoMappingOverride<SecurityRoleEntity>,
+	IAutoMappingOverride<SecurityRolePermissionEntity>,
+	IAutoMappingOverride<SecurityRolePermissionRequirementEntity>
 {
 	void IAutoMappingOverride<BankAccountEntity>.Override(AutoMapping<BankAccountEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
@@ -26,7 +28,7 @@ public class Overrides :
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
-	void IAutoMappingOverride<PolicyRequirementEntity>.Override(AutoMapping<PolicyRequirementEntity> mapping) {
+	void IAutoMappingOverride<SecurityPermissionEntity>.Override(AutoMapping<SecurityPermissionEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
@@ -34,7 +36,15 @@ public class Overrides :
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
-	void IAutoMappingOverride<RolePermissionEntity>.Override(AutoMapping<RolePermissionEntity> mapping) {
+	void IAutoMappingOverride<SecurityRolePermissionEntity>.Override(AutoMapping<SecurityRolePermissionEntity> mapping) {
+		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
+	}
+
+	void IAutoMappingOverride<SecurityRoleEntity>.Override(AutoMapping<SecurityRoleEntity> mapping) {
+		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
+	}
+
+	void IAutoMappingOverride<SecurityRolePermissionRequirementEntity>.Override(AutoMapping<SecurityRolePermissionRequirementEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 }

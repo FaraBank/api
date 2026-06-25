@@ -1,7 +1,7 @@
 ﻿CREATE SEQUENCE id START WITH 1000 INCREMENT BY 1 NO MINVALUE NO MAXVALUE CACHE 1;
 
 create table bank_accounts (
-	id BIGINT PRIMARY KEY DEFAULT nextval('id'),
+	id BIGINT default nextval('id') not null,
 	balance_last_update_seconds int8,
 	balance_last_update_nanoseconds int4,
 	balance_last_update_timestamp timestamp,
@@ -25,11 +25,12 @@ create table bank_accounts (
 	comment varchar(255),
 	bank_enterprise_id int8,
 	global_id uuid,
-	sync_forced boolean
+	sync_forced boolean,
+	primary key (id)
 );
 
 create table bank_enterprises (
-	id BIGINT PRIMARY KEY DEFAULT nextval('id'),
+	id BIGINT default nextval('id') not null,
 	created_seconds int8,
 	created_nanoseconds int4,
 	created_timestamp timestamp,
@@ -43,11 +44,12 @@ create table bank_enterprises (
 	bic varchar(255),
 	logo_id int8,
 	global_id uuid,
-	sync_forced boolean
+	sync_forced boolean,
+	primary key (id)
 );
 
 create table files (
-	id BIGINT PRIMARY KEY DEFAULT nextval('id'),
+	id BIGINT default nextval('id') not null,
 	created_seconds int8,
 	created_nanoseconds int4,
 	created_timestamp timestamp,
@@ -59,11 +61,12 @@ create table files (
 	deleted_timestamp timestamp,
 	path varchar(255),
 	global_id uuid,
-	sync_forced boolean
+	sync_forced boolean,
+	primary key (id)
 );
 
 create table authorization_permissions (
-	id BIGINT PRIMARY KEY DEFAULT nextval('id'),
+	id BIGINT default nextval('id') not null,
 	created_seconds int8,
 	created_nanoseconds int4,
 	created_timestamp timestamp,
@@ -73,13 +76,14 @@ create table authorization_permissions (
 	deleted_seconds int8,
 	deleted_nanoseconds int4,
 	deleted_timestamp timestamp,
-	name varchar(255),
+	name varchar(255) unique,
 	global_id uuid,
-	sync_forced boolean
+	sync_forced boolean,
+	primary key (id)
 );
 
 create table authorization_requirements (
-	id BIGINT PRIMARY KEY DEFAULT nextval('id'),
+	id BIGINT default nextval('id') not null,
 	created_seconds int8,
 	created_nanoseconds int4,
 	created_timestamp timestamp,
@@ -89,15 +93,16 @@ create table authorization_requirements (
 	deleted_seconds int8,
 	deleted_nanoseconds int4,
 	deleted_timestamp timestamp,
-	name varchar(255),
+	name varchar(255) unique,
 	class varchar(255),
 	data varchar(255),
 	global_id uuid,
-	sync_forced boolean
+	sync_forced boolean,
+	primary key (id)
 );
 
 create table authorization_roles (
-	id BIGINT PRIMARY KEY DEFAULT nextval('id'),
+	id BIGINT default nextval('id') not null,
 	created_seconds int8,
 	created_nanoseconds int4,
 	created_timestamp timestamp,
@@ -107,13 +112,14 @@ create table authorization_roles (
 	deleted_seconds int8,
 	deleted_nanoseconds int4,
 	deleted_timestamp timestamp,
-	name varchar(255),
+	name varchar(255) unique,
 	global_id uuid,
-	sync_forced boolean
+	sync_forced boolean,
+	primary key (id)
 );
 
 create table authorization_role_permissions (
-	id BIGINT PRIMARY KEY DEFAULT nextval('id'),
+	id BIGINT default nextval('id') not null,
 	created_seconds int8,
 	created_nanoseconds int4,
 	created_timestamp timestamp,
@@ -126,11 +132,13 @@ create table authorization_role_permissions (
 	role_id int8,
 	permission_id int8,
 	global_id uuid,
-	sync_forced boolean
+	sync_forced boolean,
+	primary key (id),
+	unique (role_id, permission_id)
 );
 
 create table authorization_role_permission_requirements (
-	id BIGINT PRIMARY KEY DEFAULT nextval('id'),
+	id BIGINT default nextval('id') not null,
 	created_seconds int8,
 	created_nanoseconds int4,
 	created_timestamp timestamp,
@@ -143,7 +151,8 @@ create table authorization_role_permission_requirements (
 	role_permission_id int8,
 	requirement_id int8,
 	global_id uuid,
-	sync_forced boolean
+	sync_forced boolean,
+	primary key (id)
 );
 
 alter table

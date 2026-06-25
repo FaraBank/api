@@ -13,14 +13,14 @@ namespace No1.FaraBank.Api.Controllers.Version1.Manager;
 public class BankEnterpriseManagerController(IBankEnterpriseContract bankOfficialContract) : ControllerBase
 {
 	[HttpGet]
-	[Authorize(Policy = "BankEnterprise:View")]
+	[Authorize(Policy = "BankEnterprise.View")]
 	public async Task<Paged<BankEnterpriseManagerPortable>> Get(Pagination<BankEnterpriseEntity> pagination) {
 		ArgumentNullException.ThrowIfNull(pagination);
 		return await bankOfficialContract.PagedAsync(pagination);
 	}
 
 	[HttpPost]
-	[Authorize(Policy = "BankEnterprise:Write")]
+	[Authorize(Policy = "BankEnterprise.Write")]
 	public async Task<BankEnterpriseManagerPortable> Post(BankEnterpriseManagerInput input, CancellationToken cancellationToken = default) {
 		return await bankOfficialContract.PersistAsync(input, cancellationToken);
 	}

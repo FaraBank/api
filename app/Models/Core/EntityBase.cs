@@ -10,9 +10,9 @@ public abstract class EntityBase
 
 	public virtual bool SyncForced { get; set; } = false;
 
-	public virtual Instant Created { get; set; }
+	public virtual Instant Created { get; set; } = SystemClock.Instance.GetCurrentInstant();
 
-	public virtual Instant Updated { get; set; }
+	public virtual Instant Updated { get; set; } = SystemClock.Instance.GetCurrentInstant();
 
 	public virtual Instant? Deleted { get; set; }
 }

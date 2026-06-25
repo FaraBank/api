@@ -13,7 +13,7 @@ public class LoggedInUserService(IHttpContextAccessor httpContextAccessor) : ILo
 		var id = Guid.Parse(NullExpressionException.Exec(() => (user.FindFirst("sub")?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value)));
 		var email = user.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress")?.Value;
 		var name = user.FindFirst("name")?.Value;
-		var roles = Array.Empty<string>();
+		var roles = user.Claims.Where(x => x.Type == "http://schemas.microsoft.com/ws/2008/06/identity/claims/role").Select(x => x.Value).ToArray();
 		return new LoggedInUser(id, name, email, null, roles);
 	}
 

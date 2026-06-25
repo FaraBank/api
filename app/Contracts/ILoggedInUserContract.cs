@@ -1,8 +1,9 @@
-﻿using No1.FaraBank.Api.Shared;
+﻿using No1.FaraBank.Api.Autofac;
+using No1.FaraBank.Api.Shared;
 
 namespace No1.FaraBank.Api.Contracts;
 
-public interface ILoggedInUserContract
+public interface ILoggedInUserContract : IAutoRegisterContractService
 {
 	LoggedInUser? GetLoggedInUser();
 }

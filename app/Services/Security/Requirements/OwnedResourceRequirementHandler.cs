@@ -6,7 +6,7 @@ namespace No1.FaraBank.Api.Services.Security.Requirements;
 
 public class OwnedResourceRequirementHandler : IAuthorizationRequirementHandler
 {
-	Type IAuthorizationRequirementHandler.SupportedRequirementType => throw new NotImplementedException();
+	Type IAuthorizationRequirementHandler.SupportedRequirementType => typeof(OwnedResourceRequirement);
 
 	Task<bool> IAuthorizationRequirementHandler.EvaluateAsync(ClaimsPrincipal user, object? resource, IAuthorizationRequirement requirement) {
 		if (requirement is not OwnedResourceRequirement) {

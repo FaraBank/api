@@ -2,7 +2,7 @@
 
 public class SecurityMappingConfig
 {
-	public List<SecurityRequirementEntry> Requirements { get; set; } = [];
+	public List<AuthorizationRequirementEntry> Requirements { get; set; } = [];
 
 	public Dictionary<string, Dictionary<string, List<string>>> PermissionsRoleRequirements { get; set; } = [];
 

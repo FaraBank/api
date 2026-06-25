@@ -5,5 +5,5 @@ namespace No1.FaraBank.Api.Contracts.Security;
 
 public interface IAuthorizationRequirementContract : IModelServiceContract
 {
-	Task<AuthorizationRequirementEntity> EnsureCreatedAsync(SecurityRequirementEntry requirement, CancellationToken cancellationToken);
+	Task<AuthorizationRequirementEntity> EnsureCreatedAsync(AuthorizationRequirementEntry requirement, CancellationToken cancellationToken);
 }

@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using No1.FaraBank.Api.Autofac;
-using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts.Security;
+using No1.FaraBank.Api.Exceptions;
+using No1.FaraBank.Api.Models.Security;
 using No1.FaraBank.Api.Services.Security;
+using System.Text.Json;
 
 namespace No1.FaraBank.Api.Security;
 
@@ -15,7 +17,7 @@ public partial class PermissionRequirementHandler(
 {
 	private readonly Lazy<Task<Dictionary<string, string[]>>> lazyPermissionsRoles = new(() => rolePermissionService.PermissionsRolesAsync());
 
-	private readonly Lazy<Task<Dictionary<string, Dictionary<string, List<SecurityRequirementEntry>>>>> lazyPermissionsRolesRequirements = new(() => rolePermissionRequirementProvider.PermissionsRolesRequirementsAsync());
+	private readonly Lazy<Task<Dictionary<string, Dictionary<string, IEnumerable<AuthorizationRequirementEntity>>>>> lazyPermissionsRolesRequirements = new(() => rolePermissionRequirementProvider.PermissionsRolesRequirementsAsync());
 
 	protected override async Task HandleRequirementAsync(
 		AuthorizationHandlerContext context,
@@ -44,17 +46,33 @@ public partial class PermissionRequirementHandler(
 		}
 	}
 
+	private static IAuthorizationRequirement GetRequirementObject(AuthorizationRequirementEntity requirement) {
+		if (requirement.Data.IsUsable()) {
+			return WrongTypeException<IAuthorizationRequirement>.As(() => JsonSerializer.Deserialize(requirement.Data, requirement.Class));
+		} else {
+			return WrongTypeException<IAuthorizationRequirement>.As(() => Activator.CreateInstance(requirement.Class));
+		}
+	}
+
 	private async Task<bool> CheckDynamicRequirementsAsync(AuthorizationHandlerContext context, string[] roles, string permission) {
+		var permissionsRolesRequirements = await this.lazyPermissionsRolesRequirements.Value;
+		if (!permissionsRolesRequirements.TryGetValue(permission, out var roleRequirements)) {
+			return true;
+		}
+
 		foreach (var role in roles) {
-			var rolePermissionRequirments = (await this.lazyPermissionsRolesRequirements.Value)[role][permission];
-			if (rolePermissionRequirments.IsUsable()) {
-				foreach (var requirement in rolePermissionRequirments) {
-					var evaluator = requirementHandlers.First(x => x.SupportedRequirementType.Name == requirement.Class);
+			if (!roleRequirements.TryGetValue(role, out var roleRequirement)) {
+				continue;
+			}
+
+			if (roleRequirement.IsUsable()) {
+				foreach (var requirement in roleRequirement) {
+					var evaluator = requirementHandlers.First(x => x.SupportedRequirementType == requirement.Class);
 
 					if (!await evaluator.EvaluateAsync(
 							context.User,
 							context.Resource,
-							requirement.Instance
+							GetRequirementObject(requirement)
 					)) {
 						return false;
 					}

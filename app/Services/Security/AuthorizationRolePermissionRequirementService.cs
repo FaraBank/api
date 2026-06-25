@@ -1,5 +1,4 @@
-﻿using No1.FaraBank.Api.Config;
-using No1.FaraBank.Api.Contracts;
+﻿using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Contracts.Security;
 using No1.FaraBank.Api.Data.Repos.Security;
 using No1.FaraBank.Api.Models.Security;
@@ -22,7 +21,23 @@ public class AuthorizationRolePermissionRequirementService(AuthorizationRolePerm
 		return current;
 	}
 
-	Task<Dictionary<string, Dictionary<string, List<SecurityRequirementEntry>>>> IAuthorizationRolePermissionRequirementContract.PermissionsRolesRequirementsAsync(CancellationToken cancellationToken) {
-		throw new NotImplementedException();
+	async Task<Dictionary<string, Dictionary<string, IEnumerable<AuthorizationRequirementEntity>>>> IAuthorizationRolePermissionRequirementContract.PermissionsRolesRequirementsAsync(CancellationToken cancellationToken) {
+		var result = (await repo.PermissionsRolesRequirementsAsync(cancellationToken))
+			.GroupBy(x => x.Key)
+			.ToDictionary(
+				x => x.Key,
+				x => x.GroupBy(xx => xx.Value.Key).ToDictionary(xx => xx.Key, xx => xx.Select(xxx => xxx.Value.Value))
+			);
+		var a = await repo.PermissionsRolesRequirementsAsync(cancellationToken);
+		var b = a.GroupBy(x => x.Key);
+		var c = b.ToDictionary(x => x.Key, x => GroupNested(x));
+		Console.Write("c:" + c.GetType());
+		return result;
+	}
+
+	private static object GroupNested(IGrouping<string, KeyValuePair<string, KeyValuePair<string, AuthorizationRequirementEntity>>> x) {
+		var a = x.GroupBy(xx => xx.Value.Key);
+		var b = a.ToDictionary(xx => xx.Key, xx => xx.Select(xxx => xxx.Value.Value));
+		return b;
 	}
 }

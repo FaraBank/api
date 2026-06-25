@@ -12,7 +12,7 @@ public class AuthorizationRequirementService(AuthorizationRequirementRepo repo) 
 {
 	async Task<bool> IModelServiceContract.AnyAsync(CancellationToken cancellationToken) => await repo.AnyAsync(cancellationToken);
 
-	async Task<AuthorizationRequirementEntity> IAuthorizationRequirementContract.EnsureCreatedAsync(SecurityRequirementEntry requirement, CancellationToken cancellationToken) {
+	async Task<AuthorizationRequirementEntity> IAuthorizationRequirementContract.EnsureCreatedAsync(AuthorizationRequirementEntry requirement, CancellationToken cancellationToken) {
 		if (requirement.Name.IsUseless()) {
 			throw new ConfigurationErrorsException("Value of `Name` in settings is null or empty.");
 		}

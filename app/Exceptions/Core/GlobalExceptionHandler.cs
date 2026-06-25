@@ -40,11 +40,24 @@ public class GlobalExceptionHandler(
 			problemDetails.Extensions["exceptionType"] = exception.GetType().Name;
 		}
 
-		await problemDetailsService.TryWriteAsync(new ProblemDetailsContext {
+		var problemDetailsContext = new ProblemDetailsContext {
 			HttpContext = httpContext,
 			ProblemDetails = problemDetails,
 			Exception = exception,
-		});
+		};
+
+		if (await problemDetailsService.TryWriteAsync(problemDetailsContext)) {
+			return true;
+		}
+
+		if (httpContext.Response.HasStarted) {
+			logger.LogWarning("Problem details response could not be written because the response has already started.");
+			return true;
+		}
+
+		logger.LogWarning("Problem details response could not be written by a registered writer. Falling back to JSON.");
+		httpContext.Response.ContentType = "application/problem+json";
+		await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
 
 		return true;
 	}

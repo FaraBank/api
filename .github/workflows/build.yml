@@ -7,14 +7,12 @@ on:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
-
     steps:
     - uses: actions/checkout@v7
 
-		- name: Create .env file
-			run: cp +env .env
+    - name: Create .env file
+      run: cp +env .env
     
     - name: Setup .NET
       uses: actions/setup-dotnet@v5

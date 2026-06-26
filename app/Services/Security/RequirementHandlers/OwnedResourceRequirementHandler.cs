@@ -1,8 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using No1.FaraBank.Api.Contracts.Security;
+using No1.FaraBank.Api.Security.Requirements;
 using System.Security.Claims;
 
-namespace No1.FaraBank.Api.Services.Security.Requirements;
+namespace No1.FaraBank.Api.Services.Security.RequirementHandlers;
 
 public class OwnedResourceRequirementHandler : IAuthorizationRequirementHandler
 {

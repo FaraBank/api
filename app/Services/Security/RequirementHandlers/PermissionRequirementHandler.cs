@@ -3,10 +3,10 @@ using No1.FaraBank.Api.Autofac;
 using No1.FaraBank.Api.Contracts.Security;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Models.Security;
-using No1.FaraBank.Api.Services.Security;
+using No1.FaraBank.Api.Security;
 using System.Text.Json;
 
-namespace No1.FaraBank.Api.Security;
+namespace No1.FaraBank.Api.Services.Security.RequirementHandlers;
 
 public partial class PermissionRequirementHandler(
 	IAuthorizationRolePermissionContract rolePermissionService,

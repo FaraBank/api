@@ -1,4 +1,6 @@
 ﻿namespace test.Core;
 
-[CollectionDefinition("IntegrationTests")]
-public class IntegrationTestCollectionDefinition : ICollectionFixture<IntegrationTestFactory>;
+[CollectionDefinition(nameof(IntegrationTestCollectionDefinition), DisableParallelization = true)]
+public class IntegrationTestCollectionDefinition : ICollectionFixture<IntegrationTestFactory>
+{
+}

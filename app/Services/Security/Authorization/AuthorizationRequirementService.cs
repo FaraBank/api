@@ -5,8 +5,9 @@ using No1.FaraBank.Api.Contracts.Security;
 using No1.FaraBank.Api.Data.Repos.Security;
 using No1.FaraBank.Api.Models.Security;
 using System.Configuration;
+using System.Reflection;
 
-namespace No1.FaraBank.Api.Services.Security;
+namespace No1.FaraBank.Api.Services.Security.Authorization;
 
 public class AuthorizationRequirementService(AuthorizationRequirementRepo repo) : IAuthorizationRequirementContract
 {
@@ -21,7 +22,7 @@ public class AuthorizationRequirementService(AuthorizationRequirementRepo repo) 
 			throw new ConfigurationErrorsException($"Value of `Class` in SecurityRequirementEntry `{requirement.Name}` is null or empty.");
 		}
 
-		var @class = Type.GetType(requirement.Class) ?? throw new ConfigurationErrorsException($"Value of `Class` (`{requirement.Class}`) in SecurityRequirementEntry `{requirement.Name}` can not be loaded as a Type.");
+		var @class = TypeUtility.ResolveType(requirement.Class) ?? throw new ConfigurationErrorsException($"Value of `Class` (`{requirement.Class}`) in SecurityRequirementEntry `{requirement.Name}` can not be loaded as a Type.");
 
 		if (!Implements<IAuthorizationRequirement>(@class)) {
 			throw new ConfigurationErrorsException($"Value of `Class` (`{requirement.Class}`) in SecurityRequirementEntry `{requirement.Name}` is not `{nameof(IAuthorizationRequirement)}`");

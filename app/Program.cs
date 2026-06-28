@@ -1,4 +1,5 @@
 using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http.Json;
 using No1.asp.NET.Commons.Extensions;
@@ -84,6 +85,10 @@ public class Program
 
 		// Allow services to access the current HttpContext and User
 		builder.Services.AddHttpContextAccessor();
+
+		builder.Services.AddAuthorization();
+		builder.Services.AddSingleton<IAuthorizationPolicyProvider, ExpressionPolicyProvider>();
+		builder.Services.AddScoped<IAuthorizationHandler, ExpressionHandler>();
 
 		var app = builder.Build();
 

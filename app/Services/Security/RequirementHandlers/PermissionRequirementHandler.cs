@@ -3,7 +3,7 @@ using No1.FaraBank.Api.Autofac;
 using No1.FaraBank.Api.Contracts.Security;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Models.Security;
-using No1.FaraBank.Api.Security;
+using No1.FaraBank.Api.Security.Requirements;
 using System.Text.Json;
 
 namespace No1.FaraBank.Api.Services.Security.RequirementHandlers;

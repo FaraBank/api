@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using No1.FaraBank.Api.Autofac;
+using No1.FaraBank.Api.Security.Requirements;
 using System.Collections.Concurrent;
 
 namespace No1.FaraBank.Api.Security;

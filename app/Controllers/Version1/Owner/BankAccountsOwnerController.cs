@@ -16,6 +16,12 @@ public class BankAccountsOwnerController(IBankAccountContract bankAccountService
 		return [];
 	}
 
+	[HttpGet]
+	[Authorize(Policy = "BankAccount.Public.Read")]
+	[AuthorizeExpression(x => true)]
+	[Route("{id}")]
+	public BankAccountOwnerPortable? Get([FromRoute] long id) => null;
+
 	[HttpPost]
 	[Authorize(Policy = "BankAccount.Public.Write")]
 	public Task<BankAccountOwnerPortable> Post(BankAccountOwnerInput input, CancellationToken cancellationToken = default) {

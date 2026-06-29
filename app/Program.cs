@@ -7,6 +7,7 @@ using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Exceptions.Core;
 using No1.FaraBank.Api.Logging;
+using No1.FaraBank.Api.Services.Security.Authz;
 using No1.OpenSearchCommons;
 using OpenTelemetry.Trace;
 using Serilog;
@@ -87,8 +88,8 @@ public class Program
 		builder.Services.AddHttpContextAccessor();
 
 		builder.Services.AddAuthorization();
-		builder.Services.AddSingleton<IAuthorizationPolicyProvider, ExpressionPolicyProvider>();
-		builder.Services.AddScoped<IAuthorizationHandler, ExpressionHandler>();
+		builder.Services.AddSingleton<IAuthorizationPolicyProvider, AuthorizationExpressionPolicyProvider>();
+		builder.Services.AddScoped<IAuthorizationHandler, AuthorizationExpressionHandler>();
 
 		var app = builder.Build();
 

@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using No1.FaraBank.Api.Autofac;
 using No1.FaraBank.Api.Contracts.Security;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Models.Security;
@@ -13,7 +12,7 @@ public partial class PermissionRequirementHandler(
 	IAuthorizationRolePermissionRequirementContract rolePermissionRequirementProvider,
 	IEnumerable<IAuthorizationRequirementHandler> requirementHandlers,
 	ILogger<PermissionRequirementHandler> logger
-) : AuthorizationHandler<PermissionRequirement>, IAutoRegisterContractService
+) : AuthorizationHandler<PermissionRequirement>
 {
 	private readonly Lazy<Task<Dictionary<string, string[]>>> lazyPermissionsRoles = new(() => rolePermissionService.PermissionsRolesAsync());
 

@@ -1,4 +1,5 @@
-﻿using No1.FaraBank.Api.Contracts;
+﻿using NHibernate.Linq;
+using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Data.Repos;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Exceptions;
@@ -7,8 +8,16 @@ using No1.FaraBank.Api.Portables.Owner;
 
 namespace No1.FaraBank.Api.Services.Impl;
 
-public class BankAccountService(BankAccountRepo repo, IClockContract cloak, BankEnterpriseRepo bankOfficialRepo) : IBankAccountContract
+public class BankAccountService(NHibernate.ISession session, BankAccountRepo repo, IClockContract clock, BankEnterpriseRepo bankOfficialRepo) : IBankAccountContract
 {
+	Task<BankAccountOwnerPortable> IBankAccountContract.GetAccountAsync(long id, CancellationToken cancellationToken) {
+		throw new NotImplementedException();
+	}
+
+	async Task<Guid> IBankAccountContract.GetAccountOwnerGlobalIdAsync(long id, CancellationToken cancellationToken) {
+		return await session.Query<BankAccountEntity>().Where(x => x.ID == id).Select(x => x.OwnerID).FirstOrDefaultAsync(cancellationToken: cancellationToken);
+	}
+
 	Task<Paged<BankAccountOwnerPortable>> IBankAccountContract.GetAccountsAsync(Pagination<BankAccountEntity> pagination, CancellationToken cancellationToken) {
 		throw new NotImplementedException();
 	}
@@ -27,9 +36,9 @@ public class BankAccountService(BankAccountRepo repo, IClockContract cloak, Bank
 			}
 		}
 
-		bankAccount ??= new BankAccountEntity() { OwnerID = ownerId, Created = cloak.Now("BankAccountCreate") };
+		bankAccount ??= new BankAccountEntity() { OwnerID = ownerId, Created = clock.Now("BankAccountCreate") };
 		bankAccount.Currency = input.Currency;
-		bankAccount.Updated = cloak.Now("BankAccountUpdate");
+		bankAccount.Updated = clock.Now("BankAccountUpdate");
 		bankAccount.CustomerID = input.CustomerID;
 		bankAccount.Number = input.Number;
 		bankAccount.IBAN = input.IBAN;

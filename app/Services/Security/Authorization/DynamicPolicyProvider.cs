@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
-using No1.FaraBank.Api.Autofac;
 using No1.FaraBank.Api.Security.Requirements;
 using System.Collections.Concurrent;
 
@@ -9,7 +8,7 @@ namespace No1.FaraBank.Api.Security;
 public partial class DynamicPolicyProvider(
 	IOptions<AuthorizationOptions> options,
 	ILogger<DynamicPolicyProvider> logger
-) : DefaultAuthorizationPolicyProvider(options), IAutoRegisterContractService
+) : DefaultAuthorizationPolicyProvider(options)
 {
 	private readonly ConcurrentDictionary<string, Lazy<Task<AuthorizationPolicy?>>> cache = new();
 

@@ -74,40 +74,40 @@ public partial class ScopedParameterExpressionActionFilter(ILogger<ScopedParamet
 					this.LogConditionResult(scopeAttr.ConditionExpression, parameter.Name, actionName, conditionBool);
 
 					if (!conditionBool) {
-						this.LogSkippingValueExpression(scopeAttr.Expression, parameter.Name, actionName);
+						this.LogSkippingValueExpression(scopeAttr.ProviderExpression, parameter.Name, actionName);
 						continue;
 					}
 				}
 
-				var valueCacheKey = $"{actionName}|{parameter.Name}|{attrIndex}|value|{scopeAttr.Expression}";
+				var valueCacheKey = $"{actionName}|{parameter.Name}|{attrIndex}|value|{scopeAttr.ProviderExpression}";
 
 				object? result;
 				try {
 					var compiledValue = Cache.GetOrAdd(valueCacheKey, _ => {
-						this.LogCompilingExpression(scopeAttr.Expression, parameter.Name, actionName);
-						return Compile(scopeAttr.Expression, methodInfo, parameter, argKeys, GetCurrentUser(context));
+						this.LogCompilingExpression(scopeAttr.ProviderExpression, parameter.Name, actionName);
+						return Compile(scopeAttr.ProviderExpression, methodInfo, parameter, argKeys, GetCurrentUser(context));
 					});
 
 					result = Invoke(compiledValue, context, GetCurrentUser(context), parameter.Name);
 				} catch (Exception ex) {
-					this.LogValueEvaluationError(ex, scopeAttr.Expression, parameter.Name, actionName);
+					this.LogValueEvaluationError(ex, scopeAttr.ProviderExpression, parameter.Name, actionName);
 					throw;
 				}
 
 				try {
 					if (string.IsNullOrWhiteSpace(scopeAttr.PropertyPath)) {
 						context.ActionArguments[parameter.Name] = ConvertResult(result, parameter.ParameterType);
-						this.LogParameterReplaced(parameter.Name, actionName, scopeAttr.Expression);
+						this.LogParameterReplaced(parameter.Name, actionName, scopeAttr.ProviderExpression);
 					} else {
 						var currentValue = context.ActionArguments[parameter.Name] ?? throw new InvalidOperationException($"Cannot apply scoped property '{scopeAttr.PropertyPath}' on parameter '{parameter.Name}' because its value is null.");
 
 						SetNestedMember(currentValue, scopeAttr.PropertyPath, result, parameter.Name);
 						context.ActionArguments[parameter.Name] = currentValue;
 
-						this.LogPropertySet(scopeAttr.PropertyPath, parameter.Name, actionName, scopeAttr.Expression);
+						this.LogPropertySet(scopeAttr.PropertyPath, parameter.Name, actionName, scopeAttr.ProviderExpression);
 					}
 				} catch (Exception ex) {
-					this.LogApplyResultError(ex, scopeAttr.Expression, parameter.Name, scopeAttr.PropertyPath, actionName);
+					this.LogApplyResultError(ex, scopeAttr.ProviderExpression, parameter.Name, scopeAttr.PropertyPath, actionName);
 					throw;
 				}
 			}

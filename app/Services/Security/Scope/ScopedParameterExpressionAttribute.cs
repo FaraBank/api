@@ -2,7 +2,7 @@
 
 // Applied on a specific action parameter. Its evaluated value replaces the parameter's actual value.
 [AttributeUsage(AttributeTargets.Parameter, AllowMultiple = true)]
-public class ScopedParameterExpressionAttribute(string? conditionExpression, string? propertyPath, string expression) : Attribute
+public class ScopedParameterExpressionAttribute(string? conditionExpression, string? propertyPath, string providerExpression) : Attribute
 {
 	public ScopedParameterExpressionAttribute(string expression) : this(null, null, expression) {
 	}
@@ -10,7 +10,7 @@ public class ScopedParameterExpressionAttribute(string? conditionExpression, str
 	public ScopedParameterExpressionAttribute(string propertyPath, string expression) : this(null, propertyPath, expression) {
 	}
 
-	public string Expression { get; } = expression ?? throw new ArgumentNullException(nameof(expression));
+	public string ProviderExpression { get; } = providerExpression ?? throw new ArgumentNullException(nameof(providerExpression));
 
 	/// <summary>
 	/// Gets optional dot-separated path to a property/field on the parameter object to update

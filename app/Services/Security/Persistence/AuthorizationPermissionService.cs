@@ -1,27 +1,26 @@
-﻿using No1.FaraBank.Api.Contracts;
+﻿using NHibernate.Linq;
+using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Contracts.Security;
-using No1.FaraBank.Api.Data.Repos.Security;
 using No1.FaraBank.Api.Models.Security;
+using No1.FaraBank.Api.Services.Core;
 using System.Configuration;
 
 namespace No1.FaraBank.Api.Services.Security.Persistence;
 
-public class AuthorizationPermissionService(AuthorizationPermissionRepo repo) : IAuthorizationPermissionContract
+public class AuthorizationPermissionService(NHibernate.ISession session, IClockContract clock) : ModelServiceBase<AuthorizationPermissionEntity>(session, clock), IAuthorizationPermissionContract
 {
-	async Task<bool> IModelServiceContract.AnyAsync(CancellationToken cancellationToken) => await repo.AnyAsync(cancellationToken);
-
 	async Task<AuthorizationPermissionEntity> IAuthorizationPermissionContract.EnsureCreatedAsync(string name, CancellationToken cancellationToken) {
 		if (name.IsUseless()) {
 			throw new ConfigurationErrorsException("Permission's key is null or empty.");
 		}
 
-		var current = await repo.GetByNameAsync(name, cancellationToken);
+		var current = await session.Query<AuthorizationPermissionEntity>().Where(x => x.Name == name).FirstOrDefaultAsync(cancellationToken);
 		if (current != null) {
 			return current;
 		}
 
 		current = new AuthorizationPermissionEntity { Name = name };
-		await repo.PersistAsync(current, cancellationToken);
+		await this.PersistAsync(current, cancellationToken);
 
 		return current;
 	}

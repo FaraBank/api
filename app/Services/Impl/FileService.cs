@@ -1,12 +1,12 @@
 ﻿using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
-using No1.FaraBank.Api.Data.Repos;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Portables.Manager;
+using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Services.Impl;
 
-public class FileService(FileStortageConfig fileStortageConfig, FileRepo repo, IClockContract clock) : IFileContract
+public class FileService(FileStortageConfig fileStortageConfig, NHibernate.ISession session, IClockContract clock) : ModelServiceBase<FileEntity>(session, clock), IFileContract
 {
 	async Task<FileEntity?> IFileContract.ProcessAsync<TOwnerEntity>(FileEntity? current, FileManagerInput input, Guid ownerEntityGlobalId, string name, CancellationToken cancellationToken) {
 		if (input.File.HasValue() && input.Delete) {
@@ -15,7 +15,7 @@ public class FileService(FileStortageConfig fileStortageConfig, FileRepo repo, I
 
 		if (input.Delete) {
 			if (current != null) {
-				await repo.DeleteAsync(current, cancellationToken);
+				await this.DeleteAsync(current, cancellationToken);
 			}
 
 			return null;
@@ -36,7 +36,7 @@ public class FileService(FileStortageConfig fileStortageConfig, FileRepo repo, I
 
 		current.Updated = clock.Now();
 		current.Path = $"{fileStortageConfig.PhysicalLocation}/{typeof(TOwnerEntity).Name.GetHashCode()}/{pathId}/{ownerEntityGlobalId}-{name}{Path.GetExtension(input.File.FileName)}";
-		await repo.Persist(current, cancellationToken);
+		await this.PersistAsync(current, cancellationToken);
 
 		return current;
 	}

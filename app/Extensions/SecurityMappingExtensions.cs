@@ -1,9 +1,10 @@
 using No1.Commons.Exceptions;
+using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts.Security;
 using No1.FaraBank.Api.Models.Security;
 using System.Collections.Concurrent;
 
-namespace No1.FaraBank.Api.Config;
+namespace No1.FaraBank.Api.Extensions;
 
 public static class SecurityMappingExtensions
 {

@@ -4,9 +4,9 @@ using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Models.Core;
 
-namespace No1.FaraBank.Api.Data.Repos.Core;
+namespace No1.FaraBank.Api.Services.Core;
 
-public abstract class RepoBase<TEntity>(NHibernate.ISession session, IClockContract clock) : IAutoRegisterSelfService
+public abstract class ModelServiceBase<TEntity>(NHibernate.ISession session, IClockContract clock) : IAutoRegisterSelfService
 where TEntity : EntityBase
 {
 	public async Task<IList<TEntity>> PagedAsync(Pagination<TEntity> pagination, CancellationToken cancellationToken = default) {

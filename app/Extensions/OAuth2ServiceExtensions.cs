@@ -4,10 +4,11 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json.Linq;
 using No1.Commons.Exceptions;
+using No1.FaraBank.Api.Config;
 using Serilog;
 using System.Security.Claims;
 
-namespace No1.FaraBank.Api.Config;
+namespace No1.FaraBank.Api.Extensions;
 
 public static class OAuth2ServiceExtensions
 {

@@ -1,13 +1,14 @@
 ﻿using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.OpenApi;
 using No1.Commons.Exceptions;
+using No1.FaraBank.Api.Config;
 using Serilog;
 using Swashbuckle.AspNetCore.Filters;
 using System.Configuration;
 using System.Reflection;
 using static No1.FaraBank.Api.Controllers.Core.VersionedAudiencedEndpoint;
 
-namespace No1.FaraBank.Api.Config;
+namespace No1.FaraBank.Api.Extensions;
 
 internal static class ProgramSwaggerExtensions
 {

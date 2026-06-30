@@ -5,7 +5,7 @@ using No1.OpenSearchCommons;
 using System.Configuration;
 using System.Reflection;
 
-namespace No1.FaraBank.Api.Config;
+namespace No1.FaraBank.Api.Extensions;
 
 internal static class ProgramAutofacExtensions
 {

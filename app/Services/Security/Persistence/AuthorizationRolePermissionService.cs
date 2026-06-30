@@ -1,27 +1,26 @@
-﻿using No1.FaraBank.Api.Contracts;
+﻿using NHibernate.Linq;
+using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Contracts.Security;
-using No1.FaraBank.Api.Data.Repos.Security;
 using No1.FaraBank.Api.Models.Security;
+using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Services.Security.Persistence;
 
-public class AuthorizationRolePermissionService(AuthorizationRolePermissionRepo repo) : IAuthorizationRolePermissionContract
+public class AuthorizationRolePermissionService(NHibernate.ISession session, IClockContract clock) : ModelServiceBase<AuthorizationRolePermissionEntity>(session, clock), IAuthorizationRolePermissionContract
 {
-	async Task<bool> IModelServiceContract.AnyAsync(CancellationToken cancellationToken) => await repo.AnyAsync(cancellationToken);
-
 	async Task<AuthorizationRolePermissionEntity> IAuthorizationRolePermissionContract.EnsureCreatedAsync(AuthorizationRoleEntity role, AuthorizationPermissionEntity permission, CancellationToken cancellationToken) {
-		var current = await repo.GetByRoleAndPermission(role, permission, cancellationToken);
+		var current = await session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Role == role && x.Permission == permission).FirstOrDefaultAsync(cancellationToken);
 		if (current != null) {
 			return current;
 		}
 
 		current = new AuthorizationRolePermissionEntity { Role = role, Permission = permission };
-		await repo.PersistAsync(current, cancellationToken);
+		await this.PersistAsync(current, cancellationToken);
 
 		return current;
 	}
 
 	async Task<Dictionary<string, string[]>> IAuthorizationRolePermissionContract.PermissionsRolesAsync(CancellationToken cancellationToken) {
-		return (await repo.PermissionsRolesAsync(cancellationToken)).GroupBy(x => x.Key).ToDictionary(x => x.Key, x => x.Select(y => y.Value).ToArray());
+		return (await session.Query<AuthorizationRolePermissionEntity>().Select(x => new KeyValuePair<string, string>(x.Permission.Name, x.Role.Name)).ToListAsync(cancellationToken)).GroupBy(x => x.Key).ToDictionary(x => x.Key, x => x.Select(y => y.Value).ToArray());
 	}
 }

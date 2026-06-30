@@ -1,14 +1,14 @@
 ﻿using NHibernate.Linq;
 using No1.FaraBank.Api.Contracts;
-using No1.FaraBank.Api.Data.Repos;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Portables.Owner;
+using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Services.Impl;
 
-public class BankAccountService(NHibernate.ISession session, BankAccountRepo repo, IClockContract clock, BankEnterpriseRepo bankOfficialRepo) : IBankAccountContract
+public class BankAccountService(NHibernate.ISession session, IClockContract clock) : ModelServiceBase<BankAccountEntity>(session, clock), IBankAccountContract
 {
 	Task<BankAccountOwnerPortable> IBankAccountContract.GetAccountAsync(long id, CancellationToken cancellationToken) {
 		throw new NotImplementedException();
@@ -24,13 +24,13 @@ public class BankAccountService(NHibernate.ISession session, BankAccountRepo rep
 
 	async Task<BankAccountOwnerPortable> IBankAccountContract.PersistAsync(Guid ownerId, BankAccountOwnerInput input, CancellationToken cancellationToken) {
 		ArgumentNullException.ThrowIfNull(input);
-		var bankEnterprise = bankOfficialRepo.GetBankByGlobalIdAsync(input.BankEnterpriseGlobalID);
+		var bankEnterprise = session.Query<BankEnterpriseEntity>().Where(x => x.Deleted == null && x.GlobalID == input.GlobalID).FirstOrDefaultAsync(cancellationToken: cancellationToken);
 
 		BankAccountEntity? bankAccount;
 		if (input.GlobalID.HasValue) {
-			bankAccount = repo.FindByGlobalIdAndOwnerID(input.GlobalID, ownerId) ?? throw new ArgumentException($"No BankAccountEntity with GlobalID: {input.GlobalID} found for user: {ownerId}");
+			bankAccount = (await session.Query<BankAccountEntity>().FirstOrDefaultAsync(x => x.GlobalID == input.GlobalID && x.OwnerID == ownerId, cancellationToken: cancellationToken)) ?? throw new ArgumentException($"No BankAccountEntity with GlobalID: {input.GlobalID} found for user: {ownerId}");
 		} else {
-			bankAccount = repo.FindByOwnerIdAndIban(ownerId, input.IBAN);
+			bankAccount = session.Query<BankAccountEntity>().FirstOrDefault(x => x.OwnerID == ownerId && x.IBAN == input.IBAN);
 			if (bankAccount != null) {
 				throw new ArgumentException($"Already there is a BankAccountEntity with IBAN: {input.IBAN} for user: {ownerId}");
 			}

@@ -5,6 +5,7 @@ using No1.asp.NET.Commons.Extensions;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Exceptions.Core;
+using No1.FaraBank.Api.Extensions;
 using No1.FaraBank.Api.Logging;
 using No1.FaraBank.Api.Services.Security.Scope;
 using No1.OpenSearchCommons;

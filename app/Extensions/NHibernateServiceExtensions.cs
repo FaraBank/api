@@ -1,4 +1,6 @@
-﻿namespace No1.FaraBank.Api.Config;
+﻿using No1.FaraBank.Api.Config;
+
+namespace No1.FaraBank.Api.Extensions;
 
 using FluentNHibernate.Automapping;
 using FluentNHibernate.Cfg;

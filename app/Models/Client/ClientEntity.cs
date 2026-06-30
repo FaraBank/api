@@ -24,6 +24,6 @@ public class ClientEntity : EntityBase
 	public string Changes { get; set; }
 
 	public int OsMinSupportedVersion { get; set; }
-	
+
 	public int OsMaxSupportedVersion { get; set; }
 }

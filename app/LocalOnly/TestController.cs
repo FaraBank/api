@@ -5,6 +5,7 @@ using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Services.Security.Expression;
 using No1.FaraBank.Api.Services.Security.Permission;
+using No1.FaraBank.Api.Services.Security.Scope;
 using NodaTime;
 
 namespace No1.FaraBank.Api.LocalOnly;
@@ -78,4 +79,16 @@ public class TestController(ILogger<TestController> logger, IClockContract clock
 	public Task InvalidAuthzExpression(int id) {
 		return Task.CompletedTask;
 	}
+
+	[AllowAnonymous]
+	[HttpGet(nameof(ScopedCreate))]
+	public Task<string> ScopedCreate([ScopedParameterExpression("User.GlobalID")] Guid ownerId, string title) => Task.FromResult($"{title}@{ownerId}");
+
+	[AllowAnonymous]
+	[HttpPost(nameof(ScopedList))]
+	public Task<SampleModel> ScopedList(
+		[ScopedParameterExpression(@"!User.Roles.Contains(""Manager"")", nameof(SampleModel.GlobalID), "User.GlobalID")]
+		[ScopedParameterExpression(nameof(SampleModel.ID), "42")]
+		SampleModel model
+	) => Task.FromResult(model);
 }

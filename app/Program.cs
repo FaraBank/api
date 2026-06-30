@@ -6,6 +6,7 @@ using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Exceptions.Core;
 using No1.FaraBank.Api.Logging;
+using No1.FaraBank.Api.Services.Security.Scope;
 using No1.OpenSearchCommons;
 using OpenTelemetry.Trace;
 using Serilog;
@@ -73,7 +74,8 @@ public class Program
 
 		// Authentication
 		builder.Services.AddEndpointsApiExplorer();
-		builder.Services.AddControllers()
+		builder.Services
+			.AddControllers(options => options.Filters.Add<ScopedParameterExpressionActionFilter>())
 			.AddJsonOptions(options => ConfigJsonOptions(options.JsonSerializerOptions, devConfig))
 			.ConfigureApplicationPartManager(x => EnvironmentControllerFeatureProvider.Register(x, environment));
 		builder.EnableSwagger(authConfig);

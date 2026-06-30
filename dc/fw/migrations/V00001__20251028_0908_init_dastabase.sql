@@ -56,19 +56,6 @@ create table authorization_permissions (
 	primary key (id)
 );
 
-create table authorization_requirements (
-	id BIGINT default nextval('id') not null,
-	created timestamp not null,
-	updated timestamp not null,
-	deleted timestamp,
-	name varchar(255) not null unique,
-	class varchar(255) not null,
-	data varchar(255) not null,
-	global_id uuid not null,
-	sync_forced boolean not null,
-	primary key (id)
-);
-
 create table authorization_roles (
 	id BIGINT default nextval('id') not null,
 	created timestamp not null,
@@ -93,18 +80,6 @@ create table authorization_role_permissions (
 	unique (role_id, permission_id)
 );
 
-create table authorization_role_permission_requirements (
-	id BIGINT default nextval('id') not null,
-	created timestamp not null,
-	updated timestamp not null,
-	deleted timestamp,
-	role_permission_id int8 not null,
-	requirement_id int8 not null,
-	global_id uuid not null,
-	sync_forced boolean not null,
-	primary key (id)
-);
-
 alter table
 	bank_accounts
 add
@@ -124,13 +99,3 @@ alter table
 	authorization_role_permissions
 add
 	constraint FK_8A65ECAA foreign key (permission_id) references authorization_permissions;
-
-alter table
-	authorization_role_permission_requirements
-add
-	constraint FK_B525E76E foreign key (role_permission_id) references authorization_role_permissions;
-
-alter table
-	authorization_role_permission_requirements
-add
-	constraint FK_3A877A34 foreign key (requirement_id) references authorization_requirements;

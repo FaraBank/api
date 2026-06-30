@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using No1.Commons.Exceptions;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Contracts;
+using No1.FaraBank.Api.Services.Security.Expression;
+using No1.FaraBank.Api.Services.Security.Permission;
+using No1.FaraBank.Api.Services.Security.Scope;
 using NodaTime;
 
 namespace No1.FaraBank.Api.LocalOnly;
@@ -10,16 +13,18 @@ namespace No1.FaraBank.Api.LocalOnly;
 [Route("LocalOnly/Test")]
 [ApiController]
 [NonProduction]
-[AllowAnonymous]
 public class TestController(ILogger<TestController> logger, IClockContract clock) : ControllerBase
 {
+	[AllowAnonymous]
 	[HttpGet(nameof(ThrowException))]
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S112:General or reserved exceptions should never be thrown", Justification = "Keep")]
 	public void ThrowException() => throw new Exception("Exception Message");
 
+	[AllowAnonymous]
 	[HttpPost(nameof(InvalidModel))]
 	public SampleModel InvalidModel(SampleModel input) => input;
 
+	[AllowAnonymous]
 	[HttpGet(nameof(Log))]
 	public SampleModel Log(LogLevel level, string message = "") {
 		Instant now = clock.Now();
@@ -49,4 +54,41 @@ public class TestController(ILogger<TestController> logger, IClockContract clock
 
 		return new SampleModel(0, Guid.Empty, "Text", level);
 	}
+
+	[HttpGet(nameof(NotExistedPermissionNeeded))]
+	[AuthorizationPermission("Resource.Public.Read")]
+	public Task NotExistedPermissionNeeded() {
+		return Task.CompletedTask;
+	}
+
+	[HttpGet(nameof(ProtectedPermissionNeeded))]
+	[AuthorizationPermission("BankEnterprise.Protected.Read")]
+	public Task ProtectedPermissionNeeded() {
+		return Task.CompletedTask;
+	}
+
+	[HttpGet(nameof(EvenIdNeeded))]
+	[AuthorizationPermission("BankEnterprise.Protected.Read")]
+	[AuthorizationExpression("$id % 2 == 0")]
+	public Task EvenIdNeeded(int id) {
+		return Task.CompletedTask;
+	}
+
+	[HttpGet(nameof(InvalidAuthzExpression))]
+	[AuthorizationExpression("$i % 2 == 0")]
+	public Task InvalidAuthzExpression(int id) {
+		return Task.CompletedTask;
+	}
+
+	[AllowAnonymous]
+	[HttpGet(nameof(ScopedCreate))]
+	public Task<string> ScopedCreate([ScopedParameterExpression("User.GlobalID")] Guid ownerId, string title) => Task.FromResult($"{title}@{ownerId}");
+
+	[AllowAnonymous]
+	[HttpPost(nameof(ScopedList))]
+	public Task<SampleModel> ScopedList(
+		[ScopedParameterExpression(@"!User.Roles.Contains(""Manager"")", nameof(SampleModel.GlobalID), "User.GlobalID")]
+		[ScopedParameterExpression(nameof(SampleModel.ID), "42")]
+		SampleModel model
+	) => Task.FromResult(model);
 }

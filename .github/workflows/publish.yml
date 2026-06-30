@@ -33,6 +33,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Create .env file
+        run: cp +env .env
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
 

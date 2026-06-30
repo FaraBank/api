@@ -8,6 +8,9 @@ namespace No1.FaraBank.Api.Data.Conventions;
 public class SnakeCaseIdConvention : IIdConvention
 {
 	public void Apply(IIdentityInstance instance) {
-		instance.Column("id"); // or instance.Property.Name.Underscore()
+		instance.Column("id");
+		instance.CustomSqlType("BIGINT");
+		instance.Default("nextval('id')");
+		instance.GeneratedBy.Sequence("id");
 	}
 }

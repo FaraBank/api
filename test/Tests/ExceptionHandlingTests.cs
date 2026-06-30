@@ -10,7 +10,8 @@ using test.Core;
 
 namespace test.Tests;
 
-public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixture<IntegrationTestFactory>
+[Collection(nameof(IntegrationTestCollectionDefinition))]
+public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixture<TransactionFixture>
 {
 	[Fact]
 	public async Task WhenRequestAnEndpointThatThrowsExceptionThenExpectDetailsOnNonProductionAndFormattedJson() {

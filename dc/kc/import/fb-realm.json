@@ -64,15 +64,6 @@
 				"attributes": {}
 			},
 			{
-				"id": "fe963122-679d-400b-a394-aac12abb12f2",
-				"name": "owner",
-				"description": "",
-				"composite": false,
-				"clientRole": false,
-				"containerId": "73c226da-3acc-4e54-bc37-13953aca431c",
-				"attributes": {}
-			},
-			{
 				"id": "28d05792-dd50-4afc-9efa-474859913411",
 				"name": "default-roles-fb",
 				"description": "${role_default-roles}",
@@ -307,10 +298,32 @@
 					"attributes": {}
 				}
 			],
+			"and": [],
 			"security-admin-console": [],
-			"SwaggerUI": [],
+			"SwaggerUI": [
+				{
+					"id": "3b341690-dd68-4579-8562-65863bcf1f60",
+					"name": "Customer",
+					"description": "",
+					"composite": false,
+					"clientRole": true,
+					"containerId": "6ccec2cc-1cf4-46b8-a51a-ec912f586acb",
+					"attributes": {}
+				},
+				{
+					"id": "720bbaba-47e9-4e16-a9e8-5bcb8b2cc9dd",
+					"name": "Manager",
+					"description": "",
+					"composite": false,
+					"clientRole": true,
+					"containerId": "6ccec2cc-1cf4-46b8-a51a-ec912f586acb",
+					"attributes": {}
+				}
+			],
+			"admin": [],
 			"admin-cli": [],
 			"account-console": [],
+			"pwa": [],
 			"broker": [
 				{
 					"id": "fc57470d-9978-41aa-a0c9-3f311fa414be",
@@ -322,6 +335,7 @@
 					"attributes": {}
 				}
 			],
+			"iOS": [],
 			"account": [
 				{
 					"id": "39cc3e3a-0113-4926-aa10-6b27035d951c",
@@ -467,13 +481,13 @@
 		{
 			"id": "bcf62c5d-8cf2-4f9f-9d0e-4b27adfee035",
 			"createdTimestamp": 1764621719349,
-			"username": "id@fb.ir",
-			"firstName": "Fara",
-			"lastName": "Bank",
+			"username": "cm@fb.ir",
 			"enabled": true,
 			"totp": false,
 			"emailVerified": true,
-			"email": "id@fb.ir",
+			"firstName": "Fara",
+			"lastName": "Bank",
+			"email": "cm@fb.ir",
 			"credentials": [
 				{
 					"id": "8c2b48ec-fcc8-4047-8d8a-99fc76f80239",
@@ -487,9 +501,45 @@
 			"disableableCredentialTypes": [],
 			"requiredActions": [],
 			"realmRoles": [
-				"owner",
 				"default-roles-fb"
 			],
+			"clientRoles": {
+				"SwaggerUI": [
+					"Customer"
+				]
+			},
+			"notBefore": 0,
+			"groups": []
+		},
+		{
+			"id": "90cd843f-0fcb-4ae3-85a3-99dd9e9d1587",
+			"createdTimestamp": 1782397755258,
+			"username": "mg@fb.ir",
+			"enabled": true,
+			"totp": false,
+			"emailVerified": true,
+			"firstName": "Manager",
+			"email": "mg@fb.ir",
+			"credentials": [
+				{
+					"id": "b59a0be4-8568-4599-a923-a5761b4d3379",
+					"type": "password",
+					"userLabel": "My password",
+					"createdDate": 1782397948993,
+					"secretData": "{\"value\":\"LuLxtgwCP1WJm80chY9zRKbUrkRmHLjaf7Le+DNQ68c=\",\"salt\":\"Scaye4dhfLnDP6vQ66ywYQ==\",\"additionalParameters\":{}}",
+					"credentialData": "{\"hashIterations\":27500,\"algorithm\":\"pbkdf2-sha256\",\"additionalParameters\":{}}"
+				}
+			],
+			"disableableCredentialTypes": [],
+			"requiredActions": [],
+			"realmRoles": [
+				"default-roles-fb"
+			],
+			"clientRoles": {
+				"SwaggerUI": [
+					"Manager"
+				]
+			},
 			"notBefore": 0,
 			"groups": []
 		}
@@ -614,6 +664,57 @@
 			]
 		},
 		{
+			"id": "79925e34-8081-4f91-b732-c9bfb61d868e",
+			"clientId": "admin",
+			"name": "",
+			"description": "",
+			"rootUrl": "",
+			"adminUrl": "",
+			"baseUrl": "",
+			"surrogateAuthRequired": false,
+			"enabled": true,
+			"alwaysDisplayInConsole": false,
+			"clientAuthenticatorType": "client-secret",
+			"redirectUris": [
+				"/*"
+			],
+			"webOrigins": [
+				"/*"
+			],
+			"notBefore": 0,
+			"bearerOnly": false,
+			"consentRequired": false,
+			"standardFlowEnabled": true,
+			"implicitFlowEnabled": false,
+			"directAccessGrantsEnabled": true,
+			"serviceAccountsEnabled": false,
+			"publicClient": true,
+			"frontchannelLogout": true,
+			"protocol": "openid-connect",
+			"attributes": {
+				"oidc.ciba.grant.enabled": "false",
+				"oauth2.device.authorization.grant.enabled": "false",
+				"backchannel.logout.session.required": "true",
+				"backchannel.logout.revoke.offline.tokens": "false"
+			},
+			"authenticationFlowBindingOverrides": {},
+			"fullScopeAllowed": true,
+			"nodeReRegistrationTimeout": -1,
+			"defaultClientScopes": [
+				"web-origins",
+				"acr",
+				"roles",
+				"profile",
+				"email"
+			],
+			"optionalClientScopes": [
+				"address",
+				"phone",
+				"offline_access",
+				"microprofile-jwt"
+			]
+		},
+		{
 			"id": "903876f8-945d-450c-b213-bccece180937",
 			"clientId": "admin-cli",
 			"name": "${client_admin-cli}",
@@ -654,6 +755,58 @@
 			]
 		},
 		{
+			"id": "e050ff5b-8523-407c-abdf-63cd7dac8442",
+			"clientId": "and",
+			"name": "and",
+			"description": "",
+			"rootUrl": "",
+			"adminUrl": "",
+			"baseUrl": "",
+			"surrogateAuthRequired": false,
+			"enabled": true,
+			"alwaysDisplayInConsole": true,
+			"clientAuthenticatorType": "client-secret",
+			"redirectUris": [
+				"/*"
+			],
+			"webOrigins": [
+				"/*"
+			],
+			"notBefore": 0,
+			"bearerOnly": false,
+			"consentRequired": false,
+			"standardFlowEnabled": true,
+			"implicitFlowEnabled": false,
+			"directAccessGrantsEnabled": true,
+			"serviceAccountsEnabled": false,
+			"publicClient": true,
+			"frontchannelLogout": true,
+			"protocol": "openid-connect",
+			"attributes": {
+				"oidc.ciba.grant.enabled": "false",
+				"display.on.consent.screen": "false",
+				"oauth2.device.authorization.grant.enabled": "false",
+				"backchannel.logout.session.required": "true",
+				"backchannel.logout.revoke.offline.tokens": "false"
+			},
+			"authenticationFlowBindingOverrides": {},
+			"fullScopeAllowed": true,
+			"nodeReRegistrationTimeout": -1,
+			"defaultClientScopes": [
+				"web-origins",
+				"acr",
+				"roles",
+				"profile",
+				"email"
+			],
+			"optionalClientScopes": [
+				"address",
+				"phone",
+				"offline_access",
+				"microprofile-jwt"
+			]
+		},
+		{
 			"id": "b34db75a-0a40-4356-a530-8e33ba4251c5",
 			"clientId": "broker",
 			"name": "${client_broker}",
@@ -679,6 +832,108 @@
 			"authenticationFlowBindingOverrides": {},
 			"fullScopeAllowed": false,
 			"nodeReRegistrationTimeout": 0,
+			"defaultClientScopes": [
+				"web-origins",
+				"acr",
+				"roles",
+				"profile",
+				"email"
+			],
+			"optionalClientScopes": [
+				"address",
+				"phone",
+				"offline_access",
+				"microprofile-jwt"
+			]
+		},
+		{
+			"id": "cd47c7bc-2cc8-484f-9e4c-2525bb10cb8e",
+			"clientId": "iOS",
+			"name": "",
+			"description": "",
+			"rootUrl": "",
+			"adminUrl": "",
+			"baseUrl": "",
+			"surrogateAuthRequired": false,
+			"enabled": true,
+			"alwaysDisplayInConsole": false,
+			"clientAuthenticatorType": "client-secret",
+			"redirectUris": [
+				"/*"
+			],
+			"webOrigins": [
+				"/*"
+			],
+			"notBefore": 0,
+			"bearerOnly": false,
+			"consentRequired": false,
+			"standardFlowEnabled": true,
+			"implicitFlowEnabled": false,
+			"directAccessGrantsEnabled": true,
+			"serviceAccountsEnabled": false,
+			"publicClient": true,
+			"frontchannelLogout": true,
+			"protocol": "openid-connect",
+			"attributes": {
+				"oidc.ciba.grant.enabled": "false",
+				"oauth2.device.authorization.grant.enabled": "false",
+				"backchannel.logout.session.required": "true",
+				"backchannel.logout.revoke.offline.tokens": "false"
+			},
+			"authenticationFlowBindingOverrides": {},
+			"fullScopeAllowed": true,
+			"nodeReRegistrationTimeout": -1,
+			"defaultClientScopes": [
+				"web-origins",
+				"acr",
+				"roles",
+				"profile",
+				"email"
+			],
+			"optionalClientScopes": [
+				"address",
+				"phone",
+				"offline_access",
+				"microprofile-jwt"
+			]
+		},
+		{
+			"id": "5fde9cd1-c431-4486-9f23-579b26a17132",
+			"clientId": "pwa",
+			"name": "",
+			"description": "",
+			"rootUrl": "",
+			"adminUrl": "",
+			"baseUrl": "",
+			"surrogateAuthRequired": false,
+			"enabled": true,
+			"alwaysDisplayInConsole": false,
+			"clientAuthenticatorType": "client-secret",
+			"redirectUris": [
+				"/*"
+			],
+			"webOrigins": [
+				"/*"
+			],
+			"notBefore": 0,
+			"bearerOnly": false,
+			"consentRequired": false,
+			"standardFlowEnabled": true,
+			"implicitFlowEnabled": false,
+			"directAccessGrantsEnabled": true,
+			"serviceAccountsEnabled": false,
+			"publicClient": true,
+			"frontchannelLogout": true,
+			"protocol": "openid-connect",
+			"attributes": {
+				"oidc.ciba.grant.enabled": "false",
+				"oauth2.device.authorization.grant.enabled": "false",
+				"backchannel.logout.session.required": "true",
+				"backchannel.logout.revoke.offline.tokens": "false"
+			},
+			"authenticationFlowBindingOverrides": {},
+			"fullScopeAllowed": true,
+			"nodeReRegistrationTimeout": -1,
 			"defaultClientScopes": [
 				"web-origins",
 				"acr",
@@ -858,7 +1113,8 @@
 						"included.client.audience": "SwaggerUI",
 						"id.token.claim": "false",
 						"access.token.claim": "true",
-						"introspection.token.claim": "true"
+						"introspection.token.claim": "true",
+						"userinfo.token.claim": "false"
 					}
 				}
 			],
@@ -1481,14 +1737,14 @@
 				"subComponents": {},
 				"config": {
 					"allowed-protocol-mapper-types": [
-						"oidc-usermodel-property-mapper",
-						"oidc-sha256-pairwise-sub-mapper",
-						"saml-role-list-mapper",
 						"oidc-address-mapper",
+						"saml-role-list-mapper",
 						"saml-user-property-mapper",
-						"oidc-usermodel-attribute-mapper",
+						"oidc-usermodel-property-mapper",
+						"oidc-full-name-mapper",
+						"oidc-sha256-pairwise-sub-mapper",
 						"saml-user-attribute-mapper",
-						"oidc-full-name-mapper"
+						"oidc-usermodel-attribute-mapper"
 					]
 				}
 			},
@@ -1547,14 +1803,14 @@
 				"subComponents": {},
 				"config": {
 					"allowed-protocol-mapper-types": [
+						"oidc-full-name-mapper",
 						"oidc-sha256-pairwise-sub-mapper",
 						"saml-user-property-mapper",
-						"oidc-full-name-mapper",
-						"saml-user-attribute-mapper",
-						"oidc-usermodel-attribute-mapper",
-						"oidc-usermodel-property-mapper",
+						"saml-role-list-mapper",
 						"oidc-address-mapper",
-						"saml-role-list-mapper"
+						"oidc-usermodel-attribute-mapper",
+						"saml-user-attribute-mapper",
+						"oidc-usermodel-property-mapper"
 					]
 				}
 			}

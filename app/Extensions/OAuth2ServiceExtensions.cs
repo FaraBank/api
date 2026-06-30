@@ -1,12 +1,14 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json.Linq;
 using No1.Commons.Exceptions;
+using No1.FaraBank.Api.Config;
 using Serilog;
 using System.Security.Claims;
 
-namespace No1.FaraBank.Api.Config;
+namespace No1.FaraBank.Api.Extensions;
 
 public static class OAuth2ServiceExtensions
 {
@@ -68,11 +70,7 @@ public static class OAuth2ServiceExtensions
 			options.SignedOutCallbackPath = "/signout-callback-oidc";
 		});
 
-		services.AddAuthorizationBuilder()
-			.SetFallbackPolicy(new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
-			.RequireAuthenticatedUser()
-			.Build()
-		);
+		services.AddAuthorizationBuilder().SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
 		return services;
 	}

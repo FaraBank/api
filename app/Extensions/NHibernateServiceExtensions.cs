@@ -1,4 +1,6 @@
-﻿namespace No1.FaraBank.Api.Config;
+﻿using No1.FaraBank.Api.Config;
+
+namespace No1.FaraBank.Api.Extensions;
 
 using FluentNHibernate.Automapping;
 using FluentNHibernate.Cfg;
@@ -71,6 +73,8 @@ public static class NHibernateServiceExtensions
 			.Conventions.Add<SnakeCaseColumnNameConvention>()
 			.Conventions.Add<SnakeCaseForeignKeyConvention>()
 			.Conventions.Add<SnakeCaseIdConvention>()
+			.Conventions.Add<UniqueConvention>()
+			.Conventions.Add<NullabilityConvention>()
 			.Conventions.EnableNodaTime()
 		;
 		var autoMappingsContainer = m.AutoMappings.Add(autoPersistenceModel);

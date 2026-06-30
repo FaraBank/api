@@ -5,7 +5,8 @@ using test.Core;
 
 namespace test.Tests;
 
-public class CorsTests(IntegrationTestFactory factory) : IClassFixture<IntegrationTestFactory>
+[Collection(nameof(IntegrationTestCollectionDefinition))]
+public class CorsTests(IntegrationTestFactory factory) : IClassFixture<TransactionFixture>
 {
 	[Fact]
 	public async Task WhenRequestFromAllowedOriginThenGetAllowedResponse() {

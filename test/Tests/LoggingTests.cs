@@ -7,7 +7,8 @@ using test.Core;
 
 namespace test.Tests;
 
-public class LoggingTests : IClassFixture<IntegrationTestFactory>
+[Collection(nameof(IntegrationTestCollectionDefinition))]
+public class LoggingTests : IClassFixture<TransactionFixture>
 {
 	private readonly HttpClient client;
 

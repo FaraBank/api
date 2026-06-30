@@ -5,7 +5,9 @@ using No1.asp.NET.Commons.Extensions;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Exceptions.Core;
+using No1.FaraBank.Api.Extensions;
 using No1.FaraBank.Api.Logging;
+using No1.FaraBank.Api.Services.Security.Scope;
 using No1.OpenSearchCommons;
 using OpenTelemetry.Trace;
 using Serilog;
@@ -20,7 +22,7 @@ public class Program
 	protected Program() {
 	}
 
-	public static void Main(string[] args) {
+	public static async Task Main(string[] args) {
 		var builder = WebApplication.CreateBuilder(args);
 		ConfigurationManager configuration = builder.Configuration;
 
@@ -42,6 +44,7 @@ public class Program
 		var devConfig = configuration.GetNeededConfig<DevelopmentConfig>();
 		var authConfig = configuration.GetNeededConfig<OAuth2Config>();
 		var swaggerConfig = configuration.GetNeededConfig<SwaggerConfig>();
+		var securityMappingConfig = configuration.GetNeededConfig<SecurityMappingConfig>();
 
 		builder.RegisterOpenSearchCertificateSignedHttpClient();
 
@@ -72,7 +75,8 @@ public class Program
 
 		// Authentication
 		builder.Services.AddEndpointsApiExplorer();
-		builder.Services.AddControllers()
+		builder.Services
+			.AddControllers(options => options.Filters.Add<ScopedParameterExpressionActionFilter>())
 			.AddJsonOptions(options => ConfigJsonOptions(options.JsonSerializerOptions, devConfig))
 			.ConfigureApplicationPartManager(x => EnvironmentControllerFeatureProvider.Register(x, environment));
 		builder.EnableSwagger(authConfig);
@@ -84,8 +88,11 @@ public class Program
 		// Allow services to access the current HttpContext and User
 		builder.Services.AddHttpContextAccessor();
 
+		builder.Services.AddAuthorization();
+
 		var app = builder.Build();
 
+		await app.PersistSecurityMappings(securityMappingConfig);
 		app.UseSerilogRequestLogging();
 		app.UseExceptionHandler();
 
@@ -105,7 +112,7 @@ public class Program
 		app.UseHttpsRedirection();
 		app.MapControllers();
 
-		app.Run();
+		await app.RunAsync();
 	}
 
 	private static void ConfigJsonOptions(JsonSerializerOptions jsonSerializerOptions, DevelopmentConfig developmentConfig) {

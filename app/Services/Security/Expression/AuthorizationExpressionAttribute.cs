@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 
-namespace No1.FaraBank.Api.Services.Security.Authz;
+namespace No1.FaraBank.Api.Services.Security.Expression;
 
 /// <summary>
 /// Applies a boolean authorization expression to a controller class or action.
@@ -14,7 +14,7 @@ namespace No1.FaraBank.Api.Services.Security.Authz;
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true, Inherited = true)]
 public sealed class AuthorizationExpressionAttribute : AuthorizeAttribute
 {
-	public const string PolicyPrefix = "AuthExpr:";
+	public const string PolicyPrefix = nameof(AuthorizationExpressionAttribute) + ";";
 
 	public AuthorizationExpressionAttribute(string expression) {
 		ArgumentException.ThrowIfNullOrWhiteSpace(expression);

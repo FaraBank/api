@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 
-namespace No1.FaraBank.Api.Services.Security.Authz;
+namespace No1.FaraBank.Api.Security.Requirements;
 
 public sealed class AuthorizationExpressionRequirement(string expression) : IAuthorizationRequirement
 {

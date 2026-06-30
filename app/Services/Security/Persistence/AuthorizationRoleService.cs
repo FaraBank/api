@@ -4,7 +4,7 @@ using No1.FaraBank.Api.Data.Repos.Security;
 using No1.FaraBank.Api.Models.Security;
 using System.Configuration;
 
-namespace No1.FaraBank.Api.Services.Security.Authorization;
+namespace No1.FaraBank.Api.Services.Security.Persistence;
 
 public class AuthorizationRoleService(AuthorizationRoleRepo repo) : IAuthorizationRoleContract
 {

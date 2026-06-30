@@ -1,5 +1,6 @@
 using DynamicExpresso;
 using No1.Commons.Utility;
+using No1.FaraBank.Api.Services.Security.Expression;
 using No1.FaraBank.Api.Shared;
 using System.Collections.Concurrent;
 using System.Globalization;

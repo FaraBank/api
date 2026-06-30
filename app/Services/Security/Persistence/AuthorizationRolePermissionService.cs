@@ -3,7 +3,7 @@ using No1.FaraBank.Api.Contracts.Security;
 using No1.FaraBank.Api.Data.Repos.Security;
 using No1.FaraBank.Api.Models.Security;
 
-namespace No1.FaraBank.Api.Services.Security.Authorization;
+namespace No1.FaraBank.Api.Services.Security.Persistence;
 
 public class AuthorizationRolePermissionService(AuthorizationRolePermissionRepo repo) : IAuthorizationRolePermissionContract
 {

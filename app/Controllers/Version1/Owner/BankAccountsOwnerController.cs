@@ -3,7 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Portables.Owner;
-using No1.FaraBank.Api.Services.Security.Authz;
+using No1.FaraBank.Api.Services.Security.Expression;
+using No1.FaraBank.Api.Services.Security.Permission;
 
 namespace No1.FaraBank.Api.Controllers.Version1.Owner;
 
@@ -18,7 +19,8 @@ public class BankAccountsOwnerController(IBankAccountContract bankAccountService
 	}
 
 	[HttpGet]
-	[AuthorizationExpression("@IBankAccountContract.GetAccountOwnerGlobalIdAsync($id).Result == User.GlobalID")]
+	[AuthorizationPermission("BankAccount.Public.Read")]
+	[AuthorizationExpression(@"User.Roles.Contains(""Manager"") || (User.Roles.Contains(""Customer"") && @IBankAccountContract.GetAccountOwnerGlobalIdAsync($id).Result != User.GlobalID)")]
 	[Route("{id}")]
 	public BankAccountOwnerPortable? Get([FromRoute] long id) => null;
 

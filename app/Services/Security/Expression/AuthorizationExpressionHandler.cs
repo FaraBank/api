@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
+using No1.FaraBank.Api.Autofac;
+using No1.FaraBank.Api.Security.Requirements;
 
 namespace No1.FaraBank.Api.Services.Security.Authz;
 
@@ -6,8 +8,14 @@ public sealed partial class AuthorizationExpressionHandler(
 	IServiceProvider serviceProvider,
 	IHttpContextAccessor httpContextAccessor,
 	ILogger<AuthorizationExpressionHandler> logger
-) : AuthorizationHandler<AuthorizationExpressionRequirement>
+) : AuthorizationHandler<AuthorizationExpressionRequirement>, IAutoRegisterContractService
 {
+	[LoggerMessage(LogLevel.Warning, "Authorization expression `{expression}` could not be evaluated because HttpContext is unavailable.")]
+	internal partial void LogMissingHttpContext(string expression);
+
+	[LoggerMessage(LogLevel.Warning, "Authorization expression `{expression}` evaluation failed.")]
+	internal partial void LogEvaluationFailed(string expression, Exception exception);
+
 	protected override Task HandleRequirementAsync(
 		AuthorizationHandlerContext context,
 		AuthorizationExpressionRequirement requirement
@@ -56,10 +64,4 @@ public sealed partial class AuthorizationExpressionHandler(
 
 		return httpContextAccessor.HttpContext;
 	}
-
-	[LoggerMessage(LogLevel.Warning, "Authorization expression `{expression}` could not be evaluated because HttpContext is unavailable.")]
-	private partial void LogMissingHttpContext(string expression);
-
-	[LoggerMessage(LogLevel.Warning, "Authorization expression `{expression}` evaluation failed.")]
-	private partial void LogEvaluationFailed(string expression, Exception exception);
 }

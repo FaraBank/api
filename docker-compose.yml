@@ -58,7 +58,7 @@ services:
     image: quay.io/keycloak/keycloak:${KC_VER}
     container_name: fb__kc
     command:
-      - start-dev
+      - start
       - --import-realm
     environment:
       KC_DB: postgres

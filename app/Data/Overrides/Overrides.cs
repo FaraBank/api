@@ -1,6 +1,7 @@
 using FluentNHibernate.Automapping;
 using FluentNHibernate.Automapping.Alterations;
 using No1.FaraBank.Api.Models;
+using No1.FaraBank.Api.Models.Client;
 using No1.FaraBank.Api.Models.Security;
 using No1.FaraBank.Api.Repos.Conventions;
 using No1.NHibernateNodaTime;
@@ -8,6 +9,11 @@ using No1.NHibernateNodaTime;
 namespace No1.FaraBank.Api.Data.Overrides;
 
 public class Overrides :
+	IAutoMappingOverride<ClientEntity>,
+	IAutoMappingOverride<ClientVersionEntity>,
+	IAutoMappingOverride<EndpointsVersionClientEntity>,
+	IAutoMappingOverride<PlatformEntity>,
+	IAutoMappingOverride<ClientPlatformEntity>,
 	IAutoMappingOverride<BankAccountEntity>,
 	IAutoMappingOverride<BankEnterpriseEntity>,
 	IAutoMappingOverride<FileEntity>,
@@ -36,6 +42,26 @@ public class Overrides :
 	}
 
 	void IAutoMappingOverride<AuthorizationRoleEntity>.Override(AutoMapping<AuthorizationRoleEntity> mapping) {
+		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
+	}
+
+	void IAutoMappingOverride<ClientEntity>.Override(AutoMapping<ClientEntity> mapping) {
+		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
+	}
+
+	void IAutoMappingOverride<ClientVersionEntity>.Override(AutoMapping<ClientVersionEntity> mapping) {
+		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
+	}
+
+	void IAutoMappingOverride<EndpointsVersionClientEntity>.Override(AutoMapping<EndpointsVersionClientEntity> mapping) {
+		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
+	}
+
+	void IAutoMappingOverride<PlatformEntity>.Override(AutoMapping<PlatformEntity> mapping) {
+		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
+	}
+
+	void IAutoMappingOverride<ClientPlatformEntity>.Override(AutoMapping<ClientPlatformEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 }

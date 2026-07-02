@@ -5,8 +5,10 @@ namespace No1.FaraBank.Api.Models.Client;
 
 public class ClientEntity : EntityBase
 {
-	public virtual IEnumerable<PlatformEntity> Platforms { get; set; } = [];
+	public virtual IEnumerable<ClientPlatformEntity> Platforms { get; set; } = [];
 
-	[UniqueKey]
+	[UniqueKeys(nameof(Name))]
 	public virtual string Name { get; set; } = string.Empty;
+
+	public virtual ClientVersionEntity? Latest { get; set; }
 }

@@ -23,12 +23,12 @@ public partial class ClientVersionCheckFilter(IClientsVersionsCache clientsVersi
 			throw new UnsupportedClientException(clientVersionKey);
 		}
 
-		if (!clientsVersions.Cache.TryGetValue(clientVersionKey, out var clientVersion)) {
+		if (clientsVersions.GetCached(clientVersionKey) is not { } clientVersion) {
 			throw new UndefinedClientException(clientVersionKey);
 		}
 
-		if (clientVersion.Deprecation.HasValue && clientVersion.Deprecation > clock.Now()) {
-			context.HttpContext.Response.Headers.Append(ClientVersionHeaderKey, $"status=deprecated&exp={clientVersion.Expiration}&link={clientVersion.Client.Latest.GetLink}");
+		if (clientVersion.Deprecation.HasValue && clientVersion.Deprecation > clock.Now() && clientVersion.Client.Latest.HasValue()) {
+			context.HttpContext.Response.Headers.Append(ClientVersionHeaderKey, $"status=deprecated&exp={clientVersion.Expiration}&link={clientVersion.Client.Latest?.GetLink}");
 		}
 
 		if (clientVersion.Expiration.HasValue && clientVersion.Expiration > clock.Now()) {

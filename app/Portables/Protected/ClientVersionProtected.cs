@@ -1,4 +1,5 @@
-﻿using NodaTime;
+﻿using No1.FaraBank.Api.Models.Client;
+using NodaTime;
 
 namespace No1.FaraBank.Api.Portables.Protected;
 
@@ -12,4 +13,19 @@ public record ClientVersionProtected(
 	Instant? Deprecation,
 	Instant? Expiration,
 	IEnumerable<int> SupportedEndpointsVersions
-);
+)
+{
+	internal static ClientVersionProtected Create(ClientVersionEntity entity) {
+		return new ClientVersionProtected(
+			ClientProtected.Ceate(entity.Client),
+			entity.VersionCode,
+			entity.VersionNumber,
+			entity.VersionKey,
+			entity.DownloadLink,
+			entity.Released,
+			entity.Deprecation,
+			entity.Expiration,
+			entity.SupportedEndpoints.Select(x => x.EndpointsVersion)
+		);
+	}
+}

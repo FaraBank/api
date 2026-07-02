@@ -5,6 +5,6 @@ namespace No1.FaraBank.Api.Models.Client;
 
 public class PlatformEntity : EntityBase
 {
-	[UniqueKey]
+	[UniqueKeys(nameof(Name))]
 	public virtual string Name { get; set; } = string.Empty;
 }

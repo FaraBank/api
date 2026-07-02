@@ -19,7 +19,7 @@ internal static class ProgramAutofacExtensions
 			containerBuilder.Register(_ => builder.Configuration.GetSection(nameof(OpenSearchConfig)).Get<OpenSearchConfig>()!).As<OpenSearchConfig>().SingleInstance();
 			containerBuilder.RegisterAssemblyTypes(thisAssembly).Where(t => Implements<IContract>(t)).AsImplementedInterfaces();
 			containerBuilder.RegisterAssemblyTypes(thisAssembly).Where(t => Implements<ISelf>(t)).AsSelf();
-			containerBuilder.RegisterAssemblyTypes(thisAssembly).Where(t => Implements<ISingleton>(t)).SingleInstance();
+			containerBuilder.RegisterAssemblyTypes(thisAssembly).Where(t => Implements<ISingleton>(t)).AsImplementedInterfaces().SingleInstance();
 		});
 	}
 

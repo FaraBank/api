@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Portables.Protected;
 
-namespace No1.FaraBank.Api.Controllers.Version1.Manager;
+namespace No1.FaraBank.Api.Controllers.Version1.Protected;
 
 [Route($"{VersionedAudiencedEndpoint.Version1Manager.Prefix}/Files")]
 [ApiController]

@@ -11,6 +11,9 @@ public class SnakeCaseIdConvention : IIdConvention
 		instance.Column("id");
 		instance.CustomSqlType("BIGINT");
 		instance.Default("nextval('id')");
-		instance.GeneratedBy.Sequence("id");
+		instance.GeneratedBy.Sequence("id", p => {
+			p.AddParam("initial_value", "1000");
+			p.AddParam("increment_size", "1");
+		});
 	}
 }

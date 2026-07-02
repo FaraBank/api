@@ -5,5 +5,5 @@ namespace No1.FaraBank.Api.Contracts.Client;
 
 public interface IClientsVersionsCache : ISingleton
 {
-	IReadOnlyDictionary<string, ClientVersionProtected> Cache { get; }
+	ClientVersionProtected? GetCached(string clientVersionKey);
 }

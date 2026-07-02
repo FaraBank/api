@@ -9,6 +9,8 @@ public abstract class EntityBase
 
 	public virtual Guid GlobalID { get; set; } = Guid.NewGuid();
 
+	public virtual int Version { get; set; }
+
 	public virtual bool SyncForced { get; set; } = false;
 
 	[StorageMethod(StorageMethods.Compact)]

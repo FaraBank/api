@@ -7,7 +7,7 @@ namespace No1.FaraBank.Api.Controllers.Version1.Manager;
 
 [Route($"{VersionedAudiencedEndpoint.Version1Manager.Prefix}/Files")]
 [ApiController]
-public class FileManagerController : ControllerBase
+public class FileProtectedController : ControllerBase
 {
 	[HttpPost]
 	[Consumes("multipart/form-data")]

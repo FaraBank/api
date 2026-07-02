@@ -6,11 +6,11 @@ using No1.FaraBank.Api.Portables.Owner;
 using No1.FaraBank.Api.Services.Security.Expression;
 using No1.FaraBank.Api.Services.Security.Permission;
 
-namespace No1.FaraBank.Api.Controllers.Version1.Owner;
+namespace No1.FaraBank.Api.Controllers.Version1.Public;
 
 [ApiController]
 [Route($"{VersionedAudiencedEndpoint.Version1Owner.Prefix}/BankAccounts")]
-public class BankAccountsOwnerController(IBankAccountContract bankAccountService, ILoggedInUserContract loggedInUser) : ControllerBase
+public class BankAccountsPublicController(IBankAccountContract bankAccountService, ILoggedInUserContract loggedInUser) : ControllerBase
 {
 	[HttpGet]
 	[Authorize(Policy = "BankAccount.Public.Read")]

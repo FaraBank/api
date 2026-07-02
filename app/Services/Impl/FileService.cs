@@ -1,7 +1,7 @@
 ﻿using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Models;
-using No1.FaraBank.Api.Portables.Manager;
+using No1.FaraBank.Api.Portables.Protected;
 using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Services.Impl;

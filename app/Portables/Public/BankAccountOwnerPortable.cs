@@ -2,7 +2,7 @@
 using No1.FaraBank.Api.Models;
 using NodaTime;
 
-namespace No1.FaraBank.Api.Portables.Owner;
+namespace No1.FaraBank.Api.Portables.Public;
 
 public record BankAccountOwnerPortable(
 	Guid GlobalID,

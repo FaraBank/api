@@ -3,7 +3,7 @@ using No1.FaraBank.Api.Shared;
 
 namespace No1.FaraBank.Api.Contracts;
 
-public interface ILoggedInUserContract : IAutoRegisterContractService
+public interface ILoggedInUserContract : IContract
 {
 	LoggedInUser? GetLoggedInUser();
 }

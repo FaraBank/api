@@ -1,6 +1,6 @@
 ﻿using No1.FaraBank.Api.Models;
 
-namespace No1.FaraBank.Api.Portables.Manager;
+namespace No1.FaraBank.Api.Portables.Protected;
 
 public static class PortableUtility
 {

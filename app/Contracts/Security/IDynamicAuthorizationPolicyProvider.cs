@@ -3,7 +3,7 @@ using No1.FaraBank.Api.Autofac;
 
 namespace No1.FaraBank.Api.Contracts.Security;
 
-public interface IDynamicAuthorizationPolicyProvider : IAutoRegisterContractService
+public interface IDynamicAuthorizationPolicyProvider : IContract
 {
 	Task<AuthorizationPolicy?> GetPolicyAsync(string policyName, CancellationToken cancellationToken);
 }

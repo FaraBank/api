@@ -14,11 +14,12 @@ internal static class ProgramAutofacExtensions
 		builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 		builder.Host.ConfigureContainer<ContainerBuilder>(containerBuilder => {
 			_ = thisAssembly.GetTypes()
-				.Where(t => Implements<IAutoRegisterConfig>(t))
+				.Where(t => Implements<IConfig>(t))
 				.Select(x => RegisterConfig(x, containerBuilder, builder.Configuration));
 			containerBuilder.Register(_ => builder.Configuration.GetSection(nameof(OpenSearchConfig)).Get<OpenSearchConfig>()!).As<OpenSearchConfig>().SingleInstance();
-			containerBuilder.RegisterAssemblyTypes(thisAssembly).Where(t => Implements<IAutoRegisterContractService>(t)).AsImplementedInterfaces();
-			containerBuilder.RegisterAssemblyTypes(thisAssembly).Where(t => Implements<IAutoRegisterSelfService>(t)).AsSelf();
+			containerBuilder.RegisterAssemblyTypes(thisAssembly).Where(t => Implements<IContract>(t)).AsImplementedInterfaces();
+			containerBuilder.RegisterAssemblyTypes(thisAssembly).Where(t => Implements<ISelf>(t)).AsSelf();
+			containerBuilder.RegisterAssemblyTypes(thisAssembly).Where(t => Implements<ISingleton>(t)).SingleInstance();
 		});
 	}
 
@@ -27,7 +28,7 @@ internal static class ProgramAutofacExtensions
 	}
 
 	private static bool Implements<T>(Type type)
-		where T : IAutoRegisterInterface {
+		where T : IDependency {
 		return type.IsClass && !type.IsAbstract && !type.IsInterface && type.GetInterface(typeof(T).FullName!).HasValue();
 	}
 }

@@ -1,6 +1,6 @@
 ﻿namespace No1.FaraBank.Api.Controllers.Core;
 
-public abstract record VersionedAudiencedEndpoint(int Version, Audiences Audience)
+public abstract record VersionedAudiencedEndpoint(int Version, EndpointVersionAudience Audience)
 {
 	internal static readonly VersionedAudiencedEndpoint[] Versions = [Version1Manager.Instance, Version1Owner.Instance, Version1Public.Instance,];
 
@@ -12,31 +12,31 @@ public abstract record VersionedAudiencedEndpoint(int Version, Audiences Audienc
 
 	public sealed record Version1Manager : VersionedAudiencedEndpoint
 	{
-		public const string Prefix = $"v1/{nameof(Audiences.Manager)}";
+		public const string Prefix = $"v1/{nameof(EndpointVersionAudience.Manager)}";
 
 		public static readonly Version1Manager Instance = new();
 
-		private Version1Manager() : base(1, Audiences.Manager) {
+		private Version1Manager() : base(1, EndpointVersionAudience.Manager) {
 		}
 	}
 
 	public sealed record Version1Owner : VersionedAudiencedEndpoint
 	{
-		public const string Prefix = $"v1/{nameof(Audiences.Owner)}";
+		public const string Prefix = $"v1/{nameof(EndpointVersionAudience.Owner)}";
 
 		public static readonly Version1Owner Instance = new();
 
-		private Version1Owner() : base(1, Audiences.Owner) {
+		private Version1Owner() : base(1, EndpointVersionAudience.Owner) {
 		}
 	}
 
 	public sealed record Version1Public : VersionedAudiencedEndpoint
 	{
-		public const string Prefix = $"v1/{nameof(Audiences.Public)}";
+		public const string Prefix = $"v1/{nameof(EndpointVersionAudience.Public)}";
 
 		public static readonly Version1Public Instance = new();
 
-		private Version1Public() : base(1, Audiences.Public) {
+		private Version1Public() : base(1, EndpointVersionAudience.Public) {
 		}
 	}
 }

@@ -1,5 +1,5 @@
 ﻿namespace No1.FaraBank.Api.Autofac;
 
-public interface IAutoRegisterInterface
+public interface IContract : IDependency
 {
 }

@@ -6,11 +6,11 @@ using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Portables.Protected;
 
-namespace No1.FaraBank.Api.Controllers.Version1.Manager;
+namespace No1.FaraBank.Api.Controllers.Version1.Protected;
 
 [ApiController]
 [Route($"{VersionedAudiencedEndpoint.Version1Manager.Prefix}/BankEnterprises")]
-public class BankEnterpriseManagerController(IBankEnterpriseContract bankOfficialContract) : ControllerBase
+public class BankEnterpriseProtectedController(IBankEnterpriseContract bankOfficialContract) : ControllerBase
 {
 	[HttpGet]
 	[Authorize(Policy = "BankEnterprise.View")]

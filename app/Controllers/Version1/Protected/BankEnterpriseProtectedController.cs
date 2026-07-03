@@ -9,7 +9,7 @@ using No1.FaraBank.Api.Portables.Protected;
 namespace No1.FaraBank.Api.Controllers.Version1.Protected;
 
 [ApiController]
-[Route($"{VersionedAudiencedEndpoint.Version1Manager.Prefix}/BankEnterprises")]
+[Route($"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/BankEnterprises")]
 public class BankEnterpriseProtectedController(IBankEnterpriseContract bankOfficialContract) : ControllerBase
 {
 	[HttpGet]

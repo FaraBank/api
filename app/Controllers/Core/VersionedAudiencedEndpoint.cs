@@ -2,7 +2,7 @@
 
 public abstract record VersionedAudiencedEndpoint(int Version, EndpointVersionAudience Audience)
 {
-	internal static readonly VersionedAudiencedEndpoint[] Versions = [Version1Manager.Instance, Version1Owner.Instance, Version1Public.Instance,];
+	internal static readonly VersionedAudiencedEndpoint[] Versions = [Version1Protected.Instance, Version1Public.Instance,];
 
 	public string UrlPrefix => $"v{this.Version}/{this.Audience}";
 
@@ -10,23 +10,13 @@ public abstract record VersionedAudiencedEndpoint(int Version, EndpointVersionAu
 
 	public string Name => $"Version{this.Version}{this.Audience}";
 
-	public sealed record Version1Manager : VersionedAudiencedEndpoint
+	public sealed record Version1Protected : VersionedAudiencedEndpoint
 	{
-		public const string Prefix = $"v1/{nameof(EndpointVersionAudience.Manager)}";
+		public const string Prefix = $"v1/{nameof(EndpointVersionAudience.Protected)}";
 
-		public static readonly Version1Manager Instance = new();
+		public static readonly Version1Protected Instance = new();
 
-		private Version1Manager() : base(1, EndpointVersionAudience.Manager) {
-		}
-	}
-
-	public sealed record Version1Owner : VersionedAudiencedEndpoint
-	{
-		public const string Prefix = $"v1/{nameof(EndpointVersionAudience.Owner)}";
-
-		public static readonly Version1Owner Instance = new();
-
-		private Version1Owner() : base(1, EndpointVersionAudience.Owner) {
+		private Version1Protected() : base(1, EndpointVersionAudience.Protected) {
 		}
 	}
 

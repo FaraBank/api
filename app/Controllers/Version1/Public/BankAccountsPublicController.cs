@@ -9,7 +9,7 @@ using No1.FaraBank.Api.Services.Security.Permission;
 namespace No1.FaraBank.Api.Controllers.Version1.Public;
 
 [ApiController]
-[Route($"{VersionedAudiencedEndpoint.Version1Owner.Prefix}/BankAccounts")]
+[Route($"{VersionedAudiencedEndpoint.Version1Public.Prefix}/BankAccounts")]
 public class BankAccountsPublicController(IBankAccountContract bankAccountService, ILoggedInUserContract loggedInUser) : ControllerBase
 {
 	[HttpGet]

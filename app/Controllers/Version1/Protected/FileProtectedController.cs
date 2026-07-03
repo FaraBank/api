@@ -5,7 +5,7 @@ using No1.FaraBank.Api.Portables.Protected;
 
 namespace No1.FaraBank.Api.Controllers.Version1.Protected;
 
-[Route($"{VersionedAudiencedEndpoint.Version1Manager.Prefix}/Files")]
+[Route($"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/Files")]
 [ApiController]
 public class FileProtectedController : ControllerBase
 {

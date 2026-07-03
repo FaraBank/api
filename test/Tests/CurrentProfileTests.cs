@@ -9,7 +9,7 @@ using test.Core;
 namespace test.Tests;
 
 [Collection(nameof(IntegrationTestCollectionDefinition))]
-public class UserInfoTests(IntegrationTestFactory factory) : IClassFixture<TransactionFixture>
+public class CurrentProfileTests(IntegrationTestFactory factory) : IClassFixture<TransactionFixture>
 {
 	[Fact]
 	public async Task WhenAuthenticatedWithValidTokenThenReturnDetails() {

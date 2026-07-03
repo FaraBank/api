@@ -2,7 +2,6 @@
 using Autofac.Extensions.DependencyInjection;
 using No1.FaraBank.Api.Autofac;
 using No1.OpenSearchCommons;
-using Serilog;
 using System.Configuration;
 using System.Reflection;
 
@@ -33,8 +32,6 @@ internal static class ProgramAutofacExtensions
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S2629:Logging templates should be constant", Justification = "_")]
 	private static bool Implements<T>(Type type)
 		where T : IDependency {
-		var result = type.IsClass && !type.IsAbstract && !type.IsInterface && type.GetInterface(typeof(T).FullName!).HasValue();
-		Log.Logger.Information($"Type {type.Name} is {(result ? string.Empty : "NOT")} implementing {typeof(T).Name}");
-		return result;
+		return type.IsClass && !type.IsAbstract && !type.IsInterface && type.GetInterface(typeof(T).FullName!).HasValue();
 	}
 }

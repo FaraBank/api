@@ -54,7 +54,7 @@ services:
     volumes:
       - ./dc/fw/migrations:/flyway/sql
 
-  auth:
+  kc:
     image: quay.io/keycloak/keycloak:${KC_VER}
     container_name: fb__kc
     command:
@@ -82,7 +82,8 @@ services:
       pgdb:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health/ready"]
+      #test: ["CMD", "curl", "-fsS", "http://localhost:8080/health/ready"]
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080;echo -e 'GET /health/ready HTTP/1.1\r\nhost: http://localhost\r\nConnection: close\r\n\r\n' >&3;if [ $? -eq 0 ]; then echo 'Healthcheck Successful';exit 0;else echo 'Healthcheck Failed';exit 1;fi;"]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -175,11 +176,13 @@ services:
         condition: service_healthy
       os:
         condition: service_healthy
+      kc:
+        condition: service_healthy
     environment:
       - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PGDB_FB_DML_API_PWD}
       - OAuth2Config__PublicUrl=http://localhost:9999/realms/fb
-      - OAuth2Config__PrivateUrl=http://auth:8080/realms/fb
-      - OAuth2Config__HealthUrl=http://auth:8080/health/ready
+      - OAuth2Config__PrivateUrl=http://kc:8080/realms/fb
+      - OAuth2Config__HealthUrl=http://kc:8080/health/ready
       - ASPNETCORE_ENVIRONMENT=DockerDevelopment
 
       # -----------------------------

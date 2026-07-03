@@ -8,7 +8,7 @@ public sealed partial class AuthorizationExpressionHandler(
 	IServiceProvider serviceProvider,
 	IHttpContextAccessor httpContextAccessor,
 	ILogger<AuthorizationExpressionHandler> logger
-) : AuthorizationHandler<AuthorizationExpressionRequirement>, IAutoRegisterContractService
+) : AuthorizationHandler<AuthorizationExpressionRequirement>, IContract
 {
 	[LoggerMessage(LogLevel.Warning, "Authorization expression `{expression}` could not be evaluated because HttpContext is unavailable.")]
 	internal partial void LogMissingHttpContext(string expression);

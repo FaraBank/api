@@ -5,9 +5,9 @@ namespace No1.FaraBank.Api.Models.Security;
 
 public class AuthorizationRolePermissionEntity : EntityBase
 {
-	[UniqueKeyAttribute("RolePermission")]
+	[UniqueKeysAttribute("RolePermission")]
 	public virtual AuthorizationRoleEntity Role { get; set; } = null!;
 
-	[UniqueKeyAttribute("RolePermission")]
+	[UniqueKeysAttribute("RolePermission")]
 	public virtual AuthorizationPermissionEntity Permission { get; set; } = null!;
 }

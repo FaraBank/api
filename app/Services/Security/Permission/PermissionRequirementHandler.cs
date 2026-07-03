@@ -8,7 +8,7 @@ namespace No1.FaraBank.Api.Services.Security.RequirementHandlers;
 public partial class PermissionRequirementHandler(
 	IAuthorizationRolePermissionContract rolePermissionService,
 	ILogger<PermissionRequirementHandler> logger
-) : AuthorizationHandler<AuthorizationPermissionRequirement>, IAutoRegisterContractService
+) : AuthorizationHandler<AuthorizationPermissionRequirement>, IContract
 {
 	private readonly Lazy<Task<Dictionary<string, string[]>>> lazyPermissionsRoles = new(() => rolePermissionService.PermissionsRolesAsync());
 

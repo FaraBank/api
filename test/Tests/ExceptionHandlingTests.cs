@@ -11,7 +11,7 @@ using test.Core;
 namespace test.Tests;
 
 [Collection(nameof(IntegrationTestCollectionDefinition))]
-public class ExceptionHandlingTests(IntegrationTestFactory factory) : IClassFixture<TransactionFixture>
+public class ExceptionHandlingTests(IntegrationTestFactory factory)
 {
 	[Fact]
 	public async Task WhenRequestAnEndpointThatThrowsExceptionThenExpectDetailsOnNonProductionAndFormattedJson() {

@@ -11,7 +11,7 @@ public partial class DynamicPolicyProvider(
 	IOptions<AuthorizationOptions> options,
 	ILogger<DynamicPolicyProvider> logger,
 	IEnumerable<IDynamicAuthorizationPolicyProvider> dynamicAuthorizationPolicyProviders
-) : DefaultAuthorizationPolicyProvider(options), IAutoRegisterContractService
+) : DefaultAuthorizationPolicyProvider(options), IContract
 {
 	private readonly ConcurrentDictionary<string, Lazy<Task<AuthorizationPolicy?>>> cache = new();
 

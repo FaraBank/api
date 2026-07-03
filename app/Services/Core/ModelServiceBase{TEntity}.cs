@@ -6,7 +6,7 @@ using No1.FaraBank.Api.Models.Core;
 
 namespace No1.FaraBank.Api.Services.Core;
 
-public abstract class ModelServiceBase<TEntity>(NHibernate.ISession session, IClockContract clock) : IAutoRegisterSelfService
+public abstract class ModelServiceBase<TEntity>(NHibernate.ISession session, IClockContract clock) : ISelf
 where TEntity : EntityBase
 {
 	public async Task<IList<TEntity>> PagedAsync(Pagination<TEntity> pagination, CancellationToken cancellationToken = default) {

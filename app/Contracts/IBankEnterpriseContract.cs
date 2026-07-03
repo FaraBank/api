@@ -1,6 +1,6 @@
 ﻿using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Models;
-using No1.FaraBank.Api.Portables.Manager;
+using No1.FaraBank.Api.Portables.Protected;
 
 namespace No1.FaraBank.Api.Contracts;
 

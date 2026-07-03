@@ -2,7 +2,7 @@
 
 namespace No1.FaraBank.Api.Contracts;
 
-public interface IModelServiceContract : IAutoRegisterContractService
+public interface IModelServiceContract : IContract
 {
 	Task<bool> AnyAsync(CancellationToken cancellationToken = default);
 }

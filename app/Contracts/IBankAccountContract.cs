@@ -1,11 +1,11 @@
 ﻿using No1.FaraBank.Api.Autofac;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Models;
-using No1.FaraBank.Api.Portables.Owner;
+using No1.FaraBank.Api.Portables.Public;
 
 namespace No1.FaraBank.Api.Contracts;
 
-public interface IBankAccountContract : IAutoRegisterContractService
+public interface IBankAccountContract : IContract
 {
 	Task<Guid> GetAccountOwnerGlobalIdAsync(long id, CancellationToken cancellationToken = default);
 

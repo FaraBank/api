@@ -7,6 +7,7 @@ using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Exceptions.Core;
 using No1.FaraBank.Api.Extensions;
 using No1.FaraBank.Api.Logging;
+using No1.FaraBank.Api.Services.Client;
 using No1.FaraBank.Api.Services.Security.Scope;
 using No1.OpenSearchCommons;
 using OpenTelemetry.Trace;
@@ -29,6 +30,9 @@ public class Program
 		Serilog.Debugging.SelfLog.Enable(msg => Console.WriteLine("SERILOG ERROR: " + msg));
 		Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(configuration).Enrich.With<ActivityEnricher>().CreateLogger();
 		builder.Host.UseSerilog();
+
+		// Atofac
+		builder.ConfigureAutofac();
 
 		builder.Services.AddOpenTelemetry().WithTracing(builder => builder
 				.AddAspNetCoreInstrumentation()
@@ -60,9 +64,6 @@ public class Program
 				.AddApplicationInsightsPublisher();
 		}
 
-		// Atofac
-		builder.ConfigureAutofac();
-
 		// Exception handling
 		builder.Services.AddProblemDetails(options => {
 			options.CustomizeProblemDetails = context => {
@@ -76,7 +77,10 @@ public class Program
 		// Authentication
 		builder.Services.AddEndpointsApiExplorer();
 		builder.Services
-			.AddControllers(options => options.Filters.Add<ScopedParameterExpressionActionFilter>())
+			.AddControllers(options => {
+				options.Filters.Add<ScopedParameterExpressionActionFilter>();
+				options.Filters.Add<ClientVersionCheckFilter>();
+			})
 			.AddJsonOptions(options => ConfigJsonOptions(options.JsonSerializerOptions, devConfig))
 			.ConfigureApplicationPartManager(x => EnvironmentControllerFeatureProvider.Register(x, environment));
 		builder.EnableSwagger(authConfig);

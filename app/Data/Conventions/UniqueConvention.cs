@@ -9,7 +9,7 @@ namespace No1.FaraBank.Api.Data.Conventions;
 public class UniqueConvention : IPropertyConvention, IReferenceConvention
 {
 	void IConvention<IManyToOneInspector, IManyToOneInstance>.Apply(IManyToOneInstance instance) {
-		var uniqueAttribute = instance.Property.MemberInfo.GetCustomAttribute<UniqueKeyAttribute>();
+		var uniqueAttribute = instance.Property.MemberInfo.GetCustomAttribute<UniqueKeysAttribute>();
 		if (uniqueAttribute.HasValue()) {
 			if (uniqueAttribute.IndexName.IsUsable()) {
 				instance.UniqueKey(uniqueAttribute.IndexName);
@@ -20,7 +20,7 @@ public class UniqueConvention : IPropertyConvention, IReferenceConvention
 	}
 
 	void IConvention<IPropertyInspector, IPropertyInstance>.Apply(IPropertyInstance instance) {
-		var uniqueAttribute = instance.Property.MemberInfo.GetCustomAttribute<UniqueKeyAttribute>();
+		var uniqueAttribute = instance.Property.MemberInfo.GetCustomAttribute<UniqueKeysAttribute>();
 		if (uniqueAttribute.HasValue()) {
 			if (uniqueAttribute.IndexName.IsUsable()) {
 				instance.UniqueKey(uniqueAttribute.IndexName);

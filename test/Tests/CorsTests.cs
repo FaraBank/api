@@ -6,7 +6,7 @@ using test.Core;
 namespace test.Tests;
 
 [Collection(nameof(IntegrationTestCollectionDefinition))]
-public class CorsTests(IntegrationTestFactory factory) : IClassFixture<TransactionFixture>
+public class CorsTests(IntegrationTestFactory factory)
 {
 	[Fact]
 	public async Task WhenRequestFromAllowedOriginThenGetAllowedResponse() {
@@ -15,7 +15,7 @@ public class CorsTests(IntegrationTestFactory factory) : IClassFixture<Transacti
 			builder.UseEnvironment("test");
 
 			// Override specific configuration keys for this test
-			builder.ConfigureAppConfiguration((context, config) => {
+			builder.ConfigureAppConfiguration((_, config) => {
 				config.AddInMemoryCollection(new Dictionary<string, string?> {
 					["CorsConfig:Origins:0"] = "https://the-allowed-origin.com",
 				});

@@ -9,7 +9,7 @@ using test.Core;
 namespace test.Tests;
 
 [Collection(nameof(IntegrationTestCollectionDefinition))]
-public class AuthorizationTests : IClassFixture<TransactionFixture>
+public class AuthorizationTests
 {
 	private readonly HttpClient client;
 

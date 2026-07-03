@@ -2,7 +2,7 @@
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Text.Json.Nodes;
 
-namespace No1.FaraBank.Api.Swagger;
+namespace No1.FaraBank.Api.Services.Client;
 
 public class SwaggerClientVersionOperationFilter : IOperationFilter
 {

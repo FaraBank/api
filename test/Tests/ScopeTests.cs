@@ -12,7 +12,7 @@ using test.Core;
 namespace test.Tests;
 
 [Collection(nameof(IntegrationTestCollectionDefinition))]
-public class ScopeTests : IClassFixture<TransactionFixture>
+public class ScopeTests
 {
 	private readonly HttpClient client;
 

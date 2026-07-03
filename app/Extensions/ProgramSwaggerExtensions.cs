@@ -2,7 +2,7 @@
 using Microsoft.OpenApi;
 using No1.Commons.Exceptions;
 using No1.FaraBank.Api.Config;
-using No1.FaraBank.Api.Swagger;
+using No1.FaraBank.Api.Services.Client;
 using Serilog;
 using Swashbuckle.AspNetCore.Filters;
 using System.Configuration;

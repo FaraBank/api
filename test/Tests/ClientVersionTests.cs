@@ -195,6 +195,42 @@ public class ClientVersionTests : IAsyncLifetime
 		Assert.Equal("ExpiredClientVersionException", result.Extensions["exceptionType"]?.ToString());
 	}
 
+	[Fact]
+	public async Task WhendSpecifiedClientDoesNotSupportRequestedEndpointsVersionThenReturnBadRequest() {
+		// Arrange
+		using var request = new HttpRequestMessage(HttpMethod.Get, $"/v1/Public/Current/Profile");
+		await this.session.DeleteAsync("from EndpointsVersionClientEntity").ConfigureAwait(true);
+		await this.session.FlushAsync();
+		request.Headers.Add(ClientVersionCheckFilter.ClientVersionHeaderKey, "SWAGGER#1");
+
+		// Act
+		var response = await this.client.SendAsync(request);
+		var body = await response.Content.ReadAsStringAsync();
+		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions);
+
+		// Assert
+		Assert.NotNull(result);
+		Assert.Equal(HttpStatusCode.UpgradeRequired, response.StatusCode);
+		Assert.Equal("ClientVersionEndpointVersionSupportException", result.Extensions["exceptionType"]?.ToString());
+	}
+
+	[Fact]
+	public async Task WhendSpecifiedClientRequestedEndpointsVersionThenReturnSuccess() {
+		// Arrange
+		using var request = new HttpRequestMessage(HttpMethod.Get, $"/v1/Public/Current/Profile");
+		request.Headers.Add(ClientVersionCheckFilter.ClientVersionHeaderKey, "SWAGGER#1");
+
+		// Act
+		var response = await this.client.SendAsync(request);
+		var body = await response.Content.ReadAsStringAsync();
+		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions);
+
+		// Assert
+		Assert.NotNull(result);
+		Assert.Equal(HttpStatusCode.UpgradeRequired, response.StatusCode);
+		Assert.Equal("ClientVersionEndpointVersionSupportException", result.Extensions["exceptionType"]?.ToString());
+	}
+
 	private async Task ResetAsync() {
 		await this.ClearAsync().ConfigureAwait(true);
 
@@ -202,6 +238,8 @@ public class ClientVersionTests : IAsyncLifetime
 		await this.session.SaveAsync(swaggerClient).ConfigureAwait(true);
 		var swaggerVersion = new ClientVersionEntity() { Client = swaggerClient, VersionNumber = 1, };
 		await this.session.SaveAsync(swaggerVersion).ConfigureAwait(true);
+		var swaggerEndpoint = new EndpointsVersionClientEntity() { ClientVersion = swaggerVersion, Version = 1, };
+		await this.session.SaveAsync(swaggerEndpoint).ConfigureAwait(true);
 		await this.session.FlushAsync().ConfigureAwait(true);
 		this.clientsVersions.ClearCache();
 	}

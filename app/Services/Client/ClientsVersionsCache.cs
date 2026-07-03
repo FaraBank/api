@@ -18,7 +18,7 @@ public class ClientsVersionsCache(IClientVersionContract clientVersionProvider) 
 	}
 
 	ClientVersionProtected? IClientsVersionsCache.GetCached(string clientVersionKey) {
-		return this.EnsureCache().TryGetValue(clientVersionKey, out var found) ? found : null;
+		return this.EnsureCache().TryGetValue(clientVersionKey.ToUpper(), out var found) ? found : null;
 	}
 
 	private Dictionary<string, ClientVersionProtected> EnsureCache() {
@@ -28,7 +28,7 @@ public class ClientsVersionsCache(IClientVersionContract clientVersionProvider) 
 					var all = clientVersionProvider.AllAsync().Result;
 					foreach (var item in all) {
 						var cv = ClientVersionProtected.Create(item);
-						this.cache.Add(item.VersionKey, cv);
+						this.cache.Add(item.VersionKey.ToUpper(), cv);
 					}
 				}
 			}

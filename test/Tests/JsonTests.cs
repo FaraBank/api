@@ -6,7 +6,7 @@ using test.Core;
 namespace test.Tests;
 
 [Collection(nameof(IntegrationTestCollectionDefinition))]
-public class JsonTests(IntegrationTestFactory factory) : IClassFixture<TransactionFixture>
+public class JsonTests(IntegrationTestFactory factory)
 {
 	private readonly HttpClient client = factory.WithWebHostBuilder(static builder => builder.UseEnvironment("test")).CreateClient();
 

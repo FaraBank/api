@@ -31,6 +31,9 @@ public class Program
 		Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(configuration).Enrich.With<ActivityEnricher>().CreateLogger();
 		builder.Host.UseSerilog();
 
+		// Atofac
+		builder.ConfigureAutofac();
+
 		builder.Services.AddOpenTelemetry().WithTracing(builder => builder
 				.AddAspNetCoreInstrumentation()
 				.AddHttpClientInstrumentation()
@@ -60,9 +63,6 @@ public class Program
 				.AddCheck<OpenSearchHealthCheck>("OpenSearch")
 				.AddApplicationInsightsPublisher();
 		}
-
-		// Atofac
-		builder.ConfigureAutofac();
 
 		// Exception handling
 		builder.Services.AddProblemDetails(options => {

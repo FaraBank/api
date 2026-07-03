@@ -6,4 +6,8 @@ namespace No1.FaraBank.Api.Contracts.Client;
 public interface IClientsVersionsCache : ISingleton
 {
 	ClientVersionProtected? GetCached(string clientVersionKey);
+
+	void ClearCache();
+
+	int CacheCount();
 }

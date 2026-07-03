@@ -9,22 +9,31 @@ public class ClientsVersionsCache(IClientVersionContract clientVersionProvider) 
 
 	private readonly Dictionary<string, ClientVersionProtected> cache = [];
 
+	int IClientsVersionsCache.CacheCount() {
+		return this.EnsureCache().Count;
+	}
+
+	void IClientsVersionsCache.ClearCache() {
+		this.cache.Clear();
+	}
+
 	ClientVersionProtected? IClientsVersionsCache.GetCached(string clientVersionKey) {
+		return this.EnsureCache().TryGetValue(clientVersionKey, out var found) ? found : null;
+	}
+
+	private Dictionary<string, ClientVersionProtected> EnsureCache() {
 		if (this.cache.Count == 0) {
 			lock (Lock) {
 				if (this.cache.Count == 0) {
 					var all = clientVersionProvider.AllAsync().Result;
 					foreach (var item in all) {
-						this.cache.Add(item.VersionKey, ClientVersionProtected.Create(item));
+						var cv = ClientVersionProtected.Create(item);
+						this.cache.Add(item.VersionKey, cv);
 					}
 				}
 			}
 		}
 
-		if (this.cache.TryGetValue(clientVersionKey, out var found)) {
-			return found;
-		} else {
-			return null;
-		}
+		return this.cache;
 	}
 }

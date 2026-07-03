@@ -6,7 +6,7 @@ public record ClientProtected(LatestClientVersionProtected? Latest, string Name,
 {
 	internal static ClientProtected Ceate(ClientEntity client) {
 		return new ClientProtected(
-			client.Latest.If(static it => LatestClientVersionProtected.Create(it)),
+			client.LatestVersion.If(static it => LatestClientVersionProtected.Create(it)),
 			client.Name,
 			client.Platforms.Select(x => x.Platform).Select(PlatformProtected.Create)
 		);

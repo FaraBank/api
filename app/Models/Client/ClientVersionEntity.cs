@@ -19,7 +19,7 @@ public class ClientVersionEntity : EntityBase
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Blocker Code Smell", "S3237:\"value\" contextual keyword should be used", Justification = "_")]
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S108:Nested blocks of code should not be left empty", Justification = "_")]
 	public virtual string VersionKey {
-		get => this.Client.Name + "_" + this.VersionNumber;
+		get => this.Client.Name + "#" + this.VersionNumber;
 		protected internal set {
 			// Method intentionally left empty.
 		}

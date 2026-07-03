@@ -15,7 +15,7 @@ public class SwaggerClientVersionOperationFilter : IOperationFilter
 			Required = false,
 			Schema = new OpenApiSchema {
 				Type = JsonSchemaType.String,
-				Default = JsonValue.Create("swagger"),
+				Default = JsonValue.Create("SWAGGER#1"),
 			},
 		});
 	}

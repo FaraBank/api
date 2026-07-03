@@ -41,7 +41,7 @@ create table clients (
 	updated timestamp not null,
 	deleted timestamp,
 	name varchar(255) not null,
-	latest_id int8,
+	latest_version_id int8,
 	global_id uuid not null,
 	sync_forced boolean not null,
 	primary key (id),
@@ -177,7 +177,7 @@ add
 alter table
 	clients
 add
-	constraint FK_1E7E19D3 foreign key (latest_id) references client_versions;
+	constraint FK_1E7E19D3 foreign key (latest_version_id) references client_versions;
 
 alter table
 	client_platforms

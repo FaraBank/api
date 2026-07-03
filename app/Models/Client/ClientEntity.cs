@@ -10,5 +10,5 @@ public class ClientEntity : EntityBase
 	[UniqueKeys(nameof(Name))]
 	public virtual string Name { get; set; } = string.Empty;
 
-	public virtual ClientVersionEntity? Latest { get; set; }
+	public virtual ClientVersionEntity? LatestVersion { get; set; }
 }

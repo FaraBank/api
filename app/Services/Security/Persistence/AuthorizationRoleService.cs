@@ -14,7 +14,7 @@ public class AuthorizationRoleService(NHibernate.ISession session, IClockContrac
 			throw new ConfigurationErrorsException("Role's name is null or empty.");
 		}
 
-		var current = await session.Query<AuthorizationRoleEntity>().Where(x => x.Name == name).FirstOrDefaultAsync(cancellationToken);
+		var current = await session.Query<AuthorizationRoleEntity>().Where(x => x.Deleted == null && x.Name == name).FirstOrDefaultAsync(cancellationToken);
 		if (current != null) {
 			return current;
 		}

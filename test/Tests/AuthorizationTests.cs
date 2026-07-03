@@ -107,7 +107,7 @@ public class AuthorizationTests
 	}
 
 	[Fact]
-	public async Task WhenAuthorizationExpressionNotRecognixedThenReturnForbiddenAndLog() {
+	public async Task WhenAuthorizationExpressionNotRecognizedThenReturnForbiddenAndLog() {
 		// Arrange
 		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.InvalidAuthzExpression)}?id=2");
 		var token = await KeyCloakUtility.Token(this.factory, "mg@fb.ir", "password");

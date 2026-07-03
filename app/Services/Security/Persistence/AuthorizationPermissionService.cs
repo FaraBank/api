@@ -14,7 +14,7 @@ public class AuthorizationPermissionService(NHibernate.ISession session, IClockC
 			throw new ConfigurationErrorsException("Permission's key is null or empty.");
 		}
 
-		var current = await session.Query<AuthorizationPermissionEntity>().Where(x => x.Name == name).FirstOrDefaultAsync(cancellationToken);
+		var current = await session.Query<AuthorizationPermissionEntity>().Where(x => x.Name == name && x.Deleted == null).FirstOrDefaultAsync(cancellationToken);
 		if (current != null) {
 			return current;
 		}

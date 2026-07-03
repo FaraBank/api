@@ -13,7 +13,7 @@ public class FileProtectedController : ControllerBase
 	[Consumes("multipart/form-data")]
 	[RequestSizeLimit(1024 * 1024 * 10)]
 	[Authorize(Policy = "File.Write")]
-	public FileManagerPortable Persist(FileManagerInput input, string entityName, Guid entityId) {
+	public FileProtected Persist(FileManagerInput input, string entityName, Guid entityId) {
 		throw new NotImplementedException();
 	}
 }

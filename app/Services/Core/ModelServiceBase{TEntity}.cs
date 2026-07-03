@@ -12,6 +12,7 @@ where TEntity : EntityBase
 	public async Task<IList<TEntity>> PagedAsync(Pagination<TEntity> pagination, CancellationToken cancellationToken = default) {
 		return await session
 			.Query<TEntity>()
+			.Where(x => x.Deleted == null)
 			.OrderBy(x => x.ID)
 			.Skip(pagination.StartRowIndex)
 			.Take(pagination.Size)
@@ -27,5 +28,5 @@ where TEntity : EntityBase
 		await session.UpdateAsync(entity, cancellationToken);
 	}
 
-	public async Task<bool> AnyAsync(CancellationToken cancellationToken = default) => (await session.Query<TEntity>().Select(x => (long?)x.ID).Take(1).FirstOrDefaultAsync(cancellationToken: cancellationToken)).HasValue();
+	public async Task<bool> AnyAsync(CancellationToken cancellationToken = default) => (await session.Query<TEntity>().Where(x => x.Deleted == null).Select(x => (long?)x.ID).Take(1).FirstOrDefaultAsync(cancellationToken: cancellationToken)).HasValue();
 }

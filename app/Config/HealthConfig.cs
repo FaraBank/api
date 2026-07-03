@@ -1,8 +1,9 @@
 ﻿using No1.asp.NET.Commons.Extensions;
+using No1.FaraBank.Api.Autofac;
 
 namespace No1.FaraBank.Api.Config;
 
-public record HealthConfig(bool Enabled, string[] RequiredHosts, string SecurityExpression, string Url = "/app/health/status")
+public record HealthConfig(bool Enabled, string[] RequiredHosts, string SecurityExpression, string Url = "/app/health/status") : IConfig
 {
 	public static HealthConfig Get(IConfiguration configuration) {
 		var section = configuration.GetSection(nameof(HealthConfig));

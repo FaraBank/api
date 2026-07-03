@@ -1,6 +1,8 @@
-﻿namespace No1.FaraBank.Api.Config;
+﻿using No1.FaraBank.Api.Autofac;
 
-public record DevelopmentConfig(bool PrintDetailsPublicly, bool WriteIndented)
+namespace No1.FaraBank.Api.Config;
+
+public record DevelopmentConfig(bool PrintDetailsPublicly, bool WriteIndented) : IConfig
 {
 	public static DevelopmentConfig Get(IConfiguration configuration) => configuration.GetSection(nameof(DevelopmentConfig)).Get<DevelopmentConfig>()!;
 }

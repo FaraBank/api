@@ -1,6 +1,8 @@
-﻿namespace No1.FaraBank.Api.Config;
+﻿using No1.FaraBank.Api.Autofac;
 
-public class SecurityMappingConfig
+namespace No1.FaraBank.Api.Config;
+
+public class SecurityMappingConfig : IConfig
 {
 	public Dictionary<string, List<string>> PermissionsRoleRequirements { get; set; } = [];
 

@@ -1,6 +1,6 @@
 ﻿namespace No1.FaraBank.Api.Controllers.Core;
 
-public abstract record VersionedAudiencedEndpoint(int Version, EndpointVersionAudience Audience)
+public abstract record VersionedAudiencedEndpoint(int Version, EndpointProtectionModels Audience)
 {
 	internal static readonly VersionedAudiencedEndpoint[] Versions = [Version1Protected.Instance, Version1Public.Instance,];
 
@@ -12,21 +12,21 @@ public abstract record VersionedAudiencedEndpoint(int Version, EndpointVersionAu
 
 	public sealed record Version1Protected : VersionedAudiencedEndpoint
 	{
-		public const string Prefix = $"v1/{nameof(EndpointVersionAudience.Protected)}";
+		public const string Prefix = $"v1/{nameof(EndpointProtectionModels.Protected)}";
 
 		public static readonly Version1Protected Instance = new();
 
-		private Version1Protected() : base(1, EndpointVersionAudience.Protected) {
+		private Version1Protected() : base(1, EndpointProtectionModels.Protected) {
 		}
 	}
 
 	public sealed record Version1Public : VersionedAudiencedEndpoint
 	{
-		public const string Prefix = $"v1/{nameof(EndpointVersionAudience.Public)}";
+		public const string Prefix = $"v1/{nameof(EndpointProtectionModels.Public)}";
 
 		public static readonly Version1Public Instance = new();
 
-		private Version1Public() : base(1, EndpointVersionAudience.Public) {
+		private Version1Public() : base(1, EndpointProtectionModels.Public) {
 		}
 	}
 }

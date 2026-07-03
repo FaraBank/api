@@ -1,5 +1,3 @@
-using HealthChecks.UI.Client;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http.Json;
 using No1.asp.NET.Commons.Extensions;
 using No1.EnvBasedEndpoints;
@@ -53,16 +51,7 @@ public class Program
 		builder.RegisterOpenSearchCertificateSignedHttpClient();
 
 		// Health check.
-		var healthConfig = HealthConfig.Get(configuration);
-		var databaseSettings = NHibernateExtendedConfig.Get(configuration);
-		if (healthConfig.Enabled) {
-			builder.Services
-				.AddHealthChecks()
-				.AddNpgSql(databaseSettings.ConnectionString, name: "PostgreSQL")
-				.AddUrlGroup(new Uri(authConfig.HealthUrl), name: "KeyCloak")
-				.AddCheck<OpenSearchHealthCheck>("OpenSearch")
-				.AddApplicationInsightsPublisher();
-		}
+		builder.EnableHealth();
 
 		// Exception handling
 		builder.Services.AddProblemDetails(options => {
@@ -102,11 +91,6 @@ public class Program
 
 		app.EnableSwagger(authConfig, swaggerConfig);
 
-		if (healthConfig.Enabled) {
-			app.UseHealthChecks(healthConfig.Url, new HealthCheckOptions() { Predicate = _ => true, ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse });
-			app.MapHealthChecks(healthConfig.Url).RequireHost(healthConfig.RequiredHosts).Secure(healthConfig.SecurityExpression);
-		}
-
 		// CORS must run before authentication/authorization so preflight requests
 		// are handled without requiring an authenticated user.
 		app.UseCors();
@@ -115,6 +99,7 @@ public class Program
 		app.UseAuthorization();
 		app.UseHttpsRedirection();
 		app.MapControllers();
+		app.UseHealth();
 
 		await app.RunAsync();
 	}

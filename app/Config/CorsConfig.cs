@@ -1,8 +1,9 @@
 ﻿using Microsoft.AspNetCore.Cors.Infrastructure;
+using No1.FaraBank.Api.Autofac;
 
 namespace No1.FaraBank.Api.Config;
 
-public class CorsConfig
+public class CorsConfig : IConfig
 {
 	public TimeSpan PreflightMaxAge { get; set; }
 

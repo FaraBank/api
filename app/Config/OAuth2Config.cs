@@ -1,3 +1,5 @@
+using No1.FaraBank.Api.Autofac;
+
 namespace No1.FaraBank.Api.Config;
 
 public record OAuth2Config(
@@ -9,7 +11,7 @@ public record OAuth2Config(
 	string HealthUrl,
 	bool RequiresSecureMetadata,
 	IEnumerable<string> Audiences
-)
+) : IConfig
 {
 	public static OAuth2Config Get(IConfiguration configuration) => configuration.GetSection(nameof(OAuth2Config)).Get<OAuth2Config>()!;
 }

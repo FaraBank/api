@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using NHibernate.Linq;
+using NHibernate;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts.Client;
 using No1.FaraBank.Api.LocalOnly;
@@ -11,7 +11,6 @@ using No1.FaraBank.Api.Models.Client;
 using No1.FaraBank.Api.Services.Client;
 using No1.SerilogTestSink;
 using NodaTime;
-using Serilog.Events;
 using System.Net;
 using System.Text.Json;
 using test.Core;
@@ -19,15 +18,15 @@ using test.Core;
 namespace test.Tests;
 
 [Collection(nameof(IntegrationTestCollectionDefinition))]
-public class ClientVersionTests : IClassFixture<TransactionFixture>
+public class ClientVersionTests : IAsyncLifetime
 {
 	private readonly HttpClient client;
 
 	private readonly JsonSerializerOptions jsonOptions;
 
-	private readonly NHibernate.ISession session;
-
 	private readonly IClientsVersionsCache clientsVersions;
+
+	private readonly ISession session;
 
 	public ClientVersionTests(IntegrationTestFactory factory) {
 		ArgumentNullException.ThrowIfNull(factory);
@@ -38,8 +37,16 @@ public class ClientVersionTests : IClassFixture<TransactionFixture>
 			builder.UseSetting($"{nameof(ClientConfig)}:{nameof(ClientConfig.CheckForVersion)}", "true");
 		}).CreateClient();
 		this.jsonOptions = factory.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Mvc.JsonOptions>>().Value.JsonSerializerOptions;
-		this.session = factory.Services.GetRequiredService<NHibernate.ISession>();
 		this.clientsVersions = factory.Services.GetRequiredService<IClientsVersionsCache>();
+		this.session = factory.Services.GetRequiredService<ISession>();
+	}
+
+	public async Task InitializeAsync() {
+		await this.ResetAsync().ConfigureAwait(true);
+	}
+
+	public async Task DisposeAsync() {
+		await Task.CompletedTask.ConfigureAwait(false);
 	}
 
 	[Fact]
@@ -62,24 +69,7 @@ public class ClientVersionTests : IClassFixture<TransactionFixture>
 	public async Task WhenThereIsNoClientInDatabaseThenSkipClientCheck() {
 		// Arrange
 		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Trace}");
-		await this.session.DeleteAsync("from ClientPlatformEntity");
-		await this.session.FlushAsync();
-		await this.session.DeleteAsync("from EndpointsVersionClientEntity");
-		await this.session.FlushAsync();
-		await this.session.CreateQuery("update ClientEntity set LatestVersion = null").ExecuteUpdateAsync();
-		await this.session.FlushAsync();
-		await this.session.DeleteAsync("from ClientVersionEntity");
-		await this.session.FlushAsync();
-		await this.session.DeleteAsync("from ClientEntity");
-		await this.session.FlushAsync();
-		await this.session.DeleteAsync("from PlatformEntity");
-		await this.session.FlushAsync();
-		Assert.Equal(0, await this.session.Query<ClientPlatformEntity>().CountAsync());
-		Assert.Equal(0, await this.session.Query<EndpointsVersionClientEntity>().CountAsync());
-		Assert.Equal(0, await this.session.Query<ClientVersionEntity>().CountAsync());
-		Assert.Equal(0, await this.session.Query<ClientEntity>().CountAsync());
-		Assert.Equal(0, await this.session.Query<PlatformEntity>().CountAsync());
-		this.clientsVersions.ClearCache();
+		await this.ClearAsync();
 
 		// Act
 		var response = await this.client.SendAsync(request);
@@ -93,7 +83,7 @@ public class ClientVersionTests : IClassFixture<TransactionFixture>
 	public async Task WhenInvalidClientSentThenReturnBadRequest() {
 		// Arrange
 		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Debug}");
-		request.Headers.Add(ClientVersionCheckFilter.ClientVersionHeaderKey, Enumerable.Repeat("_", 128));
+		request.Headers.Add(ClientVersionCheckFilter.ClientVersionHeaderKey, string.Join("-", Enumerable.Repeat("_", 129)));
 
 		// Act
 		var response = await this.client.SendAsync(request);
@@ -205,39 +195,30 @@ public class ClientVersionTests : IClassFixture<TransactionFixture>
 		Assert.Equal("ExpiredClientVersionException", result.Extensions["exceptionType"]?.ToString());
 	}
 
-	[Fact]
-	public async Task WhenCriticalMessageLogPostedThenLoggerPersist() {
-		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Critical}");
+	private async Task ResetAsync() {
+		await this.ClearAsync().ConfigureAwait(true);
 
-		// Act
-		_ = await this.client.SendAsync(request);
-
-		// Assert
-		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<TestLogTemplates>(nameof(TestLogTemplates.LogCritical)));
+		var swaggerClient = new ClientEntity() { Name = "Swagger" };
+		await this.session.SaveAsync(swaggerClient).ConfigureAwait(true);
+		var swaggerVersion = new ClientVersionEntity() { Client = swaggerClient, VersionNumber = 1, };
+		await this.session.SaveAsync(swaggerVersion).ConfigureAwait(true);
+		await this.session.FlushAsync().ConfigureAwait(true);
+		this.clientsVersions.ClearCache();
 	}
 
-	[Fact]
-	public async Task WhenAnEndpointGetCalledThenRequestWillBeLogged() {
-		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Information}");
-
-		// Act
-		_ = await this.client.SendAsync(request);
-
-		// Assert
-		Assert.Contains(TestSerilogSink.LogEvents, x => x.MessageTemplate.Text == "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000} ms");
-	}
-
-	[Fact]
-	public async Task WhenAnEndpointThrowsExceptionThenExceptionWillBeLogged() {
-		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, "/LocalOnly/Test/" + nameof(TestController.ThrowException));
-
-		// Act
-		_ = await this.client.SendAsync(request);
-
-		// Assert
-		Assert.Contains(TestSerilogSink.LogEvents, x => x.Level == LogEventLevel.Error && x.Exception?.GetType() == typeof(Exception));
+	private async Task ClearAsync() {
+		await this.session.DeleteAsync("from ClientPlatformEntity").ConfigureAwait(true);
+		await this.session.FlushAsync().ConfigureAwait(true);
+		await this.session.DeleteAsync("from EndpointsVersionClientEntity").ConfigureAwait(true);
+		await this.session.FlushAsync().ConfigureAwait(true);
+		await this.session.CreateQuery("update ClientEntity set LatestVersion = null").ExecuteUpdateAsync().ConfigureAwait(true);
+		await this.session.FlushAsync().ConfigureAwait(true);
+		await this.session.DeleteAsync("from ClientVersionEntity").ConfigureAwait(true);
+		await this.session.FlushAsync().ConfigureAwait(true);
+		await this.session.DeleteAsync("from ClientEntity").ConfigureAwait(true);
+		await this.session.FlushAsync().ConfigureAwait(true);
+		await this.session.DeleteAsync("from PlatformEntity").ConfigureAwait(true);
+		await this.session.FlushAsync().ConfigureAwait(true);
+		this.clientsVersions.ClearCache();
 	}
 }

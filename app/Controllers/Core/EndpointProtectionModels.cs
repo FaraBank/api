@@ -1,6 +1,6 @@
 ﻿namespace No1.FaraBank.Api.Controllers.Core;
 
-public enum EndpointVersionAudience
+public enum EndpointProtectionModels
 {
 	/// <summary>
 	/// Users who are manager of application and has role `Manager`. They can access to all resources.

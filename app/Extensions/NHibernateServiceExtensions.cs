@@ -74,6 +74,7 @@ public static class NHibernateServiceExtensions
 			.Conventions.Add<SnakeCaseForeignKeyConvention>()
 			.Conventions.Add<SnakeCaseIdConvention>()
 			.Conventions.Add<UniqueConvention>()
+			.Conventions.Add<IndexConvention>()
 			.Conventions.Add<NullabilityConvention>()
 			.Conventions.EnableNodaTime()
 		;

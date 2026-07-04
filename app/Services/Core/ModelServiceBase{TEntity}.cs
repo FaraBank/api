@@ -28,5 +28,13 @@ where TEntity : EntityBase
 		await session.UpdateAsync(entity, cancellationToken);
 	}
 
+	public async Task<TEntity?> GetByIdAsync(long id, CancellationToken cancellationToken = default) {
+		return await session.Query<TEntity>().Where(x => x.ID == id && x.Deleted == null).SingleOrDefaultAsync(cancellationToken);
+	}
+
+	public async Task<TEntity?> GetByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken = default) {
+		return await session.Query<TEntity>().Where(x => x.GlobalID == globalId && x.Deleted == null).SingleOrDefaultAsync(cancellationToken);
+	}
+
 	public async Task<bool> AnyAsync(CancellationToken cancellationToken = default) => (await session.Query<TEntity>().Where(x => x.Deleted == null).Select(x => (long?)x.ID).Take(1).FirstOrDefaultAsync(cancellationToken: cancellationToken)).HasValue();
 }

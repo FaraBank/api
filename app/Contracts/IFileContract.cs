@@ -3,7 +3,7 @@ using No1.FaraBank.Api.Portables.Protected;
 
 namespace No1.FaraBank.Api.Contracts;
 
-public interface IFileContract
+public interface IFileContract : IModelServiceContract
 {
-	Task<FileEntity?> ProcessAsync<TOwnerEntity>(FileEntity? current, FileManagerInput input, Guid ownerEntityGlobalId, string name, CancellationToken cancellationToken = default);
+	Task<FileEntity?> PersistAsync<TOwnerEntity>(FileUploadInput input, Guid? ownerUserGlobalId, Guid ownerEntityGlobalId, string name, CancellationToken cancellationToken = default);
 }

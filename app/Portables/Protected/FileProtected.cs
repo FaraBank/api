@@ -41,7 +41,7 @@ public record FileProtected(
 			file.AuthorizationExpression,
 			file.DownloadsCount,
 			file.LastDownloaded,
-			file.Propertis.Select(FilePropertyProtected.Creare)
+			file.Properties.Select(FilePropertyProtected.Create)
 		);
 	}
 }

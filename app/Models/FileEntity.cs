@@ -27,15 +27,17 @@ public class FileEntity : EntityBase
 
 	public virtual string VirtualPath { get; set; } = string.Empty;
 
+	public virtual bool DirectDownloadAllowed { get; set; }
+
 	public virtual Guid? OwnerID { get; set; }
 
 	public virtual Guid UploaderID { get; set; } = Guid.Empty;
 
-	public string? AuthorizationExpression { get; set; }
+	public virtual string? AuthorizationExpression { get; set; }
 
-	public long DownloadsCount { get; set; }
+	public virtual long DownloadsCount { get; set; }
 
-	public Instant LastDownloaded { get; set; }
+	public virtual Instant LastDownloaded { get; set; }
 
 	public virtual List<FilePropertyEntity> Properties { get; set; } = [];
 }

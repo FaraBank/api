@@ -8,6 +8,6 @@ public record BankEnterpriseManagerPortable(long ID, Guid GlobalID, string Name,
 		bank.ID,
 		bank.GlobalID,
 		bank.Name,
-		FileProtected.Create(bank.Logo);
+		bank.Logo.If(FileProtected.Create)
 	);
 }

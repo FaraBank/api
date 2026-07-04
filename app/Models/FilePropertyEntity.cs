@@ -5,7 +5,7 @@ namespace No1.FaraBank.Api.Models;
 
 public class FilePropertyEntity : EntityBase
 {
-	[Indexes(Indexes = nameof(File))]
+	[Indexes]
 	[UniqueKeys(nameof(File) + nameof(Key))]
 	public virtual FileEntity File { get; set; } = null!;
 

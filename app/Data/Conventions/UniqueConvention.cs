@@ -11,8 +11,8 @@ public class UniqueConvention : IPropertyConvention, IReferenceConvention
 	void IConvention<IManyToOneInspector, IManyToOneInstance>.Apply(IManyToOneInstance instance) {
 		var uniqueAttribute = instance.Property.MemberInfo.GetCustomAttribute<UniqueKeysAttribute>();
 		if (uniqueAttribute.HasValue()) {
-			if (uniqueAttribute.IndexName.IsUsable()) {
-				instance.UniqueKey(uniqueAttribute.IndexName);
+			if (uniqueAttribute.Names.IsUsable()) {
+				instance.UniqueKey(uniqueAttribute.Names);
 			} else {
 				instance.Unique();
 			}
@@ -22,8 +22,8 @@ public class UniqueConvention : IPropertyConvention, IReferenceConvention
 	void IConvention<IPropertyInspector, IPropertyInstance>.Apply(IPropertyInstance instance) {
 		var uniqueAttribute = instance.Property.MemberInfo.GetCustomAttribute<UniqueKeysAttribute>();
 		if (uniqueAttribute.HasValue()) {
-			if (uniqueAttribute.IndexName.IsUsable()) {
-				instance.UniqueKey(uniqueAttribute.IndexName);
+			if (uniqueAttribute.Names.IsUsable()) {
+				instance.UniqueKey(uniqueAttribute.Names);
 			} else {
 				instance.Unique();
 			}

@@ -1,7 +1,7 @@
 ﻿using No1.FaraBank.Api.Models.Client;
 using NodaTime;
 
-namespace No1.FaraBank.Api.Portables.Protected;
+namespace No1.FaraBank.Api.Portables;
 
 public record ClientVersionProtected(
 	ClientProtected Client,

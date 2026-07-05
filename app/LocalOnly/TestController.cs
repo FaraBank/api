@@ -13,7 +13,7 @@ namespace No1.FaraBank.Api.LocalOnly;
 [Route("LocalOnly/Test")]
 [ApiController]
 [NonProduction]
-public class TestController(ILogger<TestController> logger, IClockContract clock) : ControllerBase
+public partial class TestController(ILogger<TestController> logger, IClockContract clock) : ControllerBase
 {
 	[AllowAnonymous]
 	[HttpGet(nameof(ThrowException))]
@@ -30,22 +30,22 @@ public class TestController(ILogger<TestController> logger, IClockContract clock
 		Instant now = clock.Now();
 		switch (level) {
 			case LogLevel.Trace:
-				TestLogTemplates.LogTrace(logger, now, message);
+				LogTrace(logger, now, message);
 				break;
 			case LogLevel.Debug:
-				TestLogTemplates.LogDebug(logger, now, message);
+				LogDebug(logger, now, message);
 				break;
 			case LogLevel.Information:
-				TestLogTemplates.LogInformation(logger, now, message);
+				LogInformation(logger, now, message);
 				break;
 			case LogLevel.Warning:
-				TestLogTemplates.LogWarning(logger, now, message);
+				LogWarning(logger, now, message);
 				break;
 			case LogLevel.Error:
-				TestLogTemplates.LogError(logger, now, message);
+				LogError(logger, now, message);
 				break;
 			case LogLevel.Critical:
-				TestLogTemplates.LogCritical(logger, now, message);
+				LogCritical(logger, now, message);
 				break;
 			case LogLevel.None:
 			default:
@@ -91,4 +91,22 @@ public class TestController(ILogger<TestController> logger, IClockContract clock
 		[ScopedParameterExpression(nameof(SampleModel.ID), "42")]
 		SampleModel model
 	) => Task.FromResult(model);
+
+	[LoggerMessage(Level = LogLevel.Trace, Message = "LogTrace is being called at {instant} with message `{message}`")]
+	internal static partial void LogTrace(ILogger logger, Instant instant, string message);
+
+	[LoggerMessage(Level = LogLevel.Debug, Message = "LogDebug is being called at {instant} with message `{message}`")]
+	internal static partial void LogDebug(ILogger logger, Instant instant, string message);
+
+	[LoggerMessage(Level = LogLevel.Information, Message = "LogInformation is being called at {instant} with message `{message}`")]
+	internal static partial void LogInformation(ILogger logger, Instant instant, string message);
+
+	[LoggerMessage(Level = LogLevel.Warning, Message = "LogWarning is being called at {instant} with message `{message}`")]
+	internal static partial void LogWarning(ILogger logger, Instant instant, string message);
+
+	[LoggerMessage(Level = LogLevel.Error, Message = "LogError is being called at {instant} with message `{message}`")]
+	internal static partial void LogError(ILogger logger, Instant instant, string message);
+
+	[LoggerMessage(Level = LogLevel.Critical, Message = "LogCritical is being called at {instant} with message `{message}`")]
+	internal static partial void LogCritical(ILogger logger, Instant instant, string message);
 }

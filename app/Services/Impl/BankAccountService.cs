@@ -3,7 +3,7 @@ using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Models;
-using No1.FaraBank.Api.Portables.Public;
+using No1.FaraBank.Api.Portables;
 using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Services.Impl;
@@ -43,7 +43,7 @@ public class BankAccountService(NHibernate.ISession session, IClockContract cloc
 		bankAccount.Number = input.Number;
 		bankAccount.IBAN = input.IBAN;
 		bankAccount.Name = input.Name;
-		bankAccount.BankEnterprise = (await bankEnterprise) ?? throw new EntityNotFoundException<BankEnterpriseEntity>(input.BankEnterpriseGlobalID);
+		bankAccount.BankEnterprise = (await bankEnterprise) ?? throw new EntityNotFoundGenericException<BankEnterpriseEntity>(input.BankEnterpriseGlobalID);
 		return BankAccountOwnerPortable.New(bankAccount);
 	}
 }

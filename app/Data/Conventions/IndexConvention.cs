@@ -15,13 +15,13 @@ public class IndexConvention : IPropertyConvention, IReferenceConvention
 	}
 
 	void IConvention<IManyToOneInspector, IManyToOneInstance>.Apply(IManyToOneInstance instance) {
-		if (instance.Property.MemberInfo.GetCustomAttribute<IndexesAttribute>() is { } indexAttribute) {
+		if (instance.Property.MemberInfo.GetCustomAttribute<NormalIndexAttribute>() is { } indexAttribute) {
 			instance.Index(indexAttribute.Indexes.Otherwise(IndexName(instance.Property)));
 		}
 	}
 
 	void IConvention<IPropertyInspector, IPropertyInstance>.Apply(IPropertyInstance instance) {
-		if (instance.Property.MemberInfo.GetCustomAttribute<IndexesAttribute>() is { } indexAttribute) {
+		if (instance.Property.MemberInfo.GetCustomAttribute<NormalIndexAttribute>() is { } indexAttribute) {
 			instance.Index(indexAttribute.Indexes.Otherwise(IndexName(instance.Property)));
 		}
 	}

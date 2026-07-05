@@ -203,6 +203,8 @@ services:
       - ./dc/os/.tls/root-ca.pem:/usr/share/opensearch/config/root-ca.pem
       - ./dc/os/.tls/client.pem:/usr/share/opensearch/config/client.pem
       - ./dc/os/.tls/client-key.pem:/usr/share/opensearch/config/client-key.pem
+      - ./dc/ap/.files/secured:/host/files/secured/
+      - ./dc/ap/.files/direct:/host/files/direct/
 
 volumes:
   pg_vl:

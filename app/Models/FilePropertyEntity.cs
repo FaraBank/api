@@ -5,11 +5,11 @@ namespace No1.FaraBank.Api.Models;
 
 public class FilePropertyEntity : EntityBase
 {
-	[Indexes]
-	[UniqueKeys(nameof(File) + nameof(Key))]
+	[NormalIndexAttribute]
+	[UniqueIndexAttribute(nameof(File) + nameof(Key))]
 	public virtual FileEntity File { get; set; } = null!;
 
-	[UniqueKeys(nameof(File) + nameof(Key))]
+	[UniqueIndexAttribute(nameof(File) + nameof(Key))]
 	public virtual string Key { get; set; } = string.Empty;
 
 	public virtual string Value { get; set; } = string.Empty;

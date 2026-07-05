@@ -127,26 +127,38 @@ create table file_contents (
 create table files (
 	id BIGINT default nextval('id') not null,
 	Version int4 not null,
-	last_downloaded timestamp not null,
+	last_downloaded timestamp,
 	created timestamp not null,
 	updated timestamp not null,
 	deleted timestamp,
-	entity_type varchar(255) not null,
-	entity_id int8 not null,
-	entity_property varchar(255) not null,
+	file_version_id int8,
+	pattern_id int8 not null,
+	entity_global_id uuid not null,
 	file_name varchar(255) not null,
 	title varchar(255) not null,
 	description varchar(255) not null,
-	extension varchar(255) not null,
-	bytes_count int8 not null,
-	mime_type varchar(255) not null,
-	physical_path varchar(255) not null,
-	virtual_path varchar(255) not null,
 	direct_download_allowed boolean not null,
-	owner_id uuid,
+	owner_global_id uuid,
 	uploader_id uuid not null,
-	authorization_expression varchar(255),
 	downloads_count int8 not null,
+	global_id uuid not null unique,
+	sync_forced boolean not null,
+	primary key (id),
+	unique (pattern_id, entity_global_id)
+);
+
+create table file_patterns (
+	id BIGINT default nextval('id') not null,
+	Version int4 not null,
+	created timestamp not null,
+	updated timestamp not null,
+	deleted timestamp,
+	key varchar(255) not null unique,
+	entity_type varchar(255) not null,
+	propert_name varchar(255) not null,
+	extensions varchar(255) not null,
+	authorization_expression varchar(255) not null,
+	storage_location varchar(255) not null,
 	global_id uuid not null unique,
 	sync_forced boolean not null,
 	primary key (id)
@@ -166,6 +178,34 @@ create table file_properties (
 	sync_forced boolean not null,
 	primary key (id),
 	unique (file_id, key)
+);
+
+create table file_versions (
+	id BIGINT default nextval('id') not null,
+	Version int4 not null,
+	created timestamp not null,
+	updated timestamp not null,
+	deleted timestamp,
+	file_id int8 not null,
+	physical_path varchar(255) not null,
+	extension varchar(255) not null,
+	mime_type varchar(255) not null,
+	bytes_count int8 not null,
+	global_id uuid not null unique,
+	sync_forced boolean not null,
+	primary key (id)
+);
+
+create table authorization_expressions (
+	id BIGINT default nextval('id') not null,
+	Version int4 not null,
+	created timestamp not null,
+	updated timestamp not null,
+	deleted timestamp,
+	experssion varchar(255) not null,
+	global_id uuid not null unique,
+	sync_forced boolean not null,
+	primary key (id)
 );
 
 create table authorization_permissions (
@@ -268,6 +308,20 @@ add
 
 create index files__deleted on files (deleted);
 
+create index files__fileversion on files (file_version_id);
+
+alter table
+	files
+add
+	constraint FK_233AA0C2 foreign key (file_version_id) references file_versions;
+
+alter table
+	files
+add
+	constraint FK_EAE00B32 foreign key (pattern_id) references file_patterns;
+
+create index file_patterns__deleted on file_patterns (deleted);
+
 create index file_properties__deleted on file_properties (deleted);
 
 create index file_properties__file on file_properties (file_id);
@@ -276,6 +330,17 @@ alter table
 	file_properties
 add
 	constraint FK_1602A36A foreign key (file_id) references files;
+
+create index file_versions__deleted on file_versions (deleted);
+
+create index file_versions__file on file_versions (file_id);
+
+alter table
+	file_versions
+add
+	constraint FK_5170269D foreign key (file_id) references files;
+
+create index authorization_expressions__deleted on authorization_expressions (deleted);
 
 create index authorization_permissions__deleted on authorization_permissions (deleted);
 

@@ -8,10 +8,10 @@ public abstract class EntityBase
 {
 	public virtual long ID { get; set; }
 
-	[UniqueKeys]
+	[UniqueIndexAttribute]
 	public virtual Guid GlobalID { get; set; } = Guid.NewGuid();
 
-	[Indexes]
+	[NormalIndexAttribute]
 	public virtual int Version { get; set; }
 
 	public virtual bool SyncForced { get; set; } = false;
@@ -22,7 +22,7 @@ public abstract class EntityBase
 	[StorageMethod(StorageMethods.Compact)]
 	public virtual Instant Updated { get; set; } = SystemClock.Instance.GetCurrentInstant();
 
-	[Indexes]
+	[NormalIndexAttribute]
 	[StorageMethod(StorageMethods.Compact)]
 	public virtual Instant? Deleted { get; set; }
 }

@@ -5,6 +5,6 @@ namespace No1.FaraBank.Api.Models.Security;
 
 public class AuthorizationPermissionEntity : EntityBase
 {
-	[UniqueKeys(nameof(Name))]
+	[UniqueIndexAttribute(nameof(Name))]
 	public virtual string Name { get; set; } = string.Empty;
 }

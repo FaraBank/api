@@ -5,6 +5,6 @@ namespace No1.FaraBank.Api.Models;
 
 public class FileContentEntity : EntityBase
 {
-	[Indexes]
+	[NormalIndexAttribute]
 	public virtual FileEntity File { get; set; } = null!;
 }

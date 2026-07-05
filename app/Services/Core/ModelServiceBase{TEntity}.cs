@@ -19,10 +19,6 @@ where TEntity : EntityBase
 			.ToListAsync(cancellationToken);
 	}
 
-	public async Task PersistAsync(TEntity item, CancellationToken cancellationToken = default) {
-		await session.SaveOrUpdateAsync(item, cancellationToken);
-	}
-
 	public async Task DeleteAsync(TEntity entity, CancellationToken cancellationToken = default) {
 		entity.Deleted = clock.Now();
 		await session.UpdateAsync(entity, cancellationToken);

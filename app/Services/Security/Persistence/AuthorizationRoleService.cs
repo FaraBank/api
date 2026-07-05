@@ -20,7 +20,7 @@ public class AuthorizationRoleService(NHibernate.ISession session, IClockContrac
 		}
 
 		current = new AuthorizationRoleEntity { Name = name };
-		await this.PersistAsync(current, cancellationToken);
+		await session.SaveOrUpdateAsync(current, cancellationToken);
 
 		return current;
 	}

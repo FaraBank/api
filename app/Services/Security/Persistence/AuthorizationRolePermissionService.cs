@@ -15,7 +15,7 @@ public class AuthorizationRolePermissionService(NHibernate.ISession session, ICl
 		}
 
 		current = new AuthorizationRolePermissionEntity { Role = role, Permission = permission };
-		await this.PersistAsync(current, cancellationToken);
+		await session.SaveOrUpdateAsync(current, cancellationToken);
 
 		return current;
 	}

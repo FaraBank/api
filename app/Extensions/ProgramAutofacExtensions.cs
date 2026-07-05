@@ -15,7 +15,7 @@ internal static class ProgramAutofacExtensions
 		builder.Host.ConfigureContainer<ContainerBuilder>(containerBuilder => {
 			var iConfigTypes = thisAssembly.GetTypes().Where(t => Implements<IConfig>(t)).ToArray();
 			foreach (var type in iConfigTypes) {
-				RegisterConfig(type, containerBuilder, builder.Configuration);
+				RegisterConfig(type, containerBuilder, builder);
 			}
 
 			containerBuilder.Register(_ => builder.Configuration.GetSection(nameof(OpenSearchConfig)).Get<OpenSearchConfig>()!).As<OpenSearchConfig>().SingleInstance();
@@ -25,8 +25,8 @@ internal static class ProgramAutofacExtensions
 		});
 	}
 
-	private static void RegisterConfig(Type t, ContainerBuilder containerBuilder, Microsoft.Extensions.Configuration.ConfigurationManager configuration) {
-		containerBuilder.Register(_ => configuration.GetSection(t.Name).Get(t) ?? throw new ConfigurationErrorsException($"Unable to load {t}")).As(t).SingleInstance();
+	private static void RegisterConfig(Type type, ContainerBuilder containerBuilder, WebApplicationBuilder builder) {
+		containerBuilder.Register(_ => builder.Configuration.GetSection(type.Name).Get(type) ?? throw new ConfigurationErrorsException($"Unable to load `{type}` from configuration. Environment: {builder.Environment.EnvironmentName}")).As(type).SingleInstance();
 	}
 
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S2629:Logging templates should be constant", Justification = "_")]

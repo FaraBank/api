@@ -1,6 +1,6 @@
 ﻿using No1.FaraBank.Api.Models;
 
-namespace No1.FaraBank.Api.Portables.Protected;
+namespace No1.FaraBank.Api.Portables;
 
 public record BankEnterpriseManagerPortable(long ID, Guid GlobalID, string Name, FileProtected? Logo)
 {

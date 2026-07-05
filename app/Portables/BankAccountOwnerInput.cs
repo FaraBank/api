@@ -1,7 +1,7 @@
 ﻿using No1.FaraBank.Api.Enums;
 using System.ComponentModel.DataAnnotations;
 
-namespace No1.FaraBank.Api.Portables.Public;
+namespace No1.FaraBank.Api.Portables;
 
 /// <summary>
 /// Used to create new Bank object.

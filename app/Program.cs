@@ -84,6 +84,7 @@ public class Program
 		builder.Services.AddAuthorization();
 
 		var app = builder.Build();
+		app.UseNHibernate();
 
 		await app.PersistSecurityMappings(securityMappingConfig);
 		app.UseSerilogRequestLogging();

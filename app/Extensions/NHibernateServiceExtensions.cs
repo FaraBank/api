@@ -44,7 +44,11 @@ public static class NHibernateServiceExtensions
 		return services;
 	}
 
-	public static Configuration NHibernateConfiguration(NHibernateExtendedConfig databaseConfig) {
+	public static void UseNHibernate(this WebApplication app) {
+		app.UseMiddleware<NHibernateWorkUnitMiddleware>();
+	}
+
+	private static Configuration NHibernateConfiguration(NHibernateExtendedConfig databaseConfig) {
 		var configuration = new Configuration();
 
 		// Base configuration
@@ -63,7 +67,7 @@ public static class NHibernateServiceExtensions
 		return fluentConfig.BuildConfiguration();
 	}
 
-	public static void AutoMapModel(MappingConfiguration m, string? mappingsExportFolder = null) {
+	private static void AutoMapModel(MappingConfiguration m, string? mappingsExportFolder = null) {
 		var autoPersistenceModel = AutoMap
 			.AssemblyOf<Program>()
 			.Where(t => t.Name.EndsWith("Entity"))

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using No1.FaraBank.Api.LocalOnly;
 using No1.FaraBank.Api.Services.Security.Authz;
-using No1.FaraBank.Api.Services.Security.RequirementHandlers;
+using No1.FaraBank.Api.Services.Security.Permission;
 using No1.SerilogTestSink;
 using System.Net;
 using test.Core;

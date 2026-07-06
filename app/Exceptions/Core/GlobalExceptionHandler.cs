@@ -37,7 +37,8 @@ public class GlobalExceptionHandler(
 				.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries)
 				.Select((value, index) => KeyValuePair.Create($"{index + 1:D3}", value))
 				.ToDictionary();
-			problemDetails.Extensions["exceptionType"] = exception.GetType().Name;
+			problemDetails.Extensions["exceptionType"] = exception.GetType().FriendlyName();
+			problemDetails.Extensions["exceptionMessage"] = exception.Message;
 		}
 
 		var problemDetailsContext = new ProblemDetailsContext {

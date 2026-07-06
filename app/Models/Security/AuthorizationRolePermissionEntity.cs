@@ -6,8 +6,8 @@ namespace No1.FaraBank.Api.Models.Security;
 public class AuthorizationRolePermissionEntity : EntityBase
 {
 	[UniqueIndexAttribute("RolePermission")]
-	public virtual AuthorizationRoleEntity Role { get; set; } = null!;
+	public virtual string Role { get; set; } = null!;
 
 	[UniqueIndexAttribute("RolePermission")]
-	public virtual AuthorizationPermissionEntity Permission { get; set; } = null!;
+	public virtual string Permission { get; set; } = null!;
 }

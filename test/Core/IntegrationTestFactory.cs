@@ -23,6 +23,7 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 			.WithCleanUp(true)
 			.WithNetwork(TestContainerNetwork)
 			.WithNetworkAliases("pg")
+			.WithCommand("-c", "log_statement=all", "-c", "log_destination=stderr", "-c", "logging_collector=off")
 			.Build();
 
 	private readonly KeycloakContainer kcContainer = new KeycloakBuilder($"quay.io/keycloak/keycloak:{EnvUtility.GetEnvFileKey("KC_VER")}")
@@ -66,6 +67,8 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 	protected override void ConfigureWebHost(IWebHostBuilder builder) {
 		ArgumentNullException.ThrowIfNull(builder);
 		builder.UseEnvironment("test");
+
+		Console.WriteLine($"PG is available at {this.dbContainer.GetConnectionString()}");
 
 		builder.UseSetting($"{nameof(NHibernateExtendedConfig)}:{nameof(NHibernateExtendedConfig.ConnectionString)}", this.dbContainer.GetConnectionString());
 

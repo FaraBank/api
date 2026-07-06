@@ -1,14 +1,14 @@
 ﻿namespace No1.FaraBank.Api.Enums;
 
-public enum StorageLocation
+public enum UploadedFileDownloadMode
 {
 	/// <summary>
 	/// .
 	/// </summary>
-	Secured,
+	DirectLink,
 
 	/// <summary>
 	/// .
 	/// </summary>
-	Direct,
+	Endpoint,
 }

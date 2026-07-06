@@ -195,56 +195,18 @@ create table file_versions (
 	primary key (id)
 );
 
-create table authorization_expressions (
-	id BIGINT default nextval('id') not null,
-	Version int4 not null,
-	created timestamp not null,
-	updated timestamp not null,
-	deleted timestamp,
-	experssion varchar(255) not null,
-	global_id uuid not null unique,
-	sync_forced boolean not null,
-	primary key (id)
-);
-
-create table authorization_permissions (
-	id BIGINT default nextval('id') not null,
-	Version int4 not null,
-	created timestamp not null,
-	updated timestamp not null,
-	deleted timestamp,
-	name varchar(255) not null,
-	global_id uuid not null unique,
-	sync_forced boolean not null,
-	primary key (id),
-	unique (name)
-);
-
-create table authorization_roles (
-	id BIGINT default nextval('id') not null,
-	Version int4 not null,
-	created timestamp not null,
-	updated timestamp not null,
-	deleted timestamp,
-	name varchar(255) not null,
-	global_id uuid not null unique,
-	sync_forced boolean not null,
-	primary key (id),
-	unique (name)
-);
-
 create table authorization_role_permissions (
 	id BIGINT default nextval('id') not null,
 	Version int4 not null,
 	created timestamp not null,
 	updated timestamp not null,
 	deleted timestamp,
-	role_id int8 not null,
-	permission_id int8 not null,
+	role varchar(255) not null,
+	permission varchar(255) not null,
 	global_id uuid not null unique,
 	sync_forced boolean not null,
 	primary key (id),
-	unique (role_id, permission_id)
+	unique (role, permission)
 );
 
 create index bank_accounts__deleted on bank_accounts (deleted);
@@ -339,20 +301,4 @@ alter table
 add
 	constraint FK_5170269D foreign key (file_id) references files;
 
-create index authorization_expressions__deleted on authorization_expressions (deleted);
-
-create index authorization_permissions__deleted on authorization_permissions (deleted);
-
-create index authorization_roles__deleted on authorization_roles (deleted);
-
 create index authorization_role_permissions__deleted on authorization_role_permissions (deleted);
-
-alter table
-	authorization_role_permissions
-add
-	constraint FK_B749DB76 foreign key (role_id) references authorization_roles;
-
-alter table
-	authorization_role_permissions
-add
-	constraint FK_8A65ECAA foreign key (permission_id) references authorization_permissions;

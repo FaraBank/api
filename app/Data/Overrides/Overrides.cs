@@ -20,9 +20,6 @@ public class Overrides :
 	IAutoMappingOverride<FilePropertyEntity>,
 	IAutoMappingOverride<FilePatternEntity>,
 	IAutoMappingOverride<FileVersionEntity>,
-	IAutoMappingOverride<AuthorizationPermissionEntity>,
-	IAutoMappingOverride<AuthorizationRoleEntity>,
-	IAutoMappingOverride<AuthorizationExpressionEntity>,
 	IAutoMappingOverride<AuthorizationRolePermissionEntity>
 {
 	void IAutoMappingOverride<BankAccountEntity>.Override(AutoMapping<BankAccountEntity> mapping) {
@@ -37,15 +34,7 @@ public class Overrides :
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
-	void IAutoMappingOverride<AuthorizationPermissionEntity>.Override(AutoMapping<AuthorizationPermissionEntity> mapping) {
-		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
-	}
-
 	void IAutoMappingOverride<AuthorizationRolePermissionEntity>.Override(AutoMapping<AuthorizationRolePermissionEntity> mapping) {
-		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
-	}
-
-	void IAutoMappingOverride<AuthorizationRoleEntity>.Override(AutoMapping<AuthorizationRoleEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
@@ -78,10 +67,6 @@ public class Overrides :
 	}
 
 	void IAutoMappingOverride<FileVersionEntity>.Override(AutoMapping<FileVersionEntity> mapping) {
-		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
-	}
-
-	void IAutoMappingOverride<AuthorizationExpressionEntity>.Override(AutoMapping<AuthorizationExpressionEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 }

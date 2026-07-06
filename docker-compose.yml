@@ -1,4 +1,87 @@
 services:
+  api:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    container_name: fb__api
+    restart: always
+    ports:
+      - "10000:8080"
+    depends_on:
+      pgdb:
+        condition: service_healthy
+      os:
+        condition: service_healthy
+      kc:
+        condition: service_healthy
+    environment:
+      - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PGDB_FB_DML_API_PWD}
+      - OAuth2Config__PublicUrl=http://localhost:9999/realms/fb
+      - OAuth2Config__PrivateUrl=http://kc:8080/realms/fb
+      - OAuth2Config__HealthUrl=http://kc:8080/health/ready
+      - ASPNETCORE_ENVIRONMENT=DockerDevelopment
+
+      # -----------------------------
+      # OpenSearch settings
+      # -----------------------------
+      - OpenSearchConfig__HealthUrl=https://os:9200/_cluster/health
+
+      # -----------------------------
+      # OpenSearch / Serilog settings
+      # -----------------------------
+      - Serilog__WriteTo__1__Name=OpenSearch
+      - Serilog__WriteTo__1__Args__nodeUris=https://os:9200
+      - Serilog__WriteTo__1__Args__indexFormat=fb-api-logs-{0:yyyy.MM.dd}
+      - Serilog__WriteTo__1__Args__emitEventFailure=WriteToSelfLog
+      - Serilog__WriteTo__1__Args__autoRegisterTemplate=true
+      - "Serilog__WriteTo__1__Args__connection=No1.OpenSearchCommons.OpenSearchClientCertificateHttpConnection, No1.OpenSearchCommons"
+
+      # Storage
+      - StorageConfig__ServiceUrl=http://fb-sw-s3:8333
+      - StorageConfig__AccessKey=FILE_S3_KEY
+      - StorageConfig__SecretKey=SECRET33
+    volumes:
+      - ./dc/os/.tls/root-ca.pem:/usr/share/opensearch/config/root-ca.pem
+      - ./dc/os/.tls/client.pem:/usr/share/opensearch/config/client.pem
+      - ./dc/os/.tls/client-key.pem:/usr/share/opensearch/config/client-key.pem
+      - ./dc/ap/.files/secured:/host/files/secured/
+      - ./dc/ap/.files/direct:/host/files/direct/
+
+  sw-mt:
+    image: chrislusf/seaweedfs:latest
+    container_name: fb__sw_master
+    hostname: fb-sw-master
+    command: master
+
+  sw-vl:
+    image: chrislusf/seaweedfs:latest
+    container_name: fb__sw_volume
+    hostname: fb-sw-volume
+    command: volume -mserver=sw-mt:9333 -dir=/data
+    depends_on:
+      - sw-mt
+    volumes:
+      - sw_vl:/data
+
+  sw-fl:
+    image: chrislusf/seaweedfs:latest
+    container_name: fb__sw_filer
+    hostname: fb-sw-filer
+    command: filer -master=sw-mt:9333
+    depends_on:
+      - sw-mt
+
+  sw-s3:
+    image: chrislusf/seaweedfs:latest
+    container_name: fb__sw_s3
+    hostname: fb-sw-s3
+    command: s3 -filer=sw-fl:8888
+    environment:
+    - AWS_ACCESS_KEY_ID=FILE_S3_KEY
+    - AWS_SECRET_ACCESS_KEY=SECRET33
+    depends_on:
+      - sw-fl
+
   pgdb:
     image: postgres:${PG_DB_VER}
     container_name: fb__pgdb
@@ -25,7 +108,7 @@ services:
     ports:
       - "9998:80"
     depends_on:
-      pgdb: 
+      pgdb:
         condition: service_healthy
     environment:
       - PGADMIN_DEFAULT_EMAIL=pg@fb.ir
@@ -36,7 +119,7 @@ services:
       - ./dc/pg/srv.json:/tmp/servers.template.json:ro
       - ./dc/pg/srv.sh:/srv.sh:ro
     entrypoint: ["/bin/sh", "/srv.sh"]
-  
+
   flyway:
     image: flyway/flyway:${FL_WY_VER}
     container_name: fb__fwy
@@ -83,7 +166,11 @@ services:
         condition: service_healthy
     healthcheck:
       #test: ["CMD", "curl", "-fsS", "http://localhost:8080/health/ready"]
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080;echo -e 'GET /health/ready HTTP/1.1\r\nhost: http://localhost\r\nConnection: close\r\n\r\n' >&3;if [ $? -eq 0 ]; then echo 'Healthcheck Successful';exit 0;else echo 'Healthcheck Failed';exit 1;fi;"]
+      test:
+        [
+          "CMD-SHELL",
+          "exec 3<>/dev/tcp/127.0.0.1/8080;echo -e 'GET /health/ready HTTP/1.1\r\nhost: http://localhost\r\nConnection: close\r\n\r\n' >&3;if [ $? -eq 0 ]; then echo 'Healthcheck Successful';exit 0;else echo 'Healthcheck Failed';exit 1;fi;",
+        ]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -124,7 +211,15 @@ services:
       - ./dc/os/.tls/node1.pem:/usr/share/opensearch/config/node1.pem
       - ./dc/os/.tls/node1-key.pem:/usr/share/opensearch/config/node1-key.pem
     healthcheck:
-      test: ["CMD", "curl", "-u", "admin:${OPENSEARCH_INITIAL_ADMIN_PASSWORD}", "-k", "https://localhost:9200"]
+      test:
+        [
+          "CMD",
+          "curl",
+          "-u",
+          "admin:${OPENSEARCH_INITIAL_ADMIN_PASSWORD}",
+          "-k",
+          "https://localhost:9200",
+        ]
       interval: 30s
       timeout: 10s
       retries: 12
@@ -163,49 +258,6 @@ services:
     volumes:
       - hc_vl:/config
 
-  api:
-    build:
-      context: .
-      dockerfile: app/Dockerfile
-    container_name: fb__api
-    restart: always
-    ports:
-      - "10000:8080"
-    depends_on:
-      pgdb: 
-        condition: service_healthy
-      os:
-        condition: service_healthy
-      kc:
-        condition: service_healthy
-    environment:
-      - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PGDB_FB_DML_API_PWD}
-      - OAuth2Config__PublicUrl=http://localhost:9999/realms/fb
-      - OAuth2Config__PrivateUrl=http://kc:8080/realms/fb
-      - OAuth2Config__HealthUrl=http://kc:8080/health/ready
-      - ASPNETCORE_ENVIRONMENT=DockerDevelopment
-
-      # -----------------------------
-      # OpenSearch settings
-      # -----------------------------
-      - OpenSearchConfig__HealthUrl=https://os:9200/_cluster/health
-
-      # -----------------------------
-      # OpenSearch / Serilog settings
-      # -----------------------------
-      - Serilog__WriteTo__1__Name=OpenSearch
-      - Serilog__WriteTo__1__Args__nodeUris=https://os:9200
-      - Serilog__WriteTo__1__Args__indexFormat=fb-api-logs-{0:yyyy.MM.dd}
-      - Serilog__WriteTo__1__Args__emitEventFailure=WriteToSelfLog
-      - Serilog__WriteTo__1__Args__autoRegisterTemplate=true
-      - "Serilog__WriteTo__1__Args__connection=No1.OpenSearchCommons.OpenSearchClientCertificateHttpConnection, No1.OpenSearchCommons"
-    volumes:
-      - ./dc/os/.tls/root-ca.pem:/usr/share/opensearch/config/root-ca.pem
-      - ./dc/os/.tls/client.pem:/usr/share/opensearch/config/client.pem
-      - ./dc/os/.tls/client-key.pem:/usr/share/opensearch/config/client-key.pem
-      - ./dc/ap/.files/secured:/host/files/secured/
-      - ./dc/ap/.files/direct:/host/files/direct/
-
 volumes:
   pg_vl:
     name: fb__pg_vl
@@ -213,6 +265,8 @@ volumes:
     name: fb__os_vl
   hc_vl:
     name: fb__hc_vl
+  sw_vl:
+    name: fb__sw_vl
 networks:
   default:
     name: fb__net

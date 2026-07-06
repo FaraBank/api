@@ -48,6 +48,8 @@ public class Program
 		var swaggerConfig = configuration.GetNeededConfig<SwaggerConfig>();
 		var securityMappingConfig = configuration.GetNeededConfig<SecurityMappingConfig>();
 
+		builder.EnableStorage();
+
 		builder.RegisterOpenSearchCertificateSignedHttpClient();
 
 		// Health check.
@@ -101,6 +103,7 @@ public class Program
 		app.UseHttpsRedirection();
 		app.MapControllers();
 		app.UseHealth();
+		await app.UseStorage();
 
 		await app.RunAsync();
 	}

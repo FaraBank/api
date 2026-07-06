@@ -8,8 +8,6 @@ public class FileVersionEntity : EntityBase
 	[NormalIndex]
 	public virtual FileEntity File { get; set; } = null!;
 
-	public virtual string PhysicalPath { get; set; } = null!;
-
 	public virtual string Extension { get; set; } = string.Empty;
 
 	public virtual string MimeType { get; set; } = string.Empty;

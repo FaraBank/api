@@ -1,8 +1,8 @@
-﻿using NHibernate.Linq;
-using No1.Commons.Exceptions;
+﻿using Amazon.S3;
+using Amazon.S3.Model;
+using NHibernate.Linq;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
-using No1.FaraBank.Api.Enums;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Models.Core;
@@ -11,7 +11,7 @@ using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Services.Impl;
 
-public class FileService(FileStortageConfig fileStortageConfig, IFilePatternContract patternProvider, ILoggedInUserContract loggedInUserProvider, NHibernate.ISession session, IClockContract clock) : ModelServiceBase<FileEntity>(session, clock), IFileContract
+public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatternContract patternProvider, ILoggedInUserContract loggedInUserProvider, NHibernate.ISession session, IClockContract clock) : ModelServiceBase<FileEntity>(session, clock), IFileContract
 {
 	async Task<FileProtected?> IFileContract.ProtectedUploadAsync(FileUploadProtectedParam input, CancellationToken cancellationToken) {
 		var fileEntity = await this.UploadFile(input.GlobalID, input.PatternKey, input.EntityGlobalID, input.File, () => this.GetByGlobalIdAsync(input.GlobalID!.Value, cancellationToken), cancellationToken);
@@ -26,14 +26,6 @@ public class FileService(FileStortageConfig fileStortageConfig, IFilePatternCont
 		var fileEntity = await this.UploadFile(input.GlobalID, input.PatternKey, input.EntityGlobalID, input.File, () => this.GetByGlobalIdAndOwnerIdAsync(input.GlobalID!.Value, input.OwnerGlobalID!.Value, cancellationToken), cancellationToken);
 
 		return FilePublic.Create(fileEntity);
-	}
-
-	private static string StorageBasePath(StorageLocation storageLocation, FileStortageConfig fileStortageConfig) {
-		return storageLocation switch {
-			StorageLocation.Secured => fileStortageConfig.SecuredDownloadFilesPhysicalLocation,
-			StorageLocation.Direct => fileStortageConfig.DirectDownloadFilesPhysicalLocation,
-			_ => throw new UnsupportedEnumException<StorageLocation>(storageLocation),
-		};
 	}
 
 	private async Task<FileEntity> UploadFile(Guid? globalId, string patternKey, Guid entityGlobalId, IFormFile file, Func<Task<FileEntity?>> currentFileLoader, CancellationToken cancellationToken) {
@@ -58,15 +50,6 @@ public class FileService(FileStortageConfig fileStortageConfig, IFilePatternCont
 			? (await currentFileLoader()) ?? throw new EntityNotFoundGenericException<FileEntity>(globalId.Value)
 			: new FileEntity() { Created = clock.Now() };
 
-		var pathParts = new List<int>(10);
-		var hashCode = Math.Abs(current.GlobalID.GetHashCode());
-		while (hashCode > 0) {
-			pathParts.Add(hashCode % 10);
-			hashCode /= 10;
-		}
-
-		var pathId = string.Join("/", pathParts);
-
 		current.DirectDownloadAllowed = false;
 		current.DownloadsCount = 0;
 		current.EntityGlobalID = entityGlobalId;
@@ -84,16 +67,17 @@ public class FileService(FileStortageConfig fileStortageConfig, IFilePatternCont
 			Extension = extension,
 			MimeType = file.ContentType,
 		};
-		version.PhysicalPath = $"{StorageBasePath(pattern.StorageLocation, fileStortageConfig)}/{Math.Abs(pattern.EntityType.Name.GetHashCode())}/{pathId}/{entityGlobalId}-{pattern.PropertName}-{version.GlobalID}{extension}";
 		current.FileVersion = version;
-
-		var path = NullExpressionException.Exec(() => Path.GetDirectoryName(version.PhysicalPath));
-		Directory.CreateDirectory(path);
-		await using var stream = new FileStream(version.PhysicalPath, FileMode.Create);
-		await file.CopyToAsync(stream, cancellationToken);
 
 		await session.SaveOrUpdateAsync(current, cancellationToken);
 		await session.SaveOrUpdateAsync(version, cancellationToken);
+
+		await using var uploadedFileStream = file.OpenReadStream();
+
+		await s3.PutObjectAsync(
+			new PutObjectRequest { BucketName = stortageConfig.BucketName, Key = version.GlobalID.ToString(), InputStream = uploadedFileStream, ContentType = file.ContentType, },
+			cancellationToken
+		);
 
 		return current;
 	}

@@ -16,10 +16,10 @@ public class AuthorizationTests
 	private readonly IntegrationTestFactory factory;
 
 	public AuthorizationTests(IntegrationTestFactory factory) {
-		this.factory = factory;
 		ArgumentNullException.ThrowIfNull(factory);
-		TestSerilogSink.LogEvents.Clear();
+		this.factory = factory;
 		this.client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		TestSerilogSink.LogEvents.Clear();
 	}
 
 	[Fact]

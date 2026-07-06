@@ -187,7 +187,6 @@ create table file_versions (
 	updated timestamp not null,
 	deleted timestamp,
 	file_id int8 not null,
-	physical_path varchar(255) not null,
 	extension varchar(255) not null,
 	mime_type varchar(255) not null,
 	bytes_count int8 not null,

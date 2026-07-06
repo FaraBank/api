@@ -8,11 +8,13 @@ namespace No1.FaraBank.Api.Services.Impl;
 
 public class BankEnterpriseService(NHibernate.ISession session, IClockContract clock) : ModelServiceBase<BankEnterpriseEntity>(session, clock), IBankEnterpriseContract
 {
-	Task<Paged<BankEnterpriseManagerPortable>> IBankEnterpriseContract.PagedAsync(Pagination<BankEnterpriseEntity> pagination, CancellationToken cancellationToken) {
+	Task<Paged<BankEnterpriseProtectedPortable>> IBankEnterpriseContract.PagedAsync(Pagination<BankEnterpriseEntity> pagination, CancellationToken cancellationToken) {
 		throw new NotImplementedException();
 	}
 
-	Task<BankEnterpriseManagerPortable> IBankEnterpriseContract.PersistAsync(BankEnterpriseManagerInput input, CancellationToken cancellationToken) {
-		throw new NotImplementedException();
+	async Task<BankEnterpriseProtectedPortable> IBankEnterpriseContract.PersistAsync(BankEnterpriseProtectedParam input, CancellationToken cancellationToken) {
+		var enterprise = new BankEnterpriseEntity() { Name = input.Name, };
+		await session.SaveOrUpdateAsync(enterprise, cancellationToken);
+		return BankEnterpriseProtectedPortable.Create(enterprise);
 	}
 }

@@ -56,19 +56,19 @@ public partial class TestController(ILogger<TestController> logger, IClockContra
 	}
 
 	[HttpGet(nameof(NotExistedPermissionNeeded))]
-	[AuthorizationPermission("Resource.Public.Read")]
+	[AuthorizationPermission("Public.Resource.Read")]
 	public Task NotExistedPermissionNeeded() {
 		return Task.CompletedTask;
 	}
 
 	[HttpGet(nameof(ProtectedPermissionNeeded))]
-	[AuthorizationPermission("BankEnterprise.Protected.Read")]
+	[AuthorizationPermission("Protected.BankEnterprise.Read")]
 	public Task ProtectedPermissionNeeded() {
 		return Task.CompletedTask;
 	}
 
 	[HttpGet(nameof(EvenIdNeeded))]
-	[AuthorizationPermission("BankEnterprise.Protected.Read")]
+	[AuthorizationPermission("Protected.BankEnterprise.Read")]
 	[AuthorizationExpression("$id % 2 == 0")]
 	public Task EvenIdNeeded(int id) {
 		return Task.CompletedTask;

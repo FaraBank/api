@@ -18,7 +18,6 @@ public class Overrides :
 	IAutoMappingOverride<BankEnterpriseEntity>,
 	IAutoMappingOverride<FileEntity>,
 	IAutoMappingOverride<FilePropertyEntity>,
-	IAutoMappingOverride<FileContentEntity>,
 	IAutoMappingOverride<FilePatternEntity>,
 	IAutoMappingOverride<FileVersionEntity>,
 	IAutoMappingOverride<AuthorizationPermissionEntity>,
@@ -71,10 +70,6 @@ public class Overrides :
 	}
 
 	void IAutoMappingOverride<FilePropertyEntity>.Override(AutoMapping<FilePropertyEntity> mapping) {
-		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
-	}
-
-	void IAutoMappingOverride<FileContentEntity>.Override(AutoMapping<FileContentEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 

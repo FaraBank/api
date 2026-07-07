@@ -6,7 +6,7 @@ using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Services.Security.Persistence;
 
-public class AuthorizationRolePermissionService(NHibernate.ISession session, IClockContract clock) : ModelServiceBase<AuthorizationRolePermissionEntity>(session, clock), IAuthorizationRolePermissionContract
+public class AuthorizationRolePermissionService(ILogger<AuthorizationRolePermissionService> logger, NHibernate.ISession session, IClockContract clock) : ModelServiceBase<AuthorizationRolePermissionEntity>(session, clock), IAuthorizationRolePermissionContract
 {
 	async Task<AuthorizationRolePermissionEntity> IAuthorizationRolePermissionContract.EnsureCreatedAsync(string role, string permission, CancellationToken cancellationToken) {
 		var current = await session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Deleted == null && x.Role == role && x.Permission == permission).FirstOrDefaultAsync(cancellationToken);
@@ -21,7 +21,6 @@ public class AuthorizationRolePermissionService(NHibernate.ISession session, ICl
 	}
 
 	async Task<Dictionary<string, string[]>> IAuthorizationRolePermissionContract.PermissionsRolesAsync(CancellationToken cancellationToken) {
-		Console.WriteLine($"PermissionsRolesAsync: session id: {session}");
 		return (await session.Query<AuthorizationRolePermissionEntity>().Select(x => new KeyValuePair<string, string>(x.Permission, x.Role)).ToListAsync(cancellationToken)).GroupBy(x => x.Key).ToDictionary(x => x.Key, x => x.Select(y => y.Value).ToArray());
 	}
 }

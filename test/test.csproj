@@ -76,10 +76,6 @@
 	<ItemGroup>
 		<Using Include="Xunit" />
 	</ItemGroup>
-
-	<ItemGroup>
-	  <Folder Include="IntegrationTests\" />
-	</ItemGroup>
 	<!-- Git hooks: skip in CI/Docker (no .git / not wanted in images). Local dev: run restore from
 	repo root so dotnet-tools.json is found. -->
 	<Target Name="InstallHusky" AfterTargets="Restore" Condition="'$(HUSKY)' != '0' AND '$(CI)' != 'true'">

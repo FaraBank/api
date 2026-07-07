@@ -6,7 +6,7 @@ using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Services.Security.Persistence;
 
-public class AuthorizationRolePermissionService(ILogger<AuthorizationRolePermissionService> logger, NHibernate.ISession session, IClockContract clock) : ModelServiceBase<AuthorizationRolePermissionEntity>(session, clock), IAuthorizationRolePermissionContract
+public class AuthorizationRolePermissionService(NHibernate.ISession session, IClockContract clock) : ModelServiceBase<AuthorizationRolePermissionEntity>(session, clock), IAuthorizationRolePermissionContract
 {
 	async Task<AuthorizationRolePermissionEntity> IAuthorizationRolePermissionContract.EnsureCreatedAsync(string role, string permission, CancellationToken cancellationToken) {
 		var current = await session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Deleted == null && x.Role == role && x.Permission == permission).FirstOrDefaultAsync(cancellationToken);

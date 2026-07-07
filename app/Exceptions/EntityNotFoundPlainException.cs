@@ -3,6 +3,6 @@ using System.Net;
 
 namespace No1.FaraBank.Api.Exceptions;
 
-public class EntityNotFoundPlainException(Type entityType, Guid entityGlobalId) : HttpExceptionBase(HttpStatusCode.NotFound, $"Entity {entityType.Name} with id `{entityGlobalId}` not found.")
+public class EntityNotFoundPlainException(Type entityType, Guid entityGlobalId) : HttpExceptionBase(HttpStatusCode.BadRequest, $"Entity {entityType.Name} with id `{entityGlobalId}` not found.")
 {
 }

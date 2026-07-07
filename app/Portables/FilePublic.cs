@@ -11,8 +11,7 @@ public record FilePublic(
 	string Description,
 	Guid UploaderID,
 	long DownloadsCount,
-	Instant? LastDownloaded,
-	IEnumerable<FilePropertyPublic> Properties
+	Instant? LastDownloaded
 )
 {
 	public static FilePublic Create(FileEntity file) {
@@ -24,8 +23,7 @@ public record FilePublic(
 			file.Description,
 			file.UploaderID,
 			file.DownloadsCount,
-			file.LastDownloaded,
-			file.Properties.Select(FilePropertyPublic.Create)
+			file.LastDownloaded
 		);
 	}
 }

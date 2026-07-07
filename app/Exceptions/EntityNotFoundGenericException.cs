@@ -19,6 +19,6 @@ public class EntityNotFoundGenericException<TEntity> : HttpExceptionBase
 	public EntityNotFoundGenericException(long id, Guid ownerGlobalId) : base(HttpStatusCode.BadRequest, $"Entity of type {typeof(TEntity).Name} with ID: {id} belongging to {ownerGlobalId} could not be found.") {
 	}
 
-	public EntityNotFoundGenericException(Expression<Func<TEntity, object>> property, object value) : base(HttpStatusCode.BadRequest, $"Entity of type {typeof(TEntity).Name} with property {property.Name} `{value}` could not be found.") {
+	public EntityNotFoundGenericException(Expression<Func<TEntity, object>> property, object value) : base(HttpStatusCode.BadRequest, $"Entity of type {typeof(TEntity).Name} with property {ExpressionUtility.GetPropertyPath(property)} `{value}` could not be found.") {
 	}
 }

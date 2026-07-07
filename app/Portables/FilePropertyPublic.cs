@@ -7,7 +7,7 @@ public record FilePropertyPublic(
 	string Value
 )
 {
-	public static FilePropertyPublic Create(FilePropertyEntity property) {
+	public static FilePropertyPublic Create(FileVersionPropertyEntity property) {
 		return new FilePropertyPublic(
 			property.Key,
 			property.Value

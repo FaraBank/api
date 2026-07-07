@@ -4,6 +4,8 @@ using NodaTime;
 namespace No1.FaraBank.Api.Portables;
 
 public record FileProtected(
+	long ID,
+	Guid GlobalID,
 	string PatternKey,
 	Guid EntityGlobalID,
 	string FileName,
@@ -13,11 +15,13 @@ public record FileProtected(
 	Guid UploaderID,
 	long DownloadsCount,
 	Instant? LastDownloaded,
-	IEnumerable<FilePropertyProtected> Properties
+	IEnumerable<FileVersionProtected> Versions
 )
 {
 	public static FileProtected Create(FileEntity file) {
 		return new FileProtected(
+			file.ID,
+			file.GlobalID,
 			file.Pattern.Key,
 			file.EntityGlobalID,
 			file.FileName,
@@ -27,7 +31,7 @@ public record FileProtected(
 			file.UploaderID,
 			file.DownloadsCount,
 			file.LastDownloaded,
-			file.Properties.Select(FilePropertyProtected.Create)
+			file.Versions.Select(FileVersionProtected.Create)
 		);
 	}
 }

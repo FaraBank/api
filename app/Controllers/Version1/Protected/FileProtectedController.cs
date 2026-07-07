@@ -13,8 +13,8 @@ public class FileProtectedController(IFileContract fileProvider) : ControllerBas
 	[HttpPost]
 	[Consumes("multipart/form-data")]
 	[RequestSizeLimit(1024 * 1024 * 10)]
-	[AuthorizationPermission("Protected.File.Write")]
-	public async Task<FileProtected?> Persist([FromForm] FileUploadProtectedParam input) {
+	[AuthorizationPermission("Protected.File.Upload")]
+	public async Task<FileProtected?> Upload([FromForm] FileUploadProtectedParam input) {
 		return await fileProvider.ProtectedUploadAsync(input);
 	}
 }

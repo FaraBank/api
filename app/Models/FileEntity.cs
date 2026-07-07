@@ -31,5 +31,5 @@ public class FileEntity : EntityBase
 
 	public virtual Instant? LastDownloaded { get; set; }
 
-	public virtual IList<FilePropertyEntity> Properties { get; set; } = [];
+	public virtual IList<FileVersionEntity> Versions { get; set; } = [];
 }

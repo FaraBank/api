@@ -3,13 +3,13 @@ using No1.FaraBank.Api.Models.Core;
 
 namespace No1.FaraBank.Api.Models;
 
-public class FilePropertyEntity : EntityBase
+public class FileVersionPropertyEntity : EntityBase
 {
 	[NormalIndexAttribute]
-	[UniqueIndexAttribute(nameof(File) + nameof(Key))]
-	public virtual FileEntity File { get; set; } = null!;
+	[UniqueIndexAttribute(nameof(FileVersion) + nameof(Key))]
+	public virtual FileVersionEntity FileVersion { get; set; } = null!;
 
-	[UniqueIndexAttribute(nameof(File) + nameof(Key))]
+	[UniqueIndexAttribute(nameof(FileVersion) + nameof(Key))]
 	public virtual string Key { get; set; } = string.Empty;
 
 	public virtual string Value { get; set; } = string.Empty;

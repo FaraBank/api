@@ -2,8 +2,9 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using NHibernate;
 using NHibernate.Linq;
+using No1.Commons.Exceptions;
+using No1.Commons.Utility;
 using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Enums;
 using No1.FaraBank.Api.LocalOnly;
@@ -26,7 +27,7 @@ public class FilePatternProtectedControllerPersistEndpointTests(IntegrationTestF
 
 	private readonly JsonSerializerOptions jsonOptions = factory.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Mvc.JsonOptions>>().Value.JsonSerializerOptions;
 
-	private readonly ISession session = factory.Services.GetRequiredService<ISession>();
+	private readonly NHibernate.ISession session = factory.Services.GetRequiredService<NHibernate.ISession>();
 
 	public async Task InitializeAsync() {
 		this.session.Clear();
@@ -82,7 +83,7 @@ public class FilePatternProtectedControllerPersistEndpointTests(IntegrationTestF
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions);
+		var result = ExceptionUtility.TryCatch(() => NullExpressionException.Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);

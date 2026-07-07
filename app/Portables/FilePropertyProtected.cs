@@ -7,7 +7,7 @@ public record FilePropertyProtected(
 	string Value
 )
 {
-	public static FilePropertyProtected Create(FilePropertyEntity property) {
+	public static FilePropertyProtected Create(FileVersionPropertyEntity property) {
 		return new FilePropertyProtected(
 			property.Key,
 			property.Value

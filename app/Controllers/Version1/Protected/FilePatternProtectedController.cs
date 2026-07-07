@@ -15,4 +15,10 @@ public class FilePatternProtectedController(IFilePatternContract patternProvider
 	public async Task<FilePatternProtectedPortable?> Persist(FilePatternProtectedParam input) {
 		return await patternProvider.PersistAsync(input);
 	}
+
+	[HttpGet]
+	[AuthorizationPermission("Protected.FilePattern.Read")]
+	public async Task<FilePatternProtectedPortable?> List(FilePatternProtectedParam input) {
+		return await patternProvider.PersistAsync(input);
+	}
 }

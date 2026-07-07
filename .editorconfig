@@ -17,6 +17,7 @@ max_line_length = 200
 [*.cs]
 csharp_place_constructor_initializer_on_same_line = true
 dotnet_diagnostic.CA2007.severity = none
+dotnet_diagnostic.SA1101.severity = none
 dotnet_diagnostic.SA1009.severity = none
 dotnet_diagnostic.SA1111.severity = none
 dotnet_diagnostic.S6964.severity = none

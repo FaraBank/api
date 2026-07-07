@@ -13,4 +13,8 @@ public class FileVersionEntity : EntityBase
 	public virtual string MimeType { get; set; } = string.Empty;
 
 	public virtual long BytesCount { get; set; }
+
+	public virtual string SHA512 { get; set; } = string.Empty;
+
+	public virtual IList<FileVersionPropertyEntity> Properties { get; set; } = [];
 }

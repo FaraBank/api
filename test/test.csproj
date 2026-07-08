@@ -22,6 +22,10 @@
 		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 	</PropertyGroup>
+
+	<ItemGroup>
+	  <EmbeddedResource Include="..\..\Graphix\Logo\Purple\farabank_logo_512.png" Link="Tests\farabank_logo_512.png" />
+	</ItemGroup>
 	
 	<ItemGroup>
 		<!-- Microsoft Code Analysis -->

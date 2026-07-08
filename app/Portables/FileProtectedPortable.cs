@@ -3,7 +3,7 @@ using NodaTime;
 
 namespace No1.FaraBank.Api.Portables;
 
-public record FileProtected(
+public record FileProtectedPortable(
 	long ID,
 	Guid GlobalID,
 	string PatternKey,
@@ -18,8 +18,8 @@ public record FileProtected(
 	IEnumerable<FileVersionProtected> Versions
 )
 {
-	public static FileProtected Create(FileEntity file) {
-		return new FileProtected(
+	public static FileProtectedPortable Create(FileEntity file) {
+		return new FileProtectedPortable(
 			file.ID,
 			file.GlobalID,
 			file.Pattern.Key,

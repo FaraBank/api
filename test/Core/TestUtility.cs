@@ -16,4 +16,10 @@ internal static class TestUtility
 		var = val;
 		return val;
 	}
+
+	public static T Out<T>(out T var, T val)
+	where T : notnull {
+		var = val;
+		return val;
+	}
 }

@@ -13,10 +13,10 @@ namespace No1.FaraBank.Api.Services.Impl;
 
 public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatternContract patternProvider, ILoggedInUserContract loggedInUserProvider, NHibernate.ISession session, IClockContract clock) : ModelServiceBase<FileEntity>(session, clock), IFileContract
 {
-	async Task<FileProtected?> IFileContract.ProtectedUploadAsync(FileUploadProtectedParam input, CancellationToken cancellationToken) {
+	async Task<FileProtectedPortable?> IFileContract.ProtectedUploadAsync(FileUploadProtectedParam input, CancellationToken cancellationToken) {
 		var fileEntity = await this.UploadFile(input.GlobalID, input.PatternKey, input.EntityGlobalID, input.File, () => this.GetByGlobalIdAsync(input.GlobalID!.Value, cancellationToken), cancellationToken);
 
-		return FileProtected.Create(fileEntity);
+		return FileProtectedPortable.Create(fileEntity);
 	}
 
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1871:Do not pass a nullable struct to 'ArgumentNullException.ThrowIfNull'", Justification = "_")]
@@ -31,10 +31,12 @@ public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatter
 	private async Task<FileEntity> UploadFile(Guid? globalId, string patternKey, Guid entityGlobalId, IFormFile file, Func<Task<FileEntity?>> currentFileLoader, CancellationToken cancellationToken) {
 		var pattern = await patternProvider.GetByKeyAsync(patternKey, cancellationToken) ?? throw new EntityNotFoundGenericException<FilePatternEntity>(x => x.Key, patternKey);
 
-		_ = await session.CreateCriteria(pattern.EntityType).Add(NHibernate.Criterion.Restrictions.Eq(nameof(EntityBase.GlobalID), entityGlobalId)).UniqueResultAsync(cancellationToken) ?? throw new EntityNotFoundPlainException(pattern.EntityType, entityGlobalId);
+		if (file.Length <= 0) {
+			throw new EmptyFileUploadedException();
+		}
 
-		if (await this.CurrentUploadedFileID(globalId, pattern, entityGlobalId, cancellationToken) is Guid currentFileId && currentFileId != Guid.Empty) {
-			throw new FileAlreadyUploadedException(pattern, entityGlobalId, currentFileId);
+		if (pattern.MaxLength < file.Length) {
+			throw new BigFileUploadedException(file.Length, pattern.MaxLength);
 		}
 
 		string extension = Path.GetExtension(file.FileName).ToLowerInvariant();
@@ -44,6 +46,13 @@ public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatter
 
 		if (!pattern.Extensions.ToLowerInvariant().Split("|").Contains(extension.Trim('.'))) {
 			throw new UnsupportedFileException(extension, pattern.Extensions);
+		}
+
+		_ = await session.CreateCriteria(pattern.EntityType).Add(NHibernate.Criterion.Restrictions.Eq(nameof(EntityBase.GlobalID), entityGlobalId)).UniqueResultAsync(cancellationToken)
+		?? throw new EntityNotFoundPlainException(pattern.EntityType, entityGlobalId);
+
+		if (await this.CurrentUploadedFileID(pattern, entityGlobalId, cancellationToken) is FileEntity currentFile && currentFile.GlobalID != globalId) {
+			throw new FileAlreadyUploadedException(pattern, entityGlobalId, currentFile.GlobalID);
 		}
 
 		var current = globalId.HasValue
@@ -67,7 +76,8 @@ public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatter
 			Extension = extension,
 			MimeType = file.ContentType,
 		};
-		current.FileVersion = version;
+		current.TheFileVersionGlobalID = version.GlobalID;
+		current.Versions.Add(version);
 
 		await session.SaveOrUpdateAsync(current, cancellationToken);
 		await session.SaveOrUpdateAsync(version, cancellationToken);
@@ -86,7 +96,8 @@ public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatter
 		return await session.Query<FileEntity>().Where(x => x.Deleted == null && x.GlobalID == fileGlobalId && x.OwnerGlobalID == ownerGlobalId).SingleOrDefaultAsync(cancellationToken);
 	}
 
-	private async Task<Guid?> CurrentUploadedFileID(Guid? fileGlobalId, FilePatternEntity pattern, Guid entityGlobalId, CancellationToken cancellationToken = default) {
-		return await session.Query<FileEntity>().Where(x => x.Deleted == null && x.GlobalID != fileGlobalId && x.Pattern == pattern && x.EntityGlobalID == entityGlobalId).Select(x => x.GlobalID).SingleOrDefaultAsync(cancellationToken);
+	private async Task<FileEntity> CurrentUploadedFileID(FilePatternEntity pattern, Guid entityGlobalId, CancellationToken cancellationToken = default) {
+		var current = await session.Query<FileEntity>().Where(x => x.Deleted == null && x.Pattern == pattern && x.EntityGlobalID == entityGlobalId).SingleOrDefaultAsync(cancellationToken);
+		return current;
 	}
 }

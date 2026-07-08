@@ -12,10 +12,16 @@ public record TestFile(byte[] Content, string FileName, string MimeType) : IForm
 
 	public static readonly TestFile SampleExtlessFile = new("Something", "Sample", "text/plain");
 
-	public static readonly Lazy<TestFile> SampleImageFile = new(() => new(
-		new StreamReader(typeof(TestFile).Assembly.GetManifestResourceStream("test.Tests.farabank_logo_512.png")!).ReadToEnd(),
-		"farabank_logo_512.png",
+	public static readonly Lazy<TestFile> SamplePNGFile = new(() => new(
+		new StreamReader(typeof(TestFile).Assembly.GetManifestResourceStream("test.Res.farabank_logo.png")!).ReadToEnd(),
+		"farabank_logo.png",
 		"image/png"
+	));
+
+	public static readonly Lazy<TestFile> SampleSVGFile = new(() => new(
+		new StreamReader(typeof(TestFile).Assembly.GetManifestResourceStream("test.Res.farabank_logo.svg")!).ReadToEnd(),
+		"farabank_logo.svg",
+		"image/svg"
 	));
 
 	public TestFile(string content, string fileName, string mimeType) : this(Encoding.UTF8.GetBytes(content), fileName, mimeType) {

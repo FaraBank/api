@@ -119,7 +119,7 @@ create table files (
 	created timestamp not null,
 	updated timestamp not null,
 	deleted timestamp,
-	the_file_version_global_id uuid,
+	the_file_version_global_id uuid not null,
 	pattern_id int8 not null,
 	entity_global_id uuid not null,
 	file_name varchar(255) not null,

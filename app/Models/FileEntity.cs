@@ -7,7 +7,7 @@ namespace No1.FaraBank.Api.Models;
 public class FileEntity : EntityBase
 {
 	[NormalIndex]
-	public virtual Guid? TheFileVersionGlobalID { get; set; }
+	public virtual Guid TheFileVersionGlobalID { get; set; }
 
 	[UniqueIndex("Entity")]
 	public virtual FilePatternEntity Pattern { get; set; } = null!;

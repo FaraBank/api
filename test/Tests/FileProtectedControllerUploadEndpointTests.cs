@@ -271,7 +271,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 
 		var s3 = factory.Services.GetNeededService<IAmazonS3>();
 		var storageConfig = factory.Services.GetNeededService<StorageConfig>();
-		var fileResponse = await s3.GetObjectAsync(storageConfig.BucketName, result.GlobalID.ToString());
+		var fileResponse = await s3.GetObjectAsync(storageConfig.BucketName, result.TheFileVersionGlobalID.ToString());
 		using var fileReader = new StreamReader(fileResponse.ResponseStream);
 		string fileContent = await fileReader.ReadToEndAsync();
 		Assert.Equal(20_526, fileContent.Length);
@@ -309,7 +309,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 
 		var s3 = factory.Services.GetNeededService<IAmazonS3>();
 		var storageConfig = factory.Services.GetNeededService<StorageConfig>();
-		var fileResponse = await s3.GetObjectAsync(storageConfig.BucketName, result.GlobalID.ToString());
+		var fileResponse = await s3.GetObjectAsync(storageConfig.BucketName, result.TheFileVersionGlobalID.ToString());
 		using var fileReader = new StreamReader(fileResponse.ResponseStream);
 		string fileContent = await fileReader.ReadToEndAsync();
 		Assert.Equal(6_572, fileContent.Length);

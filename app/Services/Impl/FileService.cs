@@ -85,7 +85,7 @@ public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatter
 		await using var uploadedFileStream = file.OpenReadStream();
 
 		await s3.PutObjectAsync(
-			new PutObjectRequest { BucketName = stortageConfig.BucketName, Key = current.GlobalID.ToString(), InputStream = uploadedFileStream, ContentType = file.ContentType, },
+			new PutObjectRequest { BucketName = stortageConfig.BucketName, Key = version.GlobalID.ToString(), InputStream = uploadedFileStream, ContentType = file.ContentType, },
 			cancellationToken
 		);
 

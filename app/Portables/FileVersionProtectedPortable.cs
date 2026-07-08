@@ -2,7 +2,7 @@
 
 namespace No1.FaraBank.Api.Portables;
 
-public record FileVersionProtected(
+public record FileVersionProtectedPortable(
 	long ID,
 	Guid GlobalID,
 	string Extension,
@@ -12,8 +12,8 @@ public record FileVersionProtected(
 	IEnumerable<FilePropertyProtected> Properties
 )
 {
-	public static FileVersionProtected Create(FileVersionEntity fileVersion) {
-		return new FileVersionProtected(
+	public static FileVersionProtectedPortable Create(FileVersionEntity fileVersion) {
+		return new FileVersionProtectedPortable(
 			fileVersion.ID,
 			fileVersion.GlobalID,
 			fileVersion.Extension,

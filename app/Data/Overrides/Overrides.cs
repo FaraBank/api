@@ -9,6 +9,7 @@ using No1.NHibernateNodaTime;
 namespace No1.FaraBank.Api.Data.Overrides;
 
 public class Overrides :
+	IAutoMappingOverride<TransactionEntity>,
 	IAutoMappingOverride<ClientEntity>,
 	IAutoMappingOverride<ClientVersionEntity>,
 	IAutoMappingOverride<EndpointsVersionClientEntity>,
@@ -67,6 +68,10 @@ public class Overrides :
 	}
 
 	void IAutoMappingOverride<FileVersionEntity>.Override(AutoMapping<FileVersionEntity> mapping) {
+		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
+	}
+
+	void IAutoMappingOverride<TransactionEntity>.Override(AutoMapping<TransactionEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 }

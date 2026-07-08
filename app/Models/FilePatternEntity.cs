@@ -19,5 +19,5 @@ public partial class FilePatternEntity : EntityBase
 
 	public virtual string AuthorizationExpression { get; set; } = string.Empty;
 
-	public virtual UploadedFileDownloadMode StorageLocation { get; set; } = UploadedFileDownloadMode.DirectLink;
+	public virtual UploadedFileDownloadMode DownloadMode { get; set; } = UploadedFileDownloadMode.DirectLink;
 }

@@ -6,5 +6,5 @@ public interface IFileContract : IModelServiceContract
 {
 	Task<FileProtectedPortable?> ProtectedUploadAsync(FileUploadProtectedParam input, CancellationToken cancellationToken = default);
 
-	Task<FilePublic?> PublicUploadAsync(FileUploadPublicInput input, CancellationToken cancellationToken = default);
+	Task<FilePublic?> PublicUploadAsync(FileUploadPublicParams input, CancellationToken cancellationToken = default);
 }

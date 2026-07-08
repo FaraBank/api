@@ -21,8 +21,6 @@ public class FileEntity : EntityBase
 
 	public virtual string Description { get; set; } = string.Empty;
 
-	public virtual bool DirectDownloadAllowed { get; set; }
-
 	public virtual Guid? OwnerGlobalID { get; set; }
 
 	public virtual Guid UploaderID { get; set; } = Guid.Empty;

@@ -125,7 +125,6 @@ create table files (
 	file_name varchar(255) not null,
 	title varchar(255) not null,
 	description varchar(255) not null,
-	direct_download_allowed boolean not null,
 	owner_global_id uuid,
 	uploader_id uuid not null,
 	downloads_count int8 not null,
@@ -147,7 +146,7 @@ create table file_patterns (
 	extensions varchar(255) not null,
 	max_length int8 not null,
 	authorization_expression varchar(255) not null,
-	storage_location varchar(255) not null,
+	download_mode varchar(255) not null,
 	global_id uuid not null unique,
 	sync_forced boolean not null,
 	primary key (id)

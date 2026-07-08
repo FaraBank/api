@@ -3,7 +3,7 @@ using NodaTime;
 
 namespace No1.FaraBank.Api.Portables;
 
-public record LatestClientVersionProtected(
+public record LatestClientVersionProtectedPortable(
 	string VersionCode,
 	int VersionNumber,
 	string VersionKey,
@@ -14,8 +14,8 @@ public record LatestClientVersionProtected(
 	IEnumerable<int> SupportedEndpointsVersions
 )
 {
-	internal static LatestClientVersionProtected Create(ClientVersionEntity entity) {
-		return new LatestClientVersionProtected(
+	internal static LatestClientVersionProtectedPortable Create(ClientVersionEntity entity) {
+		return new LatestClientVersionProtectedPortable(
 			entity.VersionCode,
 			entity.VersionNumber,
 			entity.VersionKey,

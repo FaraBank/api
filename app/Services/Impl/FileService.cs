@@ -14,21 +14,21 @@ namespace No1.FaraBank.Api.Services.Impl;
 public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatternContract patternProvider, ILoggedInUserContract loggedInUserProvider, NHibernate.ISession session, IClockContract clock) : ModelServiceBase<FileEntity>(session, clock), IFileContract
 {
 	async Task<FileProtectedPortable?> IFileContract.ProtectedUploadAsync(FileUploadProtectedParam input, CancellationToken cancellationToken) {
-		var fileEntity = await this.UploadFile(input.GlobalID, input.PatternKey, input.EntityGlobalID, input.File, () => this.GetByGlobalIdAsync(input.GlobalID!.Value, cancellationToken), cancellationToken);
+		var fileEntity = await this.UploadFile(null, input.GlobalID, input.PatternKey, input.EntityGlobalID, input.File, () => this.GetByGlobalIdAsync(input.GlobalID!.Value, cancellationToken), cancellationToken);
 
 		return FileProtectedPortable.Create(fileEntity);
 	}
 
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1871:Do not pass a nullable struct to 'ArgumentNullException.ThrowIfNull'", Justification = "_")]
-	async Task<FilePublic?> IFileContract.PublicUploadAsync(FileUploadPublicInput input, CancellationToken cancellationToken) {
+	async Task<FilePublic?> IFileContract.PublicUploadAsync(FileUploadPublicParams input, CancellationToken cancellationToken) {
 		ArgumentNullException.ThrowIfNull(input.OwnerGlobalID);
 
-		var fileEntity = await this.UploadFile(input.GlobalID, input.PatternKey, input.EntityGlobalID, input.File, () => this.GetByGlobalIdAndOwnerIdAsync(input.GlobalID!.Value, input.OwnerGlobalID!.Value, cancellationToken), cancellationToken);
+		var fileEntity = await this.UploadFile(input.OwnerGlobalID, input.GlobalID, input.PatternKey, input.EntityGlobalID, input.File, () => this.GetByGlobalIdAndOwnerIdAsync(input.GlobalID!.Value, input.OwnerGlobalID!.Value, cancellationToken), cancellationToken);
 
 		return FilePublic.Create(fileEntity);
 	}
 
-	private async Task<FileEntity> UploadFile(Guid? globalId, string patternKey, Guid entityGlobalId, IFormFile file, Func<Task<FileEntity?>> currentFileLoader, CancellationToken cancellationToken) {
+	private async Task<FileEntity> UploadFile(Guid? ownerGlobalId, Guid? globalId, string patternKey, Guid entityGlobalId, IFormFile file, Func<Task<FileEntity?>> currentFileLoader, CancellationToken cancellationToken) {
 		var pattern = await patternProvider.GetByKeyAsync(patternKey, cancellationToken) ?? throw new EntityNotFoundGenericException<FilePatternEntity>(x => x.Key, patternKey);
 
 		if (file.Length <= 0) {
@@ -48,8 +48,18 @@ public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatter
 			throw new UnsupportedFileException(extension, pattern.Extensions);
 		}
 
-		_ = await session.CreateCriteria(pattern.EntityType).Add(NHibernate.Criterion.Restrictions.Eq(nameof(EntityBase.GlobalID), entityGlobalId)).UniqueResultAsync(cancellationToken)
+		var entity = await session.CreateCriteria(pattern.EntityType).Add(NHibernate.Criterion.Restrictions.Eq(nameof(EntityBase.GlobalID), entityGlobalId)).UniqueResultAsync(cancellationToken)
 		?? throw new EntityNotFoundPlainException(pattern.EntityType, entityGlobalId);
+
+		if (ownerGlobalId.HasValue) {
+			if (entity is not IOwnedEntity ownedEntity) {
+				throw new OwnedEntityNeededException(ownerGlobalId.Value, pattern.EntityType);
+			}
+
+			if (ownedEntity.OwnerGlobalID != ownerGlobalId) {
+				throw new UnmatchedOwnerException(ownerGlobalId.Value, ownedEntity);
+			}
+		}
 
 		if (await this.CurrentUploadedFileID(pattern, entityGlobalId, cancellationToken) is FileEntity currentFile && currentFile.GlobalID != globalId) {
 			throw new FileAlreadyUploadedException(pattern, entityGlobalId, currentFile.GlobalID);
@@ -59,12 +69,11 @@ public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatter
 			? (await currentFileLoader()) ?? throw new EntityNotFoundGenericException<FileEntity>(globalId.Value)
 			: new FileEntity() { Created = clock.Now() };
 
-		current.DirectDownloadAllowed = false;
 		current.DownloadsCount = 0;
 		current.EntityGlobalID = entityGlobalId;
 		current.FileName = Path.GetFileName(file.FileName);
 		current.LastDownloaded = null;
-		current.OwnerGlobalID = null;
+		current.OwnerGlobalID = ownerGlobalId;
 		current.Pattern = pattern;
 		current.Title = string.Empty;
 		current.Updated = clock.Now();

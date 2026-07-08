@@ -2,13 +2,13 @@
 
 namespace No1.FaraBank.Api.Portables;
 
-public record ClientProtected(LatestClientVersionProtected? Latest, string Name, IEnumerable<PlatformProtected> Platforms)
+public record ClientProtected(LatestClientVersionProtectedPortable? Latest, string Name, IEnumerable<PlatformProtectedPortable> Platforms)
 {
 	internal static ClientProtected Ceate(ClientEntity client) {
 		return new ClientProtected(
-			client.LatestVersion.If(static it => LatestClientVersionProtected.Create(it)),
+			client.LatestVersion.If(static it => LatestClientVersionProtectedPortable.Create(it)),
 			client.Name,
-			client.Platforms.Select(x => x.Platform).Select(PlatformProtected.Create)
+			client.Platforms.Select(x => x.Platform).Select(PlatformProtectedPortable.Create)
 		);
 	}
 }

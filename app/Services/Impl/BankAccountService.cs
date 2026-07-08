@@ -15,7 +15,7 @@ public class BankAccountService(NHibernate.ISession session, IClockContract cloc
 	}
 
 	async Task<Guid> IBankAccountContract.GetAccountOwnerGlobalIdAsync(long id, CancellationToken cancellationToken) {
-		return await session.Query<BankAccountEntity>().Where(x => x.ID == id).Select(x => x.OwnerID).FirstOrDefaultAsync(cancellationToken: cancellationToken);
+		return await session.Query<BankAccountEntity>().Where(x => x.ID == id).Select(x => x.OwnerGlobalID).FirstOrDefaultAsync(cancellationToken: cancellationToken);
 	}
 
 	Task<Paged<BankAccountOwnerPortable>> IBankAccountContract.GetAccountsAsync(Pagination<BankAccountEntity> pagination, CancellationToken cancellationToken) {
@@ -28,15 +28,15 @@ public class BankAccountService(NHibernate.ISession session, IClockContract cloc
 
 		BankAccountEntity? bankAccount;
 		if (input.GlobalID.HasValue) {
-			bankAccount = (await session.Query<BankAccountEntity>().FirstOrDefaultAsync(x => x.GlobalID == input.GlobalID && x.OwnerID == ownerId, cancellationToken: cancellationToken)) ?? throw new ArgumentException($"No BankAccountEntity with GlobalID: {input.GlobalID} found for user: {ownerId}");
+			bankAccount = (await session.Query<BankAccountEntity>().FirstOrDefaultAsync(x => x.GlobalID == input.GlobalID && x.OwnerGlobalID == ownerId, cancellationToken: cancellationToken)) ?? throw new ArgumentException($"No BankAccountEntity with GlobalID: {input.GlobalID} found for user: {ownerId}");
 		} else {
-			bankAccount = session.Query<BankAccountEntity>().FirstOrDefault(x => x.OwnerID == ownerId && x.IBAN == input.IBAN);
+			bankAccount = session.Query<BankAccountEntity>().FirstOrDefault(x => x.OwnerGlobalID == ownerId && x.IBAN == input.IBAN);
 			if (bankAccount != null) {
 				throw new ArgumentException($"Already there is a BankAccountEntity with IBAN: {input.IBAN} for user: {ownerId}");
 			}
 		}
 
-		bankAccount ??= new BankAccountEntity() { OwnerID = ownerId, Created = clock.Now("BankAccountCreate") };
+		bankAccount ??= new BankAccountEntity() { OwnerGlobalID = ownerId, Created = clock.Now("BankAccountCreate") };
 		bankAccount.Currency = input.Currency;
 		bankAccount.Updated = clock.Now("BankAccountUpdate");
 		bankAccount.CustomerID = input.CustomerID;

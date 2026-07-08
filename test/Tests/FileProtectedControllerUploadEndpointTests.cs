@@ -341,6 +341,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		// Assert
 		Assert.NotNull(result);
 		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+		Assert.Equal("UncompleteFileUploadException", result.Extensions["exceptionType"]?.ToString());
 	}
 
 	[Fact]
@@ -358,11 +359,12 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FileProtectedPortable>(body, this.jsonOptions)), x => throw new DeserializeException<FileProtectedPortable>(response.StatusCode, body, x));
+		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
 		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+		Assert.Equal("UncompleteFileUploadException", result.Extensions["exceptionType"]?.ToString());
 	}
 
 	private static MultipartFormDataContent Generate(FileUploadProtectedParam param) {
@@ -405,7 +407,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 			return filePattern;
 		}
 
-		await this.session.SaveOrUpdateAsync(Out(new FilePatternEntity() { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = typeof(BankEnterpriseEntity), Extensions = Extensions, Key = "BankEnterpriseEntity.Logo", PropertName = "Logo", StorageLocation = UploadedFileDownloadMode.DirectLink }, out var fp));
+		await this.session.SaveOrUpdateAsync(Out(new FilePatternEntity() { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = typeof(BankEnterpriseEntity), Extensions = Extensions, Key = "BankEnterpriseEntity.Logo", PropertName = "Logo", DownloadMode = UploadedFileDownloadMode.DirectLink }, out var fp));
 		return fp;
 	}
 

@@ -1,4 +1,5 @@
-﻿using No1.FaraBank.Api.Exceptions.Core;
+﻿using No1.Commons.Utility;
+using No1.FaraBank.Api.Exceptions.Core;
 using System.Linq.Expressions;
 using System.Net;
 

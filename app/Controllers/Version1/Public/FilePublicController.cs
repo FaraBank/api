@@ -14,7 +14,6 @@ public class FilePublicController(IFileContract fileProvider) : ControllerBase
 {
 	[HttpPost]
 	[Consumes("multipart/form-data")]
-	[RequestSizeLimit(1024 * 1024 * 10)]
 	[AuthorizationPermission("Public.File.Write")]
 	[AuthorizationExpression("input.OwnerGlobalID == null")]
 	public async Task<FilePublicPortable?> Persist([ScopedParameterExpression(nameof(FileUploadPublicParams.OwnerGlobalID), "User.GlobalID")][FromForm] FileUploadPublicParams input) {

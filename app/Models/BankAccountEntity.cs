@@ -1,12 +1,13 @@
+using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Enums;
 using No1.FaraBank.Api.Models.Core;
 using NodaTime;
 
 namespace No1.FaraBank.Api.Models;
 
-public class BankAccountEntity : EntityBase
+public class BankAccountEntity : EntityBase, IOwnedEntity
 {
-	public virtual Guid OwnerID { get; set; }
+	public virtual Guid OwnerGlobalID { get; set; }
 
 	public virtual Currency Currency { get; set; }
 

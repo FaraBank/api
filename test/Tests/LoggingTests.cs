@@ -28,7 +28,7 @@ public class LoggingTests
 
 		// Assert
 		Assert.False(TestSerilogSink.LogEvents.IsEmpty);
-		Assert.DoesNotContain(TestSerilogSink.LogEvents, x => x.Match<TestLogTemplates>(nameof(TestLogTemplates.LogTrace)));
+		Assert.DoesNotContain(TestSerilogSink.LogEvents, x => x.Match<TestController>(nameof(TestController.LogTrace)));
 	}
 
 	[Fact]
@@ -41,7 +41,7 @@ public class LoggingTests
 
 		// Assert
 		Assert.False(TestSerilogSink.LogEvents.IsEmpty);
-		Assert.DoesNotContain(TestSerilogSink.LogEvents, x => x.Match<TestLogTemplates>(nameof(TestLogTemplates.LogDebug)));
+		Assert.DoesNotContain(TestSerilogSink.LogEvents, x => x.Match<TestController>(nameof(TestController.LogDebug)));
 	}
 
 	[Fact]
@@ -53,7 +53,7 @@ public class LoggingTests
 		_ = await this.client.SendAsync(request);
 
 		// Assert
-		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<TestLogTemplates>(nameof(TestLogTemplates.LogInformation)));
+		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<TestController>(nameof(TestController.LogInformation)));
 	}
 
 	[Fact]
@@ -65,7 +65,7 @@ public class LoggingTests
 		_ = await this.client.SendAsync(request);
 
 		// Assert
-		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<TestLogTemplates>(nameof(TestLogTemplates.LogWarning)));
+		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<TestController>(nameof(TestController.LogWarning)));
 	}
 
 	[Fact]
@@ -77,7 +77,7 @@ public class LoggingTests
 		_ = await this.client.SendAsync(request);
 
 		// Assert
-		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<TestLogTemplates>(nameof(TestLogTemplates.LogError)));
+		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<TestController>(nameof(TestController.LogError)));
 	}
 
 	[Fact]
@@ -89,7 +89,7 @@ public class LoggingTests
 		_ = await this.client.SendAsync(request);
 
 		// Assert
-		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<TestLogTemplates>(nameof(TestLogTemplates.LogCritical)));
+		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<TestController>(nameof(TestController.LogCritical)));
 	}
 
 	[Fact]

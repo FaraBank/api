@@ -9,6 +9,6 @@ namespace No1.FaraBank.Api.Services.Client;
 public class ClientVersionService(NHibernate.ISession session, IClockContract clock) : ModelServiceBase<ClientVersionEntity>(session, clock), IClientVersionContract
 {
 	async Task<IEnumerable<ClientVersionEntity>> IClientVersionContract.AllAsync(CancellationToken cancellationToken) {
-		return await session.Query<ClientVersionEntity>().ToListAsync(cancellationToken);
+		return await session.Query<ClientVersionEntity>().Where(x => x.Deleted == null).ToListAsync(cancellationToken);
 	}
 }

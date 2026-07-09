@@ -7,7 +7,7 @@ public class ClientEntity : EntityBase
 {
 	public virtual IEnumerable<ClientPlatformEntity> Platforms { get; set; } = [];
 
-	[UniqueKeys(nameof(Name))]
+	[UniqueIndexAttribute(nameof(Name))]
 	public virtual string Name { get; set; } = string.Empty;
 
 	public virtual ClientVersionEntity? LatestVersion { get; set; }

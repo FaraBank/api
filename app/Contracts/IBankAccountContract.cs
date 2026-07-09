@@ -1,7 +1,7 @@
 ﻿using No1.FaraBank.Api.Autofac;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Models;
-using No1.FaraBank.Api.Portables.Public;
+using No1.FaraBank.Api.Portables;
 
 namespace No1.FaraBank.Api.Contracts;
 

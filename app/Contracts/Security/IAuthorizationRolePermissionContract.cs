@@ -4,7 +4,7 @@ namespace No1.FaraBank.Api.Contracts.Security;
 
 public interface IAuthorizationRolePermissionContract : IModelServiceContract
 {
-	Task<AuthorizationRolePermissionEntity> EnsureCreatedAsync(AuthorizationRoleEntity role, AuthorizationPermissionEntity permission, CancellationToken cancellationToken = default);
+	Task<AuthorizationRolePermissionEntity> EnsureCreatedAsync(string role, string permission, CancellationToken cancellationToken = default);
 
 	Task<Dictionary<string, string[]>> PermissionsRolesAsync(CancellationToken cancellationToken = default);
 }

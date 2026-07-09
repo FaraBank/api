@@ -1,9 +1,10 @@
-﻿using No1.FaraBank.Api.Models;
-using No1.FaraBank.Api.Portables.Protected;
+﻿using No1.FaraBank.Api.Portables;
 
 namespace No1.FaraBank.Api.Contracts;
 
-public interface IFileContract
+public interface IFileContract : IModelServiceContract
 {
-	Task<FileEntity?> ProcessAsync<TOwnerEntity>(FileEntity? current, FileManagerInput input, Guid ownerEntityGlobalId, string name, CancellationToken cancellationToken = default);
+	Task<FileProtectedPortable?> ProtectedUploadAsync(FileUploadProtectedParam input, CancellationToken cancellationToken = default);
+
+	Task<FilePublicPortable?> PublicUploadAsync(FileUploadPublicParams input, CancellationToken cancellationToken = default);
 }

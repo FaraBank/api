@@ -8,19 +8,19 @@ namespace No1.FaraBank.Api.Services.Security.Persistence;
 
 public class AuthorizationRolePermissionService(NHibernate.ISession session, IClockContract clock) : ModelServiceBase<AuthorizationRolePermissionEntity>(session, clock), IAuthorizationRolePermissionContract
 {
-	async Task<AuthorizationRolePermissionEntity> IAuthorizationRolePermissionContract.EnsureCreatedAsync(AuthorizationRoleEntity role, AuthorizationPermissionEntity permission, CancellationToken cancellationToken) {
-		var current = await session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Role == role && x.Permission == permission).FirstOrDefaultAsync(cancellationToken);
+	async Task<AuthorizationRolePermissionEntity> IAuthorizationRolePermissionContract.EnsureCreatedAsync(string role, string permission, CancellationToken cancellationToken) {
+		var current = await session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Deleted == null && x.Role == role && x.Permission == permission).FirstOrDefaultAsync(cancellationToken);
 		if (current != null) {
 			return current;
 		}
 
 		current = new AuthorizationRolePermissionEntity { Role = role, Permission = permission };
-		await this.PersistAsync(current, cancellationToken);
+		await session.SaveOrUpdateAsync(current, cancellationToken);
 
 		return current;
 	}
 
 	async Task<Dictionary<string, string[]>> IAuthorizationRolePermissionContract.PermissionsRolesAsync(CancellationToken cancellationToken) {
-		return (await session.Query<AuthorizationRolePermissionEntity>().Select(x => new KeyValuePair<string, string>(x.Permission.Name, x.Role.Name)).ToListAsync(cancellationToken)).GroupBy(x => x.Key).ToDictionary(x => x.Key, x => x.Select(y => y.Value).ToArray());
+		return (await session.Query<AuthorizationRolePermissionEntity>().Select(x => new KeyValuePair<string, string>(x.Permission, x.Role)).ToListAsync(cancellationToken)).GroupBy(x => x.Key).ToDictionary(x => x.Key, x => x.Select(y => y.Value).ToArray());
 	}
 }

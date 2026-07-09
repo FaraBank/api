@@ -4,6 +4,7 @@ using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Exceptions.Core;
 using No1.FaraBank.Api.Extensions;
+using No1.FaraBank.Api.LocalOnly;
 using No1.FaraBank.Api.Logging;
 using No1.FaraBank.Api.Services.Client;
 using No1.FaraBank.Api.Services.Security.Scope;
@@ -26,7 +27,11 @@ public class Program
 		ConfigurationManager configuration = builder.Configuration;
 
 		Serilog.Debugging.SelfLog.Enable(msg => Console.WriteLine("SERILOG ERROR: " + msg));
-		Log.Logger = new LoggerConfiguration().ReadFrom.Configuration(configuration).Enrich.With<ActivityEnricher>().CreateLogger();
+		Log.Logger = new LoggerConfiguration()
+			.ReadFrom.Configuration(configuration)
+			.Enrich.FromLogContext()
+			.Enrich.With<ActivityEnricher>()
+			.CreateLogger();
 		builder.Host.UseSerilog();
 
 		// Atofac
@@ -48,6 +53,8 @@ public class Program
 		var swaggerConfig = configuration.GetNeededConfig<SwaggerConfig>();
 		var securityMappingConfig = configuration.GetNeededConfig<SecurityMappingConfig>();
 
+		builder.EnableStorage();
+
 		builder.RegisterOpenSearchCertificateSignedHttpClient();
 
 		// Health check.
@@ -67,7 +74,7 @@ public class Program
 		builder.Services.AddEndpointsApiExplorer();
 		builder.Services
 			.AddControllers(options => {
-				options.Filters.Add<ScopedParameterExpressionActionFilter>();
+				options.Filters.Add<ScopedParameterExpressionActionFilter>(int.MaxValue);
 				options.Filters.Add<ClientVersionCheckFilter>();
 			})
 			.AddJsonOptions(options => ConfigJsonOptions(options.JsonSerializerOptions, devConfig))
@@ -84,6 +91,7 @@ public class Program
 		builder.Services.AddAuthorization();
 
 		var app = builder.Build();
+		app.UseNHibernate();
 
 		await app.PersistSecurityMappings(securityMappingConfig);
 		app.UseSerilogRequestLogging();
@@ -100,6 +108,11 @@ public class Program
 		app.UseHttpsRedirection();
 		app.MapControllers();
 		app.UseHealth();
+		await app.UseStorage();
+
+		if (app.Environment.EnvironmentName.Equals("test", StringComparison.InvariantCultureIgnoreCase)) {
+			app.UseMiddleware<TestNameExtractorMiddleware>();
+		}
 
 		await app.RunAsync();
 	}

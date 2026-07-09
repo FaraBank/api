@@ -1,5 +1,5 @@
 ﻿using No1.FaraBank.Api.Autofac;
-using No1.FaraBank.Api.Portables.Protected;
+using No1.FaraBank.Api.Portables;
 
 namespace No1.FaraBank.Api.Contracts.Client;
 

@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using No1.Commons.Utility;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Exceptions;
+using No1.FaraBank.Api.Services.Security;
 using No1.FaraBank.Api.Shared;
 using System;
 using System.Collections.Concurrent;
@@ -18,7 +19,7 @@ using System.Text.RegularExpressions;
 public partial class ScopedParameterExpressionActionFilter(ILogger<ScopedParameterExpressionActionFilter> logger) : IAsyncActionFilter
 {
 	// Cache key: method + parameter name + attribute index + "value"/"condition" + raw expression text.
-	private static readonly ConcurrentDictionary<string, CompiledScopeExpression> Cache = new();
+	private static readonly ConcurrentDictionary<string, CompiledExpression> Cache = new();
 
 	public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next) {
 		var controllerActionDescriptor = context.ActionDescriptor as Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor;
@@ -121,7 +122,7 @@ public partial class ScopedParameterExpressionActionFilter(ILogger<ScopedParamet
 		return loggedInUserContract.GetLoggedInUser() ?? throw new ForbiddenException();
 	}
 
-	private static object? Invoke(CompiledScopeExpression compiled, ActionExecutingContext context, object currentUser, string parameterName) {
+	private static object? Invoke(CompiledExpression compiled, ActionExecutingContext context, object currentUser, string parameterName) {
 		var args = new object?[compiled.Bindings.Count];
 		for (int i = 0; i < compiled.Bindings.Count; i++) {
 			var binding = compiled.Bindings[i];
@@ -136,7 +137,7 @@ public partial class ScopedParameterExpressionActionFilter(ILogger<ScopedParamet
 		return compiled.Lambda.Invoke(args);
 	}
 
-	private static CompiledScopeExpression Compile(
+	private static CompiledExpression Compile(
 		string expression,
 		MethodInfo methodInfo,
 		ParameterInfo parameter,
@@ -178,7 +179,7 @@ public partial class ScopedParameterExpressionActionFilter(ILogger<ScopedParamet
 
 		var lambda = interpreter.Parse(cleanedExpression, [.. dynParams]);
 
-		return new CompiledScopeExpression(lambda, bindings);
+		return new CompiledExpression(lambda, bindings);
 	}
 
 	private static void SetNestedMember(object root, string path, object? value, string parameterName) {

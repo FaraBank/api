@@ -1,4 +1,6 @@
 # Global EditorStyle file
+# Version 260709.1344
+# Version 260702.0042
 # Version 260701.2152
 # Version 260610.1214
 # Version 260610.1211
@@ -16,6 +18,8 @@ max_line_length = 200
 # C# files
 [*.cs]
 csharp_place_constructor_initializer_on_same_line = true
+dotnet_diagnostic.CA2007.severity = none
+dotnet_diagnostic.SA1101.severity = none
 dotnet_diagnostic.SA1009.severity = none
 dotnet_diagnostic.SA1111.severity = none
 dotnet_diagnostic.S6964.severity = none

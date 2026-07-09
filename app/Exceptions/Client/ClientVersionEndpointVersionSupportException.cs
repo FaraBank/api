@@ -1,5 +1,5 @@
 ﻿using No1.FaraBank.Api.Exceptions.Core;
-using No1.FaraBank.Api.Portables.Protected;
+using No1.FaraBank.Api.Portables;
 using System.Net;
 
 namespace No1.FaraBank.Api.Exceptions.Client;

@@ -22,7 +22,17 @@
 		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 	</PropertyGroup>
-	
+
+	<ItemGroup>
+	  <None Remove="Res\farabank_logo.png" />
+	  <None Remove="Res\farabank_logo.svg" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <EmbeddedResource Include="Res\farabank_logo.png" />
+	  <EmbeddedResource Include="Res\farabank_logo.svg" />
+	</ItemGroup>
+
 	<ItemGroup>
 		<!-- Microsoft Code Analysis -->
 		<PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers">
@@ -76,6 +86,7 @@
 	<ItemGroup>
 		<Using Include="Xunit" />
 	</ItemGroup>
+
 	<!-- Git hooks: skip in CI/Docker (no .git / not wanted in images). Local dev: run restore from
 	repo root so dotnet-tools.json is found. -->
 	<Target Name="InstallHusky" AfterTargets="Restore" Condition="'$(HUSKY)' != '0' AND '$(CI)' != 'true'">

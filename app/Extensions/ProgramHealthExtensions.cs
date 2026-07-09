@@ -1,5 +1,4 @@
 ﻿using HealthChecks.UI.Client;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using No1.asp.NET.Commons.Extensions;
 using No1.FaraBank.Api.Config;
@@ -27,7 +26,7 @@ internal static class ProgramHealthExtensions
 		var healthConfig = app.Configuration.GetNeededConfig<HealthConfig>();
 		if (healthConfig.Enabled) {
 			app.UseHealthChecks(healthConfig.Url, new HealthCheckOptions() { Predicate = _ => true, ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse });
-			app.MapHealthChecks(healthConfig.Url).RequireAuthorization(GenerateRequirements(healthConfig));
+			app.MapHealthChecks(healthConfig.Url).Secure(healthConfig);
 		}
 	}
 
@@ -38,17 +37,13 @@ internal static class ProgramHealthExtensions
 		}
 	}
 
-	private static AuthorizeAttribute[] GenerateRequirements(HealthConfig healthConfig) {
-		List<AuthorizeAttribute> requirements = [];
-
+	private static void Secure(this IEndpointConventionBuilder builder, HealthConfig healthConfig) {
 		if (healthConfig.NeededPermission.IsUsable()) {
-			requirements.Add(new AuthorizationPermissionAttribute(healthConfig.NeededPermission));
+			builder.RequireAuthorization(new AuthorizationPermissionAttribute(healthConfig.NeededPermission));
 		}
 
 		if (healthConfig.AuthorizationExpression.IsUsable()) {
-			requirements.Add(new AuthorizationExpressionAttribute(healthConfig.AuthorizationExpression));
+			builder.WithMetadata(new AuthorizationExpressionAttribute(healthConfig.AuthorizationExpression));
 		}
-
-		return [.. requirements];
 	}
 }

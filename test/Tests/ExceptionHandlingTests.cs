@@ -40,9 +40,10 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory)
 		Assert.Equal("GET /LocalOnly/Test/ThrowException", result["instance"].GetString());
 		Assert.Equal("Exception", result["exceptionType"].GetString());
 		Assert.True(result["traceId"].GetString().IsUsable());
+		Assert.Equal("Exception", result["exceptionType"].GetString());
 		Assert.Equal("System.Exception: Exception Message", result["stackTrace"].GetProperty("001").GetString());
 		Assert.False(result.ContainsKey("detail"));
-		Assert.Equal(7, result.Count);
+		Assert.Equal(8, result.Count);
 	}
 
 	[Fact]

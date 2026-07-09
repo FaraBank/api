@@ -5,6 +5,10 @@ docker rm -f fb__pgmg
 docker rm -f fb__fwy
 docker rm -f fb__kc
 docker rm -f fb__hc
+docker rm -f fb__sw_master
+docker rm -f fb__sw_volume
+docker rm -f fb__sw_filer
+docker rm -f fb__sw_s3
 docker rm -f fb__api
 
 docker ps -a --filter volume=fb__pg_vl -q | ForEach-Object { docker rm -f $_ }
@@ -15,6 +19,9 @@ docker volume rm fb__os_vl
 
 docker ps -a --filter volume=fb__hc_vl -q | ForEach-Object { docker rm -f $_ }
 docker volume rm fb__hc_vl
+
+docker ps -a --filter volume=fb__sw_vl -q | ForEach-Object { docker rm -f $_ }
+docker volume rm fb__sw_vl
 
 $net="fb__net"
 docker network inspect $net --format '{{range $id, $c := .Containers}}{{println $id}}{{end}}' |

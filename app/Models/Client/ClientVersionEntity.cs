@@ -6,16 +6,16 @@ namespace No1.FaraBank.Api.Models.Client;
 
 public class ClientVersionEntity : EntityBase
 {
-	[UniqueKeys($"{nameof(Client)}{nameof(VersionCode)},{nameof(Client)}{nameof(VersionNumber)}")]
+	[UniqueIndexAttribute($"{nameof(Client)}{nameof(VersionCode)},{nameof(Client)}{nameof(VersionNumber)}")]
 	public virtual ClientEntity Client { get; set; } = null!;
 
-	[UniqueKeys($"{nameof(Client)}{nameof(VersionCode)}")]
+	[UniqueIndexAttribute($"{nameof(Client)}{nameof(VersionCode)}")]
 	public virtual string VersionCode { get; set; } = string.Empty;
 
-	[UniqueKeys($"{nameof(Client)}{nameof(VersionNumber)}")]
+	[UniqueIndexAttribute($"{nameof(Client)}{nameof(VersionNumber)}")]
 	public virtual int VersionNumber { get; set; }
 
-	[UniqueKeys(nameof(VersionKey))]
+	[UniqueIndexAttribute(nameof(VersionKey))]
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Blocker Code Smell", "S3237:\"value\" contextual keyword should be used", Justification = "_")]
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S108:Nested blocks of code should not be left empty", Justification = "_")]
 	public virtual string VersionKey {

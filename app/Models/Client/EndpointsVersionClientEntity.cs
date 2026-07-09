@@ -5,9 +5,9 @@ namespace No1.FaraBank.Api.Models.Client;
 
 public class EndpointsVersionClientEntity : EntityBase
 {
-	[UniqueKeys("Version")]
+	[UniqueIndexAttribute("Version")]
 	public virtual int EndpointsVersion { get; set; }
 
-	[UniqueKeys("Version")]
+	[UniqueIndexAttribute("Version")]
 	public virtual ClientVersionEntity ClientVersion { get; set; } = null!;
 }

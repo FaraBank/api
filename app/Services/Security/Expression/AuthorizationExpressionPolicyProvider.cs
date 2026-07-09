@@ -14,11 +14,11 @@ public sealed class AuthorizationExpressionPolicyProvider() : IDynamicAuthorizat
 	}
 
 	private static Task<AuthorizationPolicy?> CreatePolicyAsync(string policyName) {
-		if (!policyName.StartsWith(AuthorizationExpressionAttribute.PolicyPrefix, StringComparison.Ordinal)) {
+		if (!policyName.StartsWith(nameof(AuthorizationExpressionAttribute), StringComparison.Ordinal)) {
 			return Task.FromResult<AuthorizationPolicy?>(null);
 		}
 
-		var expression = policyName[AuthorizationExpressionAttribute.PolicyPrefix.Length..];
+		var expression = policyName[nameof(AuthorizationExpressionAttribute).Length..];
 		var policy = new AuthorizationPolicyBuilder()
 			.RequireAuthenticatedUser()
 			.AddRequirements(new AuthorizationExpressionRequirement(expression))

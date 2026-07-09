@@ -7,5 +7,5 @@ public class TransactionEntity : EntityBase, IOwnedEntity
 {
 	public virtual Guid OwnerGlobalID { get; set; }
 
-	public virtual FileEntity Picture { get; set; } = null!;
+	public virtual FileEntity? Picture { get; set; }
 }

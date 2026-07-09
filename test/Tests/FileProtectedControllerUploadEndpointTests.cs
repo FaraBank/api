@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using NHibernate.Linq;
-using No1.Commons.Extensions;
 using No1.FaraBank.Api;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Controllers.Core;
@@ -18,13 +17,13 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using test.Core;
 using static No1.Commons.Exceptions.NullExpressionException;
-using static No1.Commons.Utility.ExceptionUtility;
 using static test.Core.TestUtility;
 
 namespace test.Tests;
 
 [Collection(nameof(IntegrationTestCollectionDefinition))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "_")]
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Assertions", "xUnit2024:Do not use boolean asserts for simple equality tests", Justification = "_")]
 public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestFactory factory) : IAsyncLifetime
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/Files";
@@ -87,7 +86,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		var response = await client.SendAsync(request);
 
 		// Assert
-		Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+		Assert.True(response.StatusCode == HttpStatusCode.Unauthorized);
 	}
 
 	[Fact]
@@ -105,7 +104,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		var response = await client.SendAsync(request);
 
 		// Assert
-		Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+		Assert.True(response.StatusCode == HttpStatusCode.Forbidden);
 	}
 
 	[Fact]
@@ -123,7 +122,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		var response = await client.SendAsync(request);
 
 		// Assert
-		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+		Assert.True(response.StatusCode == HttpStatusCode.BadRequest);
 	}
 
 	[Fact]
@@ -144,7 +143,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 
 		// Assert
 		Assert.NotNull(result);
-		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+		Assert.True(response.StatusCode == HttpStatusCode.BadRequest, body);
 		Assert.Equal("EntityNotFoundGenericException<FilePatternEntity>", result.Extensions["exceptionType"]?.ToString());
 		VerifyTextsAreEqual("Entity of type FilePatternEntity with property Key `BankEnterpriseEntity.Logo` could not be found.", result.Extensions["exceptionMessage"]?.ToString()!);
 	}
@@ -167,7 +166,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 
 		// Assert
 		Assert.NotNull(result);
-		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+		Assert.True(response.StatusCode == HttpStatusCode.BadRequest, body);
 		Assert.Equal("EntityNotFoundPlainException", result.Extensions["exceptionType"]?.ToString());
 		VerifyTextsAreEqual($"Entity BankEnterpriseEntity with id `{entityGlobalId}` not found.", result.Extensions["exceptionMessage"]?.ToString()!);
 	}
@@ -190,7 +189,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 
 		// Assert
 		Assert.NotNull(result);
-		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+		Assert.True(response.StatusCode == HttpStatusCode.BadRequest, body);
 		Assert.Equal("EmptyFileUploadedException", result.Extensions["exceptionType"]?.ToString());
 		VerifyTextsAreEqual(string.Empty, result.Extensions["exceptionMessage"]?.ToString()!);
 	}
@@ -214,7 +213,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 
 		// Assert
 		Assert.NotNull(result);
-		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+		Assert.True(response.StatusCode == HttpStatusCode.BadRequest, body);
 		Assert.Equal("UnsupportedFileException", result.Extensions["exceptionType"]?.ToString());
 		VerifyTextsAreEqual($"Exntions `.txt` is not allowed. Allowed extensions are {Extensions}.", result.Extensions["exceptionMessage"]?.ToString()!);
 	}
@@ -239,9 +238,9 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 
 		// Assert
 		Assert.NotNull(result);
-		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-		Assert.Equal("UncompleteFileUploadException", result.Extensions["exceptionType"]?.ToString());
-		VerifyTextsAreEqual($"Extension of file can not found.", result.Extensions["exceptionMessage"]?.ToString()!);
+		Assert.True(response.StatusCode == HttpStatusCode.BadRequest, body);
+		Assert.Equal("ExtensionlessFileUploadException", result.Extensions["exceptionType"]?.ToString());
+		VerifyTextsAreEqual($"File has not extension.", result.Extensions["exceptionMessage"]?.ToString()!);
 	}
 
 	[Fact]
@@ -264,7 +263,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 
 		// Assert
 		Assert.NotNull(result);
-		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+		Assert.True(response.StatusCode == HttpStatusCode.OK, body);
 		Assert.Single(result.Versions);
 		Assert.Equal(1, await session.Query<FileEntity>().Where(x => x.ID == result.ID).CountAsync());
 		Assert.Equal(1, await session.Query<FileVersionEntity>().Where(x => x.File.ID == result.ID).CountAsync());
@@ -302,7 +301,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 
 		// Assert
 		Assert.NotNull(result);
-		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+		Assert.True(response.StatusCode == HttpStatusCode.OK, body);
 		Assert.Equal(2, result.Versions.Count());
 		Assert.Equal(1, await session.Query<FileEntity>().Where(x => x.ID == result.ID).CountAsync());
 		Assert.Equal(2, await session.Query<FileVersionEntity>().Where(x => x.File.ID == result.ID).CountAsync());
@@ -327,7 +326,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		using var arrangeRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		arrangeRequest.Headers.Add("Authorization", $"Bearer {token}");
 		arrangeRequest.Content = Generate(new FileUploadProtectedParam(null, TestFile.SamplePNGFile.Value, bankEnterprise.GlobalID, filePattern.Key));
-		_ = await GetResponseAsync<FileProtectedPortable>(client, arrangeRequest, jsonOptions);
+		var uploaded = await GetResponseAsync<FileProtectedPortable>(client, arrangeRequest, jsonOptions);
 
 		using var actRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		actRequest.Headers.Add("Authorization", $"Bearer {token}");
@@ -340,8 +339,34 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 
 		// Assert
 		Assert.NotNull(result);
-		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-		Assert.Equal("UncompleteFileUploadException", result.Extensions["exceptionType"]?.ToString());
+		Assert.True(response.StatusCode == HttpStatusCode.BadRequest, body);
+		Assert.Equal("FileAlreadyUploadedException", result.Extensions["exceptionType"]?.ToString());
+		Assert.Equal($"Currently there is a file for pattern {filePattern.Key} for entity {bankEnterprise.GlobalID} with file id {uploaded.GlobalID}", result.Extensions["exceptionMessage"]?.ToString());
+	}
+
+	[Fact]
+	public async Task WhenEntityIsOwnableThenReturnForbidden() {
+		// Arrange
+		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		var filePattern = await EnsureFilePattern(entityType: typeof(TransactionEntity), propertyName: nameof(TransactionEntity.Picture));
+		var transaction = await EnsureTransaction(Guid.NewGuid());
+		await this.EnsureManagerRoleHasPermission(client);
+
+		using var actRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
+		actRequest.Headers.Add("Authorization", $"Bearer {token}");
+		actRequest.Content = Generate(new FileUploadProtectedParam(null, TestFile.SamplePNGFile.Value, transaction.GlobalID, filePattern.Key));
+
+		// Act
+		var response = await client.SendAsync(actRequest);
+		var body = await response.Content.ReadAsStringAsync();
+		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+
+		// Assert
+		Assert.NotNull(result);
+		Assert.True(response.StatusCode == HttpStatusCode.Forbidden, body);
+		Assert.Equal("UnownableEntityNeededException", result.Extensions["exceptionType"]?.ToString());
+		Assert.Equal("Entity TransactionEntity is ownable. Entity must be not ownable.", result.Extensions["exceptionMessage"]?.ToString());
 	}
 
 	[Fact]
@@ -351,7 +376,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		using var request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		var filePattern = await EnsureFilePattern(100);
+		var filePattern = await EnsureFilePattern(maxSize: 100);
 		var bankEnterprise = await EnsureBankEnterprise();
 		request.Content = Generate(new FileUploadProtectedParam(null, TestFile.SamplePNGFile.Value, bankEnterprise.GlobalID, filePattern.Key));
 		await this.EnsureManagerRoleHasPermission(client);
@@ -363,8 +388,9 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 
 		// Assert
 		Assert.NotNull(result);
-		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-		Assert.Equal("UncompleteFileUploadException", result.Extensions["exceptionType"]?.ToString());
+		Assert.True(response.StatusCode == HttpStatusCode.BadRequest, body);
+		Assert.Equal("BigFileUploadedException", result.Extensions["exceptionType"]?.ToString());
+		VerifyTextsAreEqual("File size (38,043 bytes) is bigger than allowed (100 bytes)", result.Extensions["exceptionMessage"]?.ToString()!);
 	}
 
 	private static MultipartFormDataContent Generate(FileUploadProtectedParam param) {
@@ -402,13 +428,31 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		await client.SendAsync(request).ConfigureAwait(true);
 	}
 
-	private async Task<FilePatternEntity> EnsureFilePattern(long maxSize = 100 * 1024) {
-		if ((await this.session.Query<FilePatternEntity>().Where(x => x.Key == "BankEnterpriseEntity.Logo").SingleOrDefaultAsync()) is FilePatternEntity filePattern) {
+	private async Task<FilePatternEntity> EnsureFilePattern(Type? entityType = null, string? propertyName = null, long maxSize = 100 * 1024) {
+		entityType ??= typeof(BankEnterpriseEntity);
+		propertyName ??= nameof(BankEnterpriseEntity.Logo);
+		string key = $"{entityType.Name}.{propertyName}";
+
+		if ((await this.session.Query<FilePatternEntity>().Where(x => x.Key == key).SingleOrDefaultAsync()) is FilePatternEntity filePattern) {
+			if (filePattern.MaxLength != maxSize) {
+				filePattern.MaxLength = maxSize;
+				await session.UpdateAsync(filePattern);
+			}
+
 			return filePattern;
 		}
 
-		await this.session.SaveOrUpdateAsync(Out(new FilePatternEntity() { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = typeof(BankEnterpriseEntity), Extensions = Extensions, Key = "BankEnterpriseEntity.Logo", PropertName = "Logo", DownloadMode = UploadedFileDownloadMode.DirectLink }, out var fp));
+		await this.session.SaveOrUpdateAsync(Out(new FilePatternEntity() { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType, Extensions = Extensions, Key = key, PropertName = propertyName, DownloadMode = UploadedFileDownloadMode.DirectLink }, out var fp));
 		return fp;
+	}
+
+	private async Task<TransactionEntity> EnsureTransaction(Guid ownerGlobalId) {
+		if ((await this.session.Query<TransactionEntity>().Where(x => x.OwnerGlobalID == ownerGlobalId).SingleOrDefaultAsync()) is TransactionEntity entity) {
+			return entity;
+		}
+
+		await this.session.SaveOrUpdateAsync(Out(out var e, new TransactionEntity() { OwnerGlobalID = ownerGlobalId }));
+		return e;
 	}
 
 	private async Task<BankEnterpriseEntity> EnsureBankEnterprise() {

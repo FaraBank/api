@@ -5,7 +5,7 @@ create table bank_accounts (
 	created timestamp not null,
 	updated timestamp not null,
 	deleted timestamp,
-	owner_id uuid not null,
+	owner_global_id uuid not null,
 	currency varchar(255) not null,
 	name varchar(255),
 	balance_signed decimal(19, 5) not null,
@@ -119,7 +119,7 @@ create table files (
 	created timestamp not null,
 	updated timestamp not null,
 	deleted timestamp,
-	the_file_version_global_id uuid not null,
+	version_global_id uuid not null,
 	pattern_id int8 not null,
 	entity_global_id uuid not null,
 	file_name varchar(255) not null,
@@ -198,6 +198,19 @@ create table authorization_role_permissions (
 	unique (role, permission)
 );
 
+create table transactions (
+	id BIGINT default nextval('id') not null,
+	Version int4 not null,
+	created timestamp not null,
+	updated timestamp not null,
+	deleted timestamp,
+	owner_global_id uuid not null,
+	picture_id int8,
+	global_id uuid not null unique,
+	sync_forced boolean not null,
+	primary key (id)
+);
+
 create index bank_accounts__deleted on bank_accounts (deleted);
 
 alter table
@@ -249,7 +262,7 @@ create index platforms__deleted on platforms (deleted);
 
 create index files__deleted on files (deleted);
 
-create index files__thefileversionglobalid on files (the_file_version_global_id);
+create index files__version_global_id on files (version_global_id);
 
 alter table
 	files
@@ -269,7 +282,7 @@ add
 
 create index file_version_properties__deleted on file_version_properties (deleted);
 
-create index file_version_properties__fileversion on file_version_properties (file_version_id);
+create index file_version_properties__file_version on file_version_properties (file_version_id);
 
 alter table
 	file_version_properties
@@ -277,3 +290,10 @@ add
 	constraint FK_218FA428 foreign key (file_version_id) references file_versions;
 
 create index authorization_role_permissions__deleted on authorization_role_permissions (deleted);
+
+create index transactions__deleted on transactions (deleted);
+
+alter table
+	transactions
+add
+	constraint FK_7124626F foreign key (picture_id) references files;

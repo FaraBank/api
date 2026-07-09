@@ -17,22 +17,24 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 	private static readonly INetwork TestContainerNetwork = new NetworkBuilder().Build();
 
 	private readonly PostgreSqlContainer dbContainer = new PostgreSqlBuilder($"postgres:{EnvUtility.GetEnvFileKey("PG_DB_VER")}")
+			.WithReuse(true)
 			.WithDatabase("testdb")
 			.WithUsername("postgres")
 			.WithPassword("postgres")
-			.WithCleanUp(true)
 			.WithNetwork(TestContainerNetwork)
 			.WithNetworkAliases("pg")
 			.WithCommand("-c", "log_statement=all", "-c", "log_destination=stderr", "-c", "logging_collector=off")
 			.Build();
 
 	private readonly KeycloakContainer kcContainer = new KeycloakBuilder($"quay.io/keycloak/keycloak:{EnvUtility.GetEnvFileKey("KC_VER")}")
+			.WithReuse(true)
 			.WithRealm("../../../../dc/kc/import/fb-realm.json")
 			.WithNetwork(TestContainerNetwork)
 			.WithNetworkAliases("kc")
 			.Build();
 
 	private readonly IContainer swContainer = new ContainerBuilder($"chrislusf/seaweedfs:{EnvUtility.GetEnvFileKey("SW_VER")}")
+			.WithReuse(true)
 			.WithCommand("server", "-s3")
 			.WithNetwork(TestContainerNetwork)
 			.WithNetworkAliases("sw")
@@ -95,6 +97,7 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		}
 
 		var flywayContainer = new ContainerBuilder($"flyway/flyway:{EnvUtility.GetEnvFileKey("FL_WY_VER")}")
+			.WithReuse(true)
 			.WithBindMount(migrationPath, "/flyway/sql")
 			.WithCommand("migrate")
 			.WithEnvironment("FLYWAY_URL", $"jdbc:postgresql://pg:5432/testdb")
@@ -102,7 +105,6 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 			.WithEnvironment("FLYWAY_PASSWORD", "postgres")
 			.WithEnvironment("FLYWAY_SCHEMAS", "public")
 			.WithEnvironment("FLYWAY_BASELINE_ON_MIGRATE", "true")
-			.WithCleanUp(true)
 			.WithNetwork(TestContainerNetwork)
 			.WithNetworkAliases("fw")
 			.Build();

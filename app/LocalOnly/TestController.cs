@@ -69,14 +69,20 @@ public partial class TestController(ILogger<TestController> logger, IClockContra
 
 	[HttpGet(nameof(EvenIdNeeded))]
 	[AuthorizationPermission("Protected.BankEnterprise.Read")]
-	[AuthorizationExpression("$id % 2 == 0")]
+	[AuthorizationExpression("id % 2 == 0")]
 	public Task EvenIdNeeded(int id) {
 		return Task.CompletedTask;
 	}
 
 	[HttpGet(nameof(InvalidAuthzExpression))]
-	[AuthorizationExpression("$i % 2 == 0")]
+	[AuthorizationExpression("i % 2 == 0")]
 	public Task InvalidAuthzExpression(int id) {
+		return Task.CompletedTask;
+	}
+
+	[HttpPost(nameof(AuthzOnComplexParam))]
+	[AuthorizationExpression("model.ID < 10")]
+	public Task AuthzOnComplexParam(SampleModel model) {
 		return Task.CompletedTask;
 	}
 

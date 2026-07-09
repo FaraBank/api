@@ -23,7 +23,7 @@ public record FileProtectedPortable(
 		return new FileProtectedPortable(
 			file.ID,
 			file.GlobalID,
-			file.TheFileVersionGlobalID,
+			file.VersionGlobalID,
 			file.Pattern.Key,
 			file.EntityGlobalID,
 			file.FileName,

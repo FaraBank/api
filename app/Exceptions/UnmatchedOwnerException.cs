@@ -5,6 +5,6 @@ using System.Net;
 
 namespace No1.FaraBank.Api.Exceptions;
 
-public class UnmatchedOwnerException(Guid providedOwnerGlobalId, IOwnedEntity ownedEntity) : HttpExceptionBase(HttpStatusCode.Forbidden, $"entity of type {ownedEntity.GetType().Name} with global id {(ownedEntity as EntityBase)!.GlobalID} has owner {ownedEntity.OwnerGlobalID}, not {providedOwnerGlobalId}")
+public class UnmatchedOwnerException(Guid providedOwnerGlobalId, IOwnedEntity ownedEntity) : HttpExceptionBase(HttpStatusCode.Forbidden, "You are not allowed to upload file for others.", $"Entity of type `{ownedEntity.GetType().Name}` with global id `{(ownedEntity as EntityBase)!.GlobalID}` has owner `{ownedEntity.OwnerGlobalID}`, not `{providedOwnerGlobalId}`")
 {
 }

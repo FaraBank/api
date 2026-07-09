@@ -3,7 +3,9 @@ using NodaTime;
 
 namespace No1.FaraBank.Api.Portables;
 
-public record FilePublic(
+public record FilePublicPortable(
+	Guid GlobalID,
+	Guid VersionGlobalID,
 	string PatternKey,
 	Guid EntityGlobalID,
 	string FileName,
@@ -14,8 +16,10 @@ public record FilePublic(
 	Instant? LastDownloaded
 )
 {
-	public static FilePublic Create(FileEntity file) {
-		return new FilePublic(
+	public static FilePublicPortable Create(FileEntity file) {
+		return new FilePublicPortable(
+			file.GlobalID,
+			file.VersionGlobalID,
 			file.Pattern.Key,
 			file.EntityGlobalID,
 			file.FileName,

@@ -74,7 +74,7 @@ public class Program
 		builder.Services.AddEndpointsApiExplorer();
 		builder.Services
 			.AddControllers(options => {
-				options.Filters.Add<ScopedParameterExpressionActionFilter>();
+				options.Filters.Add<ScopedParameterExpressionActionFilter>(int.MaxValue);
 				options.Filters.Add<ClientVersionCheckFilter>();
 			})
 			.AddJsonOptions(options => ConfigJsonOptions(options.JsonSerializerOptions, devConfig))

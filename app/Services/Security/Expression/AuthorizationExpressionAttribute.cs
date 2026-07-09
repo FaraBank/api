@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace No1.FaraBank.Api.Services.Security.Expression;
 
@@ -12,12 +12,12 @@ namespace No1.FaraBank.Api.Services.Security.Expression;
 /// <para>Example: <c>User.Roles.Contains("Owner") &amp;&amp; #id &gt; 0</c>.</para>
 /// </remarks>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true, Inherited = true)]
-public sealed class AuthorizationExpressionAttribute : AuthorizeAttribute
+public sealed class AuthorizationExpressionAttribute : TypeFilterAttribute
 {
-	public const string PolicyPrefix = nameof(AuthorizationExpressionAttribute) + ";";
-
-	public AuthorizationExpressionAttribute(string expression) {
-		ArgumentException.ThrowIfNullOrWhiteSpace(expression);
-		this.Policy = PolicyPrefix + expression;
+	public AuthorizationExpressionAttribute(string expression) : base(typeof(AuthorizationExpressionFilter)) {
+		Order = int.MinValue;
+		Expression = expression;
 	}
+
+	public string Expression { get; set; }
 }

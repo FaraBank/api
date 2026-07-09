@@ -1,4 +1,4 @@
-﻿namespace No1.FaraBank.Api.Services.Security.Scope;
+﻿namespace No1.FaraBank.Api.Services.Security;
 
 using System;
 

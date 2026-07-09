@@ -20,12 +20,12 @@ public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatter
 	}
 
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1871:Do not pass a nullable struct to 'ArgumentNullException.ThrowIfNull'", Justification = "_")]
-	async Task<FilePublic?> IFileContract.PublicUploadAsync(FileUploadPublicParams input, CancellationToken cancellationToken) {
+	async Task<FilePublicPortable?> IFileContract.PublicUploadAsync(FileUploadPublicParams input, CancellationToken cancellationToken) {
 		ArgumentNullException.ThrowIfNull(input.OwnerGlobalID);
 
 		var fileEntity = await this.UploadFile(input.OwnerGlobalID, input.GlobalID, input.PatternKey, input.EntityGlobalID, input.File, () => this.GetByGlobalIdAndOwnerIdAsync(input.GlobalID!.Value, input.OwnerGlobalID!.Value, cancellationToken), cancellationToken);
 
-		return FilePublic.Create(fileEntity);
+		return FilePublicPortable.Create(fileEntity);
 	}
 
 	private async Task<FileEntity> UploadFile(Guid? ownerGlobalId, Guid? globalId, string patternKey, Guid entityGlobalId, IFormFile file, Func<Task<FileEntity?>> currentFileLoader, CancellationToken cancellationToken) {
@@ -41,7 +41,7 @@ public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatter
 
 		string extension = Path.GetExtension(file.FileName).ToLowerInvariant();
 		if (extension.IsUseless()) {
-			throw new UncompleteFileUploadException("Extension of file can not found.");
+			throw new ExtensionlessFileUploadException("File has not extension.");
 		}
 
 		if (!pattern.Extensions.ToLowerInvariant().Split("|").Contains(extension.Trim('.'))) {
@@ -53,12 +53,14 @@ public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatter
 
 		if (ownerGlobalId.HasValue) {
 			if (entity is not IOwnedEntity ownedEntity) {
-				throw new OwnedEntityNeededException(ownerGlobalId.Value, pattern.EntityType);
+				throw new OwnableEntityNeededException(ownerGlobalId.Value, pattern.EntityType);
 			}
 
 			if (ownedEntity.OwnerGlobalID != ownerGlobalId) {
 				throw new UnmatchedOwnerException(ownerGlobalId.Value, ownedEntity);
 			}
+		} else if (entity is IOwnedEntity) {
+			throw new UnownableEntityNeededException(pattern.EntityType);
 		}
 
 		if (await this.CurrentUploadedFileID(pattern, entityGlobalId, cancellationToken) is FileEntity currentFile && currentFile.GlobalID != globalId) {
@@ -85,7 +87,7 @@ public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatter
 			Extension = extension,
 			MimeType = file.ContentType,
 		};
-		current.TheFileVersionGlobalID = version.GlobalID;
+		current.VersionGlobalID = version.GlobalID;
 		current.Versions.Add(version);
 
 		await session.SaveOrUpdateAsync(current, cancellationToken);

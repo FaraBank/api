@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using No1.asp.NET.Commons.Extensions;
 using No1.FaraBank.Api.Config;
-using No1.FaraBank.Api.Services.Security.Expression;
 using No1.FaraBank.Api.Services.Security.Permission;
 using No1.OpenSearchCommons;
 
@@ -43,10 +42,6 @@ internal static class ProgramHealthExtensions
 
 		if (healthConfig.NeededPermission.IsUsable()) {
 			requirements.Add(new AuthorizationPermissionAttribute(healthConfig.NeededPermission));
-		}
-
-		if (healthConfig.AuthorizationExpression.IsUsable()) {
-			requirements.Add(new AuthorizationExpressionAttribute(healthConfig.AuthorizationExpression));
 		}
 
 		return [.. requirements];

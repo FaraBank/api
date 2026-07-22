@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Controllers.Core;
+using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Portables;
 using No1.FaraBank.Api.Services.Security.Permission;
 
@@ -18,7 +19,7 @@ public class FilePatternProtectedController(IFilePatternContract patternProvider
 
 	[HttpGet]
 	[AuthorizationPermission("Protected.FilePattern.Read")]
-	public async Task<FilePatternProtectedPortable?> List(FilePatternProtectedParam input) {
-		return await patternProvider.PersistAsync(input);
+	public async Task<Paged<FilePatternProtectedPortable>> Get() {
+		return await patternProvider.PagedAsync();
 	}
 }

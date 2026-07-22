@@ -2,6 +2,7 @@
 using NHibernate.Linq;
 using No1.Commons.Utility;
 using No1.FaraBank.Api.Contracts;
+using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Portables;
@@ -40,5 +41,10 @@ public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISess
 
 	async Task<FilePatternEntity?> IFilePatternContract.GetByKeyAsync(string patternKey, CancellationToken cancellationToken) {
 		return await session.Query<FilePatternEntity>().Where(x => x.Deleted == null && x.Key == patternKey).SingleOrDefaultAsync(cancellationToken);
+	}
+
+	async Task<Paged<FilePatternProtectedPortable>> IFilePatternContract.PagedAsync(CancellationToken cancellationToken) {
+		var result = await session.Query<FilePatternEntity>().Where(x => x.Deleted == null).ToListAsync(cancellationToken);
+		return Paged<FilePatternProtectedPortable>.Of(result.Select(FilePatternProtectedPortable.Create), 100);
 	}
 }

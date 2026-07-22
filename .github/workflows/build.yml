@@ -64,9 +64,8 @@ jobs:
         with:
           context: .
           file: ./app/Dockerfile
-          push: ${{ github.ref == 'refs/heads/main' }}
+          push: true
           build-args: |
             BUILD_MODE=CI
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}:${{ github.sha }}
             ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}:${{ github.ref_name }}

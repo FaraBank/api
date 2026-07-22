@@ -62,7 +62,4 @@ jobs:
           build-args: |
             BUILD_MODE=CI
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ env.IMAGE_NAME }}:latest
-            docker.io/${{ vars.DOCKERHUB_USERNAME }}/${{ github.event.repository.name }}:${{ github.sha }}
-            docker.io/${{ vars.DOCKERHUB_USERNAME }}/${{ github.event.repository.name }}:latest
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}:latest

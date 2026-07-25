@@ -59,6 +59,7 @@ jobs:
           context: .
           file: ./app/Dockerfile
           push: ${{ github.ref == 'refs/heads/main' }}
+          platforms: linux/amd64,linux/arm64
           build-args: |
             BUILD_MODE=CI
           tags: |

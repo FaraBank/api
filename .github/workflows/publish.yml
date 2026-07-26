@@ -64,3 +64,4 @@ jobs:
             BUILD_MODE=CI
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}:latest
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}:main

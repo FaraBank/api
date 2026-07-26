@@ -47,4 +47,12 @@ public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISess
 		var result = await session.Query<FilePatternEntity>().Where(x => x.Deleted == null).ToListAsync(cancellationToken);
 		return Paged<FilePatternProtectedPortable>.Of(result.Select(FilePatternProtectedPortable.Create), 100);
 	}
+
+	async Task<FilePatternProtectedPortable?> IFilePatternContract.GetByIdAsync(long id, CancellationToken cancellationToken) {
+		return (await GetByIdAsync(id, cancellationToken))?.If(FilePatternProtectedPortable.Create);
+	}
+
+	async Task<FilePatternProtectedPortable?> IFilePatternContract.GetByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken) {
+		return (await GetByGlobalIdAsync(globalId, cancellationToken))?.If(FilePatternProtectedPortable.Create);
+	}
 }

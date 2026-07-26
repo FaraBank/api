@@ -5,7 +5,6 @@ using No1.Commons.Utility;
 using System.Collections.Concurrent;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using static No1.Commons.Utility.ExceptionUtility;
 
 namespace No1.FaraBank.Api.Services.Security.Expression;
 

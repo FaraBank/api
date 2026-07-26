@@ -1,4 +1,4 @@
-﻿namespace No1.FaraBank.Api.Controllers.Version1.Examples;
+﻿namespace No1.FaraBank.Api.Controllers.Core;
 
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.OpenApi;

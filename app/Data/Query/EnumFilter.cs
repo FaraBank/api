@@ -1,77 +1,65 @@
-﻿namespace No1.FaraBank.Api.Data.Query;
+﻿using FluentNHibernate.Conventions;
 
-public class EnumFilter<TEnum> : IFilterPart
-where TEnum : struct, Enum
+namespace No1.FaraBank.Api.Data.Query;
+
+public class EnumFilter<TEnum> : IPropertyFilter
+where TEnum : Enum
 {
 	public EnumFilter() {
 	}
 
-	public EnumFilter(TEnum? exact, PropertyValueConditionModes mode = PropertyValueConditionModes.ProvidedValueOrIgnore, PropertyConditionOperators op = PropertyConditionOperators.Equal)
+	public EnumFilter(TEnum? exact, CompareOperatorsOnProvidedValue onProvidedValue = CompareOperatorsOnProvidedValue.Equal, CompareOperatorsOnEmptyValue? onEmptyValue = null)
 		: this() {
-		this.Exact = exact;
-		this.Mode = mode;
-		this.Operator = op;
+		this.Exact = new ExactValue<TEnum>(exact, onProvidedValue, onEmptyValue);
 	}
 
-	public EnumFilter(TEnum? min, TEnum? max)
+	public EnumFilter(RangeBorderValue<TEnum>? min, RangeBorderValue<TEnum>? max)
 		: this() {
 		this.Min = min;
 		this.Max = max;
 	}
 
-	public EnumFilter(TEnum? min, TEnum? max, TEnum exact)
-		: this() {
-		this.Min = min;
-		this.Max = max;
-		this.Exact = exact;
-	}
+	public RangeBorderValue<TEnum>? Min { get; set; }
 
-	public TEnum? Min { get; set; }
+	public RangeBorderValue<TEnum>? Max { get; set; }
 
-	public TEnum? Max { get; set; }
-
-	public TEnum? Exact { get; set; }
+	public ExactValue<TEnum>? Exact { get; set; }
 
 	public IList<TEnum> Any { get; } = [];
 
 	public IList<TEnum> None { get; } = [];
 
-	public PropertyValueConditionModes Mode { get; set; }
-
-	public PropertyConditionOperators Operator { get; set; }
-
-	public ComparableFilterEqualityTypes EqualityType { get; set; }
-
-	bool IFilterPart.IsUsable() {
-		if (this.Exact.HasValue) {
-			return true;
+	QueryPart? IPropertyFilter.BuildQuery(string propertyName) {
+		var queryParts = new List<QueryProperty>();
+		if (Any.IsUsable()) {
+			queryParts.Add(new QueryProperty(propertyName, PropertyConditionOperators.In, Any.Select(x => (object)x)));
 		}
 
-		if (this.Max.HasValue) {
-			return true;
+		if (None.IsUsable()) {
+			queryParts.Add(new QueryProperty(propertyName, PropertyConditionOperators.NotIn, None.Select(x => (object)x)));
 		}
 
-		if (this.Min.HasValue) {
-			return true;
+		if (Exact.HasValue() && Exact.QueryPart(propertyName) is { } qp) {
+			queryParts.Add(qp);
 		}
 
-		switch (this.Mode) {
-			case PropertyValueConditionModes.ProvidedValueOrNull:
-			case PropertyValueConditionModes.ProvidedValueOrHavingValue:
-				return true;
-			case PropertyValueConditionModes.ProvidedValueOrIgnore:
-			default:
-				break;
+		if (Min.HasValue()) {
+			var op = Min.IncludeValue ? PropertyConditionOperators.GreatorThanOrEqual : PropertyConditionOperators.GreatorThan;
+			queryParts.Add(new QueryProperty(propertyName, op, [Min]));
 		}
 
-		if (this.Any.IsUsable()) {
-			return true;
+		if (Max.HasValue()) {
+			var op = Max.IncludeValue ? PropertyConditionOperators.LessThanOrEquel : PropertyConditionOperators.LessThan;
+			queryParts.Add(new QueryProperty(propertyName, op, [Max]));
 		}
 
-		if (this.None.IsUsable()) {
-			return true;
+		if (queryParts.IsEmpty()) {
+			return null;
 		}
 
-		return false;
+		var queryString = string.Join(" and ", queryParts.Select(x => x.Query()));
+		var values = queryParts.SelectMany(x => x.Values);
+
+		return new(queryString, values);
 	}
 }

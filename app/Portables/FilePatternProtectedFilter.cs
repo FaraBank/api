@@ -2,4 +2,6 @@
 
 namespace No1.FaraBank.Api.Portables;
 
-public record FilePatternProtectedFilter(ComparableFilter<long> IDs, ComparableFilter<Guid> GlobalIDs);
+public class FilePatternProtectedFilter : EntityFilter
+{
+}

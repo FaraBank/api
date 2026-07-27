@@ -2,6 +2,7 @@
 using NHibernate.Linq;
 using No1.Commons.Utility;
 using No1.FaraBank.Api.Contracts;
+using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Models;
@@ -43,8 +44,8 @@ public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISess
 		return await session.Query<FilePatternEntity>().Where(x => x.Deleted == null && x.Key == patternKey).SingleOrDefaultAsync(cancellationToken);
 	}
 
-	async Task<Paged<FilePatternProtectedPortable>> IFilePatternContract.PagedAsync(CancellationToken cancellationToken) {
-		var result = await session.Query<FilePatternEntity>().Where(x => x.Deleted == null).ToListAsync(cancellationToken);
+	async Task<Paged<FilePatternProtectedPortable>> IFilePatternContract.PagedAsync(FilePatternProtectedFilter filter, CancellationToken cancellationToken) {
+		var result = await filter.Query<FilePatternEntity>(session).EnumerableAsync<FilePatternEntity>(cancellationToken);
 		return Paged<FilePatternProtectedPortable>.Of(result.Select(FilePatternProtectedPortable.Create), 100);
 	}
 
@@ -54,5 +55,17 @@ public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISess
 
 	async Task<FilePatternProtectedPortable?> IFilePatternContract.GetByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken) {
 		return (await GetByGlobalIdAsync(globalId, cancellationToken))?.If(FilePatternProtectedPortable.Create);
+	}
+
+	Task<bool?> IFilePatternContract.DeleteByIdAsync(long id, CancellationToken cancellationToken) {
+		throw new NotImplementedException();
+	}
+
+	Task<bool?> IFilePatternContract.DeleteByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken) {
+		throw new NotImplementedException();
+	}
+
+	Task<FilePatternProtectedPortable?> IFilePatternContract.DeleteAsync(FilePatternProtectedFilter filter, CancellationToken cancellationToken) {
+		throw new NotImplementedException();
 	}
 }

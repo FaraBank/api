@@ -14,6 +14,24 @@ namespace No1.FaraBank.Api.Controllers.Version1.Protected;
 [ApiController]
 public class FilePatternProtectedController(IFilePatternContract patternProvider) : ControllerBase
 {
+	[HttpGet]
+	[AuthorizationPermission(Permissions.FilePatternRead)]
+	public async Task<Paged<FilePatternProtectedPortable>> Paged([FromQuery] FilePatternProtectedFilter filter, CancellationToken cancellationToken = default) {
+		return await patternProvider.PagedAsync(filter, cancellationToken);
+	}
+
+	[HttpGet("{id}")]
+	[AuthorizationPermission(Permissions.FilePatternRead)]
+	public async Task<FilePatternProtectedPortable?> One([FromRoute] long id, CancellationToken cancellationToken = default) {
+		return await patternProvider.GetByIdAsync(id, cancellationToken);
+	}
+
+	[HttpGet("{globalId}")]
+	[AuthorizationPermission(Permissions.FilePatternRead)]
+	public async Task<FilePatternProtectedPortable?> One([FromRoute] Guid globalId, CancellationToken cancellationToken = default) {
+		return await patternProvider.GetByGlobalIdAsync(globalId, cancellationToken);
+	}
+
 	[HttpPost]
 	[AuthorizationPermission(Permissions.FilePatternWrite)]
 	[SwaggerRequestExample(typeof(FilePatternProtectedParam), typeof(FilePatternPersistExample))]
@@ -21,39 +39,21 @@ public class FilePatternProtectedController(IFilePatternContract patternProvider
 		return await patternProvider.PersistAsync(input);
 	}
 
-	[HttpGet]
-	[AuthorizationPermission(Permissions.FilePatternRead)]
-	public async Task<Paged<FilePatternProtectedPortable>> Paged(FilePatternProtectedFilter filter, CancellationToken cancellationToken = default) {
-		return await patternProvider.PagedAsync(cancellationToken);
-	}
-
-	[HttpGet]
-	[AuthorizationPermission(Permissions.FilePatternRead)]
-	public async Task<FilePatternProtectedPortable?> One(long id, CancellationToken cancellationToken = default) {
-		return await patternProvider.GetByIdAsync(id, cancellationToken);
-	}
-
-	[HttpGet]
-	[AuthorizationPermission(Permissions.FilePatternRead)]
-	public async Task<FilePatternProtectedPortable?> One(Guid globalId, CancellationToken cancellationToken = default) {
-		return await patternProvider.GetByGlobalIdAsync(globalId, cancellationToken);
-	}
-
-	[HttpDelete]
+	[HttpDelete("{id}")]
 	[AuthorizationPermission(Permissions.FilePatternWrite)]
 	public async Task<bool?> Delete(long id, CancellationToken cancellationToken = default) {
 		return await patternProvider.DeleteByIdAsync(id, cancellationToken);
 	}
 
-	[HttpDelete]
+	[HttpDelete("{globalId}")]
 	[AuthorizationPermission(Permissions.FilePatternWrite)]
-	public async Task<bool?> Delete(Guid globalId, CancellationToken cancellationToken = default) {
+	public async Task<bool?> Delete([FromRoute] Guid globalId, CancellationToken cancellationToken = default) {
 		return await patternProvider.DeleteByGlobalIdAsync(globalId, cancellationToken);
 	}
 
 	[HttpDelete]
 	[AuthorizationPermission(Permissions.FilePatternWrite)]
-	public async Task<FilePatternProtectedPortable?> Delete(FilePatternProtectedFilter filter, CancellationToken cancellationToken = default) {
+	public async Task<FilePatternProtectedPortable?> Delete([FromQuery] FilePatternProtectedFilter filter, CancellationToken cancellationToken = default) {
 		return await patternProvider.DeleteAsync(filter, cancellationToken);
 	}
 }

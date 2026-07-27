@@ -1,87 +1,60 @@
-﻿using No1.FaraBank.Api.Models.Core;
-using System.Linq.Expressions;
+﻿using FluentNHibernate.Conventions;
 
 namespace No1.FaraBank.Api.Data.Query;
 
-public class ComparableFilter<T> : IFilterPart
-	where T : struct, IComparable, IComparable<T>
+public class ComparableFilter<T> : IPropertyFilter
+	where T : notnull, IComparable, IComparable<T>
 {
-	public ComparableFilter() {
+	public ComparableFilter(T? exact = default, CompareOperatorsOnProvidedValue onProvidedValue = CompareOperatorsOnProvidedValue.Equal, CompareOperatorsOnEmptyValue? onEmptyValue = null) {
+		this.Exact = new ExactValue<T>(exact, onProvidedValue, onEmptyValue);
 	}
 
-	public ComparableFilter(T? exact, PropertyValueConditionModes mode = PropertyValueConditionModes.ProvidedValueOrIgnore, PropertyConditionOperators op = PropertyConditionOperators.Equal)
-		: this() {
-		this.Exact = exact;
-		this.Mode = mode;
-		this.Operator = op;
-	}
-
-	public ComparableFilter(T? min, T? max)
-		: this() {
+	public ComparableFilter(RangeBorderValue<T>? min, RangeBorderValue<T>? max) {
 		this.Min = min;
 		this.Max = max;
 	}
 
-	public ComparableFilter(T? min, T? max, T exact)
-		: this() {
-		this.Min = min;
-		this.Max = max;
-		this.Exact = exact;
-	}
+	public ExactValue<T>? Exact { get; set; }
 
-	public T? Min { get; set; }
+	public RangeBorderValue<T>? Min { get; set; }
 
-	public T? Max { get; set; }
-
-	public T? Exact { get; set; }
+	public RangeBorderValue<T>? Max { get; set; }
 
 	public IList<T> Any { get; } = [];
 
 	public IList<T> None { get; } = [];
 
-	public PropertyValueConditionModes Mode { get; set; }
-
-	public PropertyConditionOperators Operator { get; set; }
-
-	public ComparableFilterEqualityTypes EqualityType { get; set; } = ComparableFilterEqualityTypes.Min;
-
-	public bool IsUsable() {
-		if (this.Exact.HasValue) {
-			return true;
+	QueryPart? IPropertyFilter.BuildQuery(string propertyName) {
+		var queryParts = new List<QueryProperty>();
+		if (Any.IsUsable()) {
+			queryParts.Add(new QueryProperty(propertyName, PropertyConditionOperators.In, Any.Select(x => (object)x)));
 		}
 
-		if (this.Max.HasValue) {
-			return true;
+		if (None.IsUsable()) {
+			queryParts.Add(new QueryProperty(propertyName, PropertyConditionOperators.NotIn, None.Select(x => (object)x)));
 		}
 
-		if (this.Min.HasValue) {
-			return true;
+		if (Exact.HasValue() && Exact.QueryPart(propertyName) is { } qp) {
+			queryParts.Add(qp);
 		}
 
-		switch (Mode) {
-			case PropertyValueConditionModes.ProvidedValueOrNull:
-			case PropertyValueConditionModes.ProvidedValueOrHavingValue:
-			case PropertyValueConditionModes.ProvidedConditionsOrFull:
-			case PropertyValueConditionModes.ProvidedConditionsOrNull:
-				return true;
-			case PropertyValueConditionModes.ProvidedValueOrIgnore:
-			default:
-				break;
+		if (Min.HasValue()) {
+			var op = Min.IncludeValue ? PropertyConditionOperators.GreatorThanOrEqual : PropertyConditionOperators.GreatorThan;
+			queryParts.Add(new QueryProperty(propertyName, op, [Min]));
 		}
 
-		if (this.Any.IsUsable()) {
-			return true;
+		if (Max.HasValue()) {
+			var op = Max.IncludeValue ? PropertyConditionOperators.LessThanOrEquel : PropertyConditionOperators.LessThan;
+			queryParts.Add(new QueryProperty(propertyName, op, [Max]));
 		}
 
-		if (this.None.IsUsable()) {
-			return true;
+		if (queryParts.IsEmpty()) {
+			return null;
 		}
 
-		return false;
-	}
+		var queryString = string.Join(" and ", queryParts.Select(x => x.Query()));
+		var values = queryParts.SelectMany(x => x.Values);
 
-	public void GenerateCondition<EntityType>(Expression<Func<EntityType, object>> property, MixedCondition mixed, string alias, string propertyPrefix, string propertySuffix)
-		where EntityType : EntityBase {
-		this.Condition(property, mixed, alias, propertyPrefix, propertySuffix);
+		return new(queryString, values);
 	}
 }

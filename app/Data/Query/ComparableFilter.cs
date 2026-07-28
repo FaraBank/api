@@ -5,33 +5,40 @@ namespace No1.FaraBank.Api.Data.Query;
 public class ComparableFilter<T> : IPropertyFilter
 	where T : notnull, IComparable, IComparable<T>
 {
-	public ComparableFilter(T? exact = default, CompareOperatorsOnProvidedValue onProvidedValue = CompareOperatorsOnProvidedValue.Equal, CompareOperatorsOnEmptyValue? onEmptyValue = null) {
-		this.Exact = new ExactValue<T>(exact, onProvidedValue, onEmptyValue);
+	public ComparableFilter() {
 	}
 
-	public ComparableFilter(RangeBorderValue<T>? min, RangeBorderValue<T>? max) {
+	public ComparableFilter(T exact, CompareWithValueOperators onProvidedValue = CompareWithValueOperators.Equal) {
+		this.Exact = new ExactValue<T>(exact, onProvidedValue, null);
+	}
+
+	public ComparableFilter(CompareWithoutValueOperators onEmptyValue) {
+		this.Exact = new ExactValue<T>(default, CompareWithValueOperators.Equal, onEmptyValue);
+	}
+
+	public ComparableFilter(BorderValue<T>? min, BorderValue<T>? max) {
 		this.Min = min;
 		this.Max = max;
 	}
 
 	public ExactValue<T>? Exact { get; set; }
 
-	public RangeBorderValue<T>? Min { get; set; }
+	public BorderValue<T>? Min { get; set; }
 
-	public RangeBorderValue<T>? Max { get; set; }
+	public BorderValue<T>? Max { get; set; }
 
 	public IList<T> Any { get; } = [];
 
 	public IList<T> None { get; } = [];
 
-	QueryPart? IPropertyFilter.BuildQuery(string propertyName) {
-		var queryParts = new List<QueryProperty>();
+	ParameterizedValuedQuery? IPropertyFilter.BuildQuery(string propertyName) {
+		var queryParts = new List<QuerySingleCondition>();
 		if (Any.IsUsable()) {
-			queryParts.Add(new QueryProperty(propertyName, PropertyConditionOperators.In, Any.Select(x => (object)x)));
+			queryParts.Add(new QuerySingleCondition(propertyName, PropertyConditionOperators.In, Any.Select(x => (object)x)));
 		}
 
 		if (None.IsUsable()) {
-			queryParts.Add(new QueryProperty(propertyName, PropertyConditionOperators.NotIn, None.Select(x => (object)x)));
+			queryParts.Add(new QuerySingleCondition(propertyName, PropertyConditionOperators.NotIn, None.Select(x => (object)x)));
 		}
 
 		if (Exact.HasValue() && Exact.QueryPart(propertyName) is { } qp) {
@@ -39,13 +46,13 @@ public class ComparableFilter<T> : IPropertyFilter
 		}
 
 		if (Min.HasValue()) {
-			var op = Min.IncludeValue ? PropertyConditionOperators.GreatorThanOrEqual : PropertyConditionOperators.GreatorThan;
-			queryParts.Add(new QueryProperty(propertyName, op, [Min]));
+			var op = Min.Included ? PropertyConditionOperators.GreatorThanOrEqual : PropertyConditionOperators.GreatorThan;
+			queryParts.Add(new QuerySingleCondition(propertyName, op, [Min]));
 		}
 
 		if (Max.HasValue()) {
-			var op = Max.IncludeValue ? PropertyConditionOperators.LessThanOrEquel : PropertyConditionOperators.LessThan;
-			queryParts.Add(new QueryProperty(propertyName, op, [Max]));
+			var op = Max.Included ? PropertyConditionOperators.LessThanOrEquel : PropertyConditionOperators.LessThan;
+			queryParts.Add(new QuerySingleCondition(propertyName, op, [Max]));
 		}
 
 		if (queryParts.IsEmpty()) {

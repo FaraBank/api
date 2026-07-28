@@ -1,29 +1,34 @@
 ﻿namespace No1.FaraBank.Api.Data.Query;
 
-public enum PropertyValueConditionModes
+public enum CompareWithValueOperators
 {
 	/// <summary>
 	/// .
 	/// </summary>
-	ProvidedValueOrIgnore = 0,
+	Equal = 0,
 
 	/// <summary>
 	/// .
 	/// </summary>
-	ProvidedValueOrNull = 1,
+	LessThan = 1,
 
 	/// <summary>
 	/// .
 	/// </summary>
-	ProvidedValueOrHavingValue = 2,
+	LessThanOrEquel = 2,
 
 	/// <summary>
 	/// .
 	/// </summary>
-	ProvidedConditionsOrNull = 3,
+	GreatorThan = 3,
 
 	/// <summary>
 	/// .
 	/// </summary>
-	ProvidedConditionsOrFull = 4,
+	GreatorThanOrEqual = 4,
+
+	/// <summary>
+	/// .
+	/// </summary>
+	NotEqual = 5,
 }

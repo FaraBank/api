@@ -8,5 +8,5 @@ public abstract class EntityFilter
 
 	public ComparableFilter<Guid>? GlobalID { get; set; }
 
-	public ComparableFilter<Instant>? Deleted { get; set; } = new ComparableFilter<Instant>(onEmptyValue: CompareOperatorsOnEmptyValue.Null);
+	public ComparableFilter<Instant>? Deleted { get; set; } = new ComparableFilter<Instant>(CompareWithoutValueOperators.Null);
 }

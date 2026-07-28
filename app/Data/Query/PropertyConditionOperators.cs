@@ -1,6 +1,6 @@
 ﻿namespace No1.FaraBank.Api.Data.Query;
 
-public enum PropertyConditionOperators
+internal enum PropertyConditionOperators
 {
 	/// <summary>
 	/// .

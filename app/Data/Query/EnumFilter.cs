@@ -8,20 +8,25 @@ where TEnum : Enum
 	public EnumFilter() {
 	}
 
-	public EnumFilter(TEnum? exact, CompareOperatorsOnProvidedValue onProvidedValue = CompareOperatorsOnProvidedValue.Equal, CompareOperatorsOnEmptyValue? onEmptyValue = null)
+	public EnumFilter(TEnum exact, CompareWithValueOperators onProvidedValue = CompareWithValueOperators.Equal)
 		: this() {
-		this.Exact = new ExactValue<TEnum>(exact, onProvidedValue, onEmptyValue);
+		this.Exact = new ExactValue<TEnum>(exact, onProvidedValue, null);
 	}
 
-	public EnumFilter(RangeBorderValue<TEnum>? min, RangeBorderValue<TEnum>? max)
+	public EnumFilter(CompareWithoutValueOperators onEmptyValue)
+		: this() {
+		this.Exact = new ExactValue<TEnum>(default, CompareWithValueOperators.Equal, onEmptyValue);
+	}
+
+	public EnumFilter(BorderValue<TEnum>? min, BorderValue<TEnum>? max)
 		: this() {
 		this.Min = min;
 		this.Max = max;
 	}
 
-	public RangeBorderValue<TEnum>? Min { get; set; }
+	public BorderValue<TEnum>? Min { get; set; }
 
-	public RangeBorderValue<TEnum>? Max { get; set; }
+	public BorderValue<TEnum>? Max { get; set; }
 
 	public ExactValue<TEnum>? Exact { get; set; }
 
@@ -29,14 +34,14 @@ where TEnum : Enum
 
 	public IList<TEnum> None { get; } = [];
 
-	QueryPart? IPropertyFilter.BuildQuery(string propertyName) {
-		var queryParts = new List<QueryProperty>();
+	ParameterizedValuedQuery? IPropertyFilter.BuildQuery(string propertyName) {
+		var queryParts = new List<QuerySingleCondition>();
 		if (Any.IsUsable()) {
-			queryParts.Add(new QueryProperty(propertyName, PropertyConditionOperators.In, Any.Select(x => (object)x)));
+			queryParts.Add(new QuerySingleCondition(propertyName, PropertyConditionOperators.In, Any.Select(x => (object)x)));
 		}
 
 		if (None.IsUsable()) {
-			queryParts.Add(new QueryProperty(propertyName, PropertyConditionOperators.NotIn, None.Select(x => (object)x)));
+			queryParts.Add(new QuerySingleCondition(propertyName, PropertyConditionOperators.NotIn, None.Select(x => (object)x)));
 		}
 
 		if (Exact.HasValue() && Exact.QueryPart(propertyName) is { } qp) {
@@ -44,13 +49,13 @@ where TEnum : Enum
 		}
 
 		if (Min.HasValue()) {
-			var op = Min.IncludeValue ? PropertyConditionOperators.GreatorThanOrEqual : PropertyConditionOperators.GreatorThan;
-			queryParts.Add(new QueryProperty(propertyName, op, [Min]));
+			var op = Min.Included ? PropertyConditionOperators.GreatorThanOrEqual : PropertyConditionOperators.GreatorThan;
+			queryParts.Add(new QuerySingleCondition(propertyName, op, [Min]));
 		}
 
 		if (Max.HasValue()) {
-			var op = Max.IncludeValue ? PropertyConditionOperators.LessThanOrEquel : PropertyConditionOperators.LessThan;
-			queryParts.Add(new QueryProperty(propertyName, op, [Max]));
+			var op = Max.Included ? PropertyConditionOperators.LessThanOrEquel : PropertyConditionOperators.LessThan;
+			queryParts.Add(new QuerySingleCondition(propertyName, op, [Max]));
 		}
 
 		if (queryParts.IsEmpty()) {

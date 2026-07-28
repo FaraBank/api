@@ -4,12 +4,12 @@ using System.Reflection;
 
 namespace No1.FaraBank.Api.Data.Query;
 
-[AttributeUsage(AttributeTargets.All, AllowMultiple = false)]
-public class PropertyConditionOperatorAttribute(string conditionTemplate) : Attribute
+[AttributeUsage(AttributeTargets.Field, AllowMultiple = false)]
+internal class PropertyConditionOperatorAttribute(string conditionTemplate) : Attribute
 {
 	private static readonly ConcurrentDictionary<PropertyConditionOperators, string> Templates = new();
 
-	public string ConditionTemplate { get; } = conditionTemplate;
+	internal string ConditionTemplate { get; } = conditionTemplate;
 
 	internal static string GetQuery(PropertyConditionOperators @operator) {
 		return Templates.GetOrAdd(@operator, GetTemplate);

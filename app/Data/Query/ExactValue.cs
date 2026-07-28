@@ -1,13 +1,13 @@
 ﻿namespace No1.FaraBank.Api.Data.Query;
 
-public record ExactValue<T>(T? Value = default, CompareOperatorsOnProvidedValue OnProvidedValue = CompareOperatorsOnProvidedValue.Equal, CompareOperatorsOnEmptyValue? OnEmptyValue = null)
+public record ExactValue<T>(T? Value = default, CompareWithValueOperators OnProvided = CompareWithValueOperators.Equal, CompareWithoutValueOperators? OnEmpty = null)
 where T : notnull
 {
-	internal QueryProperty? QueryPart(string propertyName) {
+	internal QuerySingleCondition? QueryPart(string propertyName) {
 		if (Value.HasValue()) {
-			return new QueryProperty(propertyName, QueryUtility.GetPropertyConditionOperators(OnProvidedValue), [Value]);
-		} else if (OnEmptyValue.HasValue) {
-			return new QueryProperty(propertyName, QueryUtility.GetPropertyConditionOperators(OnEmptyValue.Value), []);
+			return new QuerySingleCondition(propertyName, QueryUtility.GetPropertyConditionOperators(OnProvided), [Value]);
+		} else if (OnEmpty.HasValue) {
+			return new QuerySingleCondition(propertyName, QueryUtility.GetPropertyConditionOperators(OnEmpty.Value), []);
 		} else {
 			return null;
 		}

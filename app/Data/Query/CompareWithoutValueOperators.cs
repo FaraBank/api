@@ -1,6 +1,6 @@
 ﻿namespace No1.FaraBank.Api.Data.Query;
 
-public enum CompareOperatorsOnEmptyValue
+public enum CompareWithoutValueOperators
 {
 	/// <summary>
 	/// .

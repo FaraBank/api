@@ -34,10 +34,10 @@ public static class QueryUtility
 
 	internal static PropertyConditionOperators GetPropertyConditionOperators(CompareWithValueOperators valueOperator) => valueOperator switch {
 		CompareWithValueOperators.Equal => PropertyConditionOperators.Equal,
-		CompareWithValueOperators.GreatorThan => PropertyConditionOperators.GreatorThan,
-		CompareWithValueOperators.GreatorThanOrEqual => PropertyConditionOperators.GreatorThanOrEqual,
+		CompareWithValueOperators.GreaterThan => PropertyConditionOperators.GreatorThan,
+		CompareWithValueOperators.GreaterThanOrEqual => PropertyConditionOperators.GreatorThanOrEqual,
 		CompareWithValueOperators.LessThan => PropertyConditionOperators.LessThan,
-		CompareWithValueOperators.LessThanOrEquel => PropertyConditionOperators.LessThanOrEquel,
+		CompareWithValueOperators.LessThanOrEqual => PropertyConditionOperators.LessThanOrEquel,
 		CompareWithValueOperators.NotEqual => PropertyConditionOperators.NotEqual,
 		_ => throw new UnsupportedEnumException<CompareWithValueOperators>(valueOperator),
 	};

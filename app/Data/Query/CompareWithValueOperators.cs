@@ -15,17 +15,17 @@ public enum CompareWithValueOperators
 	/// <summary>
 	/// .
 	/// </summary>
-	LessThanOrEquel = 2,
+	LessThanOrEqual = 2,
 
 	/// <summary>
 	/// .
 	/// </summary>
-	GreatorThan = 3,
+	GreaterThan = 3,
 
 	/// <summary>
 	/// .
 	/// </summary>
-	GreatorThanOrEqual = 4,
+	GreaterThanOrEqual = 4,
 
 	/// <summary>
 	/// .

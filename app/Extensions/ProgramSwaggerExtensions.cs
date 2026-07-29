@@ -3,6 +3,7 @@ using Microsoft.OpenApi;
 using No1.Commons.Exceptions;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Controllers.Core;
+using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Services.Client;
 using Serilog;
 using Swashbuckle.AspNetCore.Filters;
@@ -59,6 +60,8 @@ internal static class ProgramSwaggerExtensions
 			});
 
 			options.IncludeXmlComments(thisAssembly);
+			options.SchemaFilter<EntitySchemaFilter>();
+			options.ParameterFilter<InstantParameterFilter>();
 			options.OperationFilter<MultipleExamplesOperationFilter>();
 			options.OperationFilter<SwaggerClientVersionOperationFilter>();
 			options.OperationFilter<AddResponseHeadersFilter>(); // [SwaggerResponseHeader]

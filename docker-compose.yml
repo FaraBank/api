@@ -237,6 +237,8 @@ services:
   hc:
     image: xabarilcoding/healthchecksui
     container_name: fb__hc
+    profiles:
+      - some
     ports:
       - "9994:80"
     environment:

@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Http.Json;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using No1.asp.NET.Commons.Extensions;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
+using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Exceptions.Core;
 using No1.FaraBank.Api.Extensions;
 using No1.FaraBank.Api.LocalOnly;
@@ -76,6 +78,7 @@ public class Program
 			.AddControllers(options => {
 				options.Filters.Add<ScopedParameterExpressionActionFilter>(int.MaxValue);
 				options.Filters.Add<ClientVersionCheckFilter>();
+				options.ModelBinderProviders.Insert(0, new ProgramModelBinderProvider());
 			})
 			.AddJsonOptions(options => ConfigJsonOptions(options.JsonSerializerOptions, devConfig))
 			.ConfigureApplicationPartManager(x => EnvironmentControllerFeatureProvider.Register(x, environment));

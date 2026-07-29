@@ -5,7 +5,7 @@ namespace No1.FaraBank.Api.Data.Query;
 
 public static class QueryUtility
 {
-	public static IQuery Query<TEntity>(this EntityFilter filter, NHibernate.ISession session) {
+	public static IQuery Query<TEntity>(this EntityFilterBase filter, NHibernate.ISession session) {
 		var queryParts = new List<ParameterizedValuedQuery>();
 		foreach (var property in filter.GetType().GetProperties()) {
 			var value = property.GetValue(filter);

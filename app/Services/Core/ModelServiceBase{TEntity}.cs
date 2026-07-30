@@ -32,5 +32,5 @@ where TEntity : EntityBase
 		return await session.Query<TEntity>().Where(x => x.GlobalID == globalId && x.Deleted == null).SingleOrDefaultAsync(cancellationToken);
 	}
 
-	public async Task<bool> AnyAsync(CancellationToken cancellationToken = default) => (await session.Query<TEntity>().Where(x => x.Deleted == null).Select(x => (long?)x.ID).Take(1).FirstOrDefaultAsync(cancellationToken: cancellationToken)).HasValue();
+	public async Task<bool> AnyAsync(CancellationToken cancellationToken = default) => (await session.Query<TEntity>().Where(x => x.Deleted == null).Select(x => (long?)x.ID).Take(1).FirstOrDefaultAsync(cancellationToken: cancellationToken)).HasValue;
 }

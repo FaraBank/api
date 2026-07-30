@@ -224,8 +224,8 @@ public class FilePatternProtectedControllerPersistEndpointTests(IntegrationTestF
 		// Assert
 		Assert.NotNull(result);
 		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-		Assert.Equal("EntityNotFoundGenericException<FilePatternEntity>", result.Extensions["exceptionType"]?.ToString());
-		Assert.Equal($"Entity of type FilePatternEntity with GlobalID: {globalId} could not be found.", result.Extensions["exceptionMessage"]?.ToString());
+		Assert.Equal("StaticEntityNotFoundException<FilePatternEntity>", result.Extensions["exceptionType"]?.ToString());
+		Assert.Equal($"FilePatternEntity with GlobalID: {globalId} could not be found.", result.Extensions["exceptionMessage"]?.ToString());
 	}
 
 	private static async Task ClearAuthorizationCacheAsync(HttpClient client) {

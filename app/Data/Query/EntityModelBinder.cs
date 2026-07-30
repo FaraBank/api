@@ -17,7 +17,7 @@ public class EntityModelBinder(NHibernate.ISession session) : IModelBinder
 			throw new BadHttpRequestException($"Unale to convert {value} to long");
 		}
 
-		var entity = session.Get(entityType, id) ?? throw new EntityNotFoundPlainException(entityType, id);
+		var entity = session.Get(entityType, id) ?? throw new DynamicEntityNotFoundException(entityType, id);
 
 		bindingContext.Result = ModelBindingResult.Success(entity);
 		return Task.CompletedTask;

@@ -166,8 +166,8 @@ public class FilePublicControllerUploadEndpointTests(IntegrationTestFactory fact
 		// Assert
 		Assert.NotNull(result);
 		Assert.True(response.StatusCode == HttpStatusCode.BadRequest, body);
-		Assert.Equal("EntityNotFoundGenericException<FilePatternEntity>", result.Extensions["exceptionType"]?.ToString());
-		VerifyTextsAreEqual("Entity of type FilePatternEntity with property Key `TransactionEntity.Picture` could not be found.", result.Extensions["exceptionMessage"]?.ToString()!);
+		Assert.Equal("StaticEntityNotFoundException<FilePatternEntity>", result.Extensions["exceptionType"]?.ToString());
+		VerifyTextsAreEqual("FilePatternEntity with property Key `TransactionEntity.Picture` could not be found.", result.Extensions["exceptionMessage"]?.ToString()!);
 	}
 
 	[Fact]
@@ -191,8 +191,8 @@ public class FilePublicControllerUploadEndpointTests(IntegrationTestFactory fact
 		// Assert
 		Assert.NotNull(result);
 		Assert.True(response.StatusCode == HttpStatusCode.BadRequest, body);
-		Assert.Equal("EntityNotFoundPlainException", result.Extensions["exceptionType"]?.ToString());
-		VerifyTextsAreEqual($"Entity TransactionEntity with id `{entityGlobalId}` not found.", result.Extensions["exceptionMessage"]?.ToString()!);
+		Assert.Equal("DynamicEntityNotFoundException", result.Extensions["exceptionType"]?.ToString());
+		VerifyTextsAreEqual($"TransactionEntity with GlobalID: {entityGlobalId} could not be found.", result.Extensions["exceptionMessage"]?.ToString()!);
 	}
 
 	[Fact]

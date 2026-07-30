@@ -29,7 +29,7 @@ public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatter
 	}
 
 	private async Task<FileEntity> UploadFile(Guid? ownerGlobalId, Guid? globalId, string patternKey, Guid entityGlobalId, IFormFile file, Func<Task<FileEntity?>> currentFileLoader, CancellationToken cancellationToken) {
-		var pattern = await patternProvider.GetByKeyAsync(patternKey, cancellationToken) ?? throw new EntityNotFoundGenericException<FilePatternEntity>(x => x.Key, patternKey);
+		var pattern = await patternProvider.GetByKeyAsync(patternKey, cancellationToken) ?? throw new StaticEntityNotFoundException<FilePatternEntity>(x => x.Key, patternKey);
 
 		if (file.Length <= 0) {
 			throw new EmptyFileUploadedException();
@@ -49,7 +49,7 @@ public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatter
 		}
 
 		var entity = await session.CreateCriteria(pattern.EntityType).Add(NHibernate.Criterion.Restrictions.Eq(nameof(EntityBase.GlobalID), entityGlobalId)).UniqueResultAsync(cancellationToken)
-		?? throw new EntityNotFoundPlainException(pattern.EntityType, entityGlobalId);
+		?? throw new DynamicEntityNotFoundException(pattern.EntityType, entityGlobalId);
 
 		if (ownerGlobalId.HasValue) {
 			if (entity is not IOwnedEntity ownedEntity) {
@@ -68,7 +68,7 @@ public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatter
 		}
 
 		var current = globalId.HasValue
-			? (await currentFileLoader()) ?? throw new EntityNotFoundGenericException<FileEntity>(globalId.Value)
+			? (await currentFileLoader()) ?? throw new StaticEntityNotFoundException<FileEntity>(globalId.Value)
 			: new FileEntity() { Created = clock.Now() };
 
 		current.DownloadsCount = 0;

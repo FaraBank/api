@@ -43,7 +43,7 @@ public class BankAccountService(NHibernate.ISession session, IClockContract cloc
 		bankAccount.Number = input.Number;
 		bankAccount.IBAN = input.IBAN;
 		bankAccount.Name = input.Name;
-		bankAccount.BankEnterprise = (await bankEnterprise) ?? throw new EntityNotFoundGenericException<BankEnterpriseEntity>(input.BankEnterpriseGlobalID);
+		bankAccount.BankEnterprise = (await bankEnterprise) ?? throw new StaticEntityNotFoundException<BankEnterpriseEntity>(input.BankEnterpriseGlobalID);
 		return BankAccountOwnerPortable.New(bankAccount);
 	}
 }

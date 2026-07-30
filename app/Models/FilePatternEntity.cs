@@ -6,7 +6,6 @@ using System.ComponentModel;
 
 namespace No1.FaraBank.Api.Models;
 
-[TypeConverter(typeof(EntityTypeConverter))]
 public partial class FilePatternEntity : EntityBase
 {
 	[UniqueIndexAttribute]

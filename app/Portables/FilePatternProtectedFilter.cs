@@ -5,5 +5,9 @@ namespace No1.FaraBank.Api.Portables;
 
 public class FilePatternProtectedFilter : EntityFilterBase
 {
-	public EntityFilter<FilePatternEntity>? ID2 { get; set; }
+	public virtual EntityFilter<FilePatternEntity>? Parent { get; set; }
+
+	public virtual TextFilter? Key { get; set; }
+
+	public virtual TypeFilter? Type { get; set; }
 }

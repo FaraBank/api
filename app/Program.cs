@@ -13,6 +13,7 @@ using No1.FaraBank.Api.Services.Security.Scope;
 using No1.OpenSearchCommons;
 using OpenTelemetry.Trace;
 using Serilog;
+using System.ComponentModel;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -25,6 +26,8 @@ public class Program
 	}
 
 	public static async Task Main(string[] args) {
+		TypeDescriptor.AddAttributes(typeof(Type), new TypeConverterAttribute(typeof(SystemTypeConverter)));
+
 		var builder = WebApplication.CreateBuilder(args);
 		ConfigurationManager configuration = builder.Configuration;
 

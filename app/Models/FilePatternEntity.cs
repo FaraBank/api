@@ -1,13 +1,10 @@
 ﻿using No1.FaraBank.Api.Data.Attributes;
-using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Enums;
 using No1.FaraBank.Api.Models.Core;
-using System.ComponentModel;
 
 namespace No1.FaraBank.Api.Models;
 
-[TypeConverter(typeof(EntityTypeConverter))]
-public partial class FilePatternEntity : EntityBase
+public class FilePatternEntity : EntityBase
 {
 	[UniqueIndexAttribute]
 	public virtual string Key { get; set; } = string.Empty;

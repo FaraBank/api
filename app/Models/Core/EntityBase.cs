@@ -1,9 +1,12 @@
 ﻿using No1.FaraBank.Api.Data.Attributes;
+using No1.FaraBank.Api.Data.Query;
 using No1.NHibernateNodaTime;
 using NodaTime;
+using System.ComponentModel;
 
 namespace No1.FaraBank.Api.Models.Core;
 
+[TypeConverter(typeof(EntityTypeConverter))]
 public abstract class EntityBase
 {
 	public virtual long ID { get; set; }

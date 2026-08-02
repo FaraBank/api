@@ -7,8 +7,7 @@ namespace No1.FaraBank.Api.Data.Query;
 public class InstantParameterFilter : IParameterFilter
 {
 	public void Apply(IOpenApiParameter parameter, ParameterFilterContext context) {
-		var type = context.PropertyInfo?.PropertyType
-			?? context.ParameterInfo?.ParameterType;
+		var type = context.PropertyInfo?.PropertyType ?? context.ParameterInfo?.ParameterType;
 
 		if (type != typeof(Instant) && type != typeof(Instant?)) {
 			return;

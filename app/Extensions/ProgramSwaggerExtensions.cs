@@ -59,8 +59,10 @@ internal static class ProgramSwaggerExtensions
 				}
 			});
 
+			options.DocumentFilter<DebugDocumentFilter>();
 			options.IncludeXmlComments(thisAssembly);
-			options.SchemaFilter<EntitySchemaFilter>();
+			options.SchemaFilter<EntitySchemaFilter>(); // can be deleted
+			options.SchemaFilter<TypeSchemaFilter>();
 			options.ParameterFilter<InstantParameterFilter>();
 			options.OperationFilter<MultipleExamplesOperationFilter>();
 			options.OperationFilter<SwaggerClientVersionOperationFilter>();

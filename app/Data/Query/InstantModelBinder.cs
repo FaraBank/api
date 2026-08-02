@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
+using No1.FaraBank.Api.Contracts;
 using NodaTime.Text;
 
 namespace No1.FaraBank.Api.Data.Query;
 
-public class InstantModelBinder : IModelBinder
+public class InstantModelBinder(IClockContract clock) : IModelBinder
 {
 	public Task BindModelAsync(ModelBindingContext bindingContext) {
 		var value = bindingContext.ValueProvider.GetValue(bindingContext.ModelName).FirstValue;
@@ -14,7 +15,7 @@ public class InstantModelBinder : IModelBinder
 
 		var parsedInstant = InstantPattern.General.Parse(value);
 		if (!parsedInstant.Success) {
-			throw new BadHttpRequestException($"value `{value}` is not valid for {typeof(NodaTime.Instant).Name}", parsedInstant.Exception);
+			throw new BadHttpRequestException($"value `{value}` is not valid for {typeof(NodaTime.Instant).Name}. Expected format: {InstantPattern.General.Format(clock.Now("Sample"))}", parsedInstant.Exception);
 		}
 
 		bindingContext.Result = ModelBindingResult.Success(parsedInstant.Value);

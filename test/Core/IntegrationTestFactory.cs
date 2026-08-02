@@ -18,7 +18,6 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 	private static readonly INetwork TestContainerNetwork = new NetworkBuilder().Build();
 
 	private readonly PostgreSqlContainer dbContainer = new PostgreSqlBuilder("ghcr.io/farabank/pgxdb:dev")
-			.WithReuse(true)
 			.WithDatabase("testdb")
 			.WithUsername("postgres")
 			.WithPassword("postgres")
@@ -28,14 +27,14 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 			.WithWaitStrategy(Wait.ForUnixContainer().UntilCommandIsCompleted("pg_isready -U postgres"))
 			.Build();
 
+	[System.Diagnostics.CodeAnalysis.SuppressMessage("StyleCop.CSharp.ReadabilityRules", "SA1118:Parameter should not span multiple lines", Justification = "<>")]
 	private readonly KeycloakContainer kcContainer = new KeycloakBuilder("ghcr.io/farabank/kcxkc:dev")
-			.WithReuse(true)
 			.WithNetwork(TestContainerNetwork)
 			.WithNetworkAliases("kc")
+			.WithOutputConsumer(Consume.RedirectStdoutAndStderrToConsole())
 			.Build();
 
 	private readonly IContainer swContainer = new ContainerBuilder($"chrislusf/seaweedfs:{EnvUtility.GetEnvFileKey("SW_VER")}")
-			.WithReuse(true)
 			.WithCommand("server", "-s3")
 			.WithNetwork(TestContainerNetwork)
 			.WithNetworkAliases("sw")

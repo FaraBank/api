@@ -221,7 +221,7 @@ public class FilePublicControllerUploadEndpointTests(IntegrationTestFactory fact
 	}
 
 	[Fact]
-	public async Task WhenFileExtensionIsNotSuppotedThenReturnBadRequest() {
+	public async Task WhenFileExtensionIsNotSupportedThenReturnBadRequest() {
 		// Arrange
 		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
@@ -242,7 +242,7 @@ public class FilePublicControllerUploadEndpointTests(IntegrationTestFactory fact
 		Assert.NotNull(result);
 		Assert.True(response.StatusCode == HttpStatusCode.BadRequest, body);
 		Assert.Equal("UnsupportedFileException", result.Extensions["exceptionType"]?.ToString());
-		VerifyTextsAreEqual($"Exntions `.txt` is not allowed. Allowed extensions are {Extensions}.", result.Extensions["exceptionMessage"]?.ToString()!);
+		VerifyTextsAreEqual($"Extension `.txt` is not allowed. Allowed extensions are {Extensions}.", result.Extensions["exceptionMessage"]?.ToString()!);
 	}
 
 	[Fact]
@@ -311,10 +311,10 @@ public class FilePublicControllerUploadEndpointTests(IntegrationTestFactory fact
 		var transaction = await EnsureTransaction(this.ownerGlobalId);
 		await this.EnsureRoleHasPermission(client);
 
-		using var arranegRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
-		arranegRequest.Headers.Add("Authorization", $"Bearer {token}");
-		arranegRequest.Content = Generate(new FileUploadPublicParams(null, null, TestFile.SamplePNGFile.Value, transaction.GlobalID, filePattern.Key));
-		var uploaded = await GetResponseAsync<FilePublicPortable>(client, arranegRequest, jsonOptions);
+		using var arrangeRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
+		arrangeRequest.Headers.Add("Authorization", $"Bearer {token}");
+		arrangeRequest.Content = Generate(new FileUploadPublicParams(null, null, TestFile.SamplePNGFile.Value, transaction.GlobalID, filePattern.Key));
+		var uploaded = await GetResponseAsync<FilePublicPortable>(client, arrangeRequest, jsonOptions);
 
 		using var actRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		actRequest.Headers.Add("Authorization", $"Bearer {token}");
@@ -491,7 +491,7 @@ public class FilePublicControllerUploadEndpointTests(IntegrationTestFactory fact
 			return filePattern;
 		}
 
-		await this.session.SaveOrUpdateAsync(Out(new FilePatternEntity() { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType, Extensions = Extensions, Key = key, PropertName = propertyName, DownloadMode = UploadedFileDownloadMode.DirectLink }, out var fp));
+		await this.session.SaveOrUpdateAsync(Out(new FilePatternEntity() { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType, Extensions = Extensions, Key = key, PropertyName = propertyName, DownloadMode = UploadedFileDownloadMode.DirectLink }, out var fp));
 		return fp;
 	}
 

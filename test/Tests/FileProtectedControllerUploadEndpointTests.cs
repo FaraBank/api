@@ -444,7 +444,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 			return filePattern;
 		}
 
-		await this.session.SaveOrUpdateAsync(Out(new FilePatternEntity() { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType, Extensions = Extensions, Key = key, PropertName = propertyName, DownloadMode = UploadedFileDownloadMode.DirectLink }, out var fp));
+		await this.session.SaveOrUpdateAsync(Out(new FilePatternEntity() { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType, Extensions = Extensions, Key = key, PropertyName = propertyName, DownloadMode = UploadedFileDownloadMode.DirectLink }, out var fp));
 		return fp;
 	}
 

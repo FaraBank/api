@@ -10,7 +10,7 @@ public interface IFilePatternContract : IModelServiceContract
 
 	Task<FilePatternProtectedPortable?> PersistAsync(FilePatternProtectedParam input, CancellationToken cancellationToken = default);
 
-	Task<Paged<FilePatternProtectedPortable>> PagedAsync(FilePatternProtectedFilter filter, CancellationToken cancellationToken = default);
+	Task<PagedOutput<FilePatternProtectedPortable>> PagedAsync(FilePatternProtectedFilter filter, PagedInput sortPagination, CancellationToken cancellationToken = default);
 
 	Task<FilePatternProtectedPortable?> GetByIdAsync(long id, CancellationToken cancellationToken = default);
 

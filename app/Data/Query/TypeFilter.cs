@@ -1,4 +1,6 @@
-﻿namespace No1.FaraBank.Api.Data.Query;
+﻿using System.ComponentModel;
+
+namespace No1.FaraBank.Api.Data.Query;
 
 public class TypeFilter : IPropertyFilter
 {
@@ -9,6 +11,7 @@ public class TypeFilter : IPropertyFilter
 		this.TypeValue = type;
 	}
 
+	[TypeConverter(typeof(TextTypeConverter))]
 	public Type? TypeValue { get; set; }
 
 	public TextFilter? TextValue { get; set; }

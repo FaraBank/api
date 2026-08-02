@@ -26,7 +26,7 @@ public class Program
 	}
 
 	public static async Task Main(string[] args) {
-		TypeDescriptor.AddAttributes(typeof(Type), new TypeConverterAttribute(typeof(SystemTypeConverter)));
+		TypeDescriptor.AddAttributes(typeof(Type), new TypeConverterAttribute(typeof(TextTypeConverter)));
 
 		var builder = WebApplication.CreateBuilder(args);
 		ConfigurationManager configuration = builder.Configuration;

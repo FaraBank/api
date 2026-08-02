@@ -32,7 +32,7 @@ public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISess
 		pattern.EntityType = entityType;
 		pattern.Extensions = input.Extensions;
 		pattern.Key = key;
-		pattern.PropertName = input.PropertyName;
+		pattern.PropertyName = input.PropertyName;
 		pattern.DownloadMode = input.DownloadMode;
 		pattern.AuthorizationExpression = input.AuthorizationExpression;
 		await session.SaveOrUpdateAsync(pattern, cancellationToken);
@@ -44,9 +44,8 @@ public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISess
 		return await session.Query<FilePatternEntity>().Where(x => x.Deleted == null && x.Key == patternKey).SingleOrDefaultAsync(cancellationToken);
 	}
 
-	async Task<Paged<FilePatternProtectedPortable>> IFilePatternContract.PagedAsync(FilePatternProtectedFilter filter, CancellationToken cancellationToken) {
-		var result = await filter.Query<FilePatternEntity>(session).EnumerableAsync<FilePatternEntity>(cancellationToken);
-		return Paged<FilePatternProtectedPortable>.Of(result.Select(FilePatternProtectedPortable.Create), 100);
+	async Task<PagedOutput<FilePatternProtectedPortable>> IFilePatternContract.PagedAsync(FilePatternProtectedFilter filter, PagedInput sortPagination, CancellationToken cancellationToken) {
+		return await filter.PagedResultAsync<FilePatternEntity, FilePatternProtectedPortable>(session, sortPagination, FilePatternProtectedPortable.Create);
 	}
 
 	async Task<FilePatternProtectedPortable?> IFilePatternContract.GetByIdAsync(long id, CancellationToken cancellationToken) {

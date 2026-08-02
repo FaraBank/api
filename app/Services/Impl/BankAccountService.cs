@@ -18,7 +18,7 @@ public class BankAccountService(NHibernate.ISession session, IClockContract cloc
 		return await session.Query<BankAccountEntity>().Where(x => x.ID == id).Select(x => x.OwnerGlobalID).FirstOrDefaultAsync(cancellationToken: cancellationToken);
 	}
 
-	Task<Paged<BankAccountOwnerPortable>> IBankAccountContract.GetAccountsAsync(Pagination<BankAccountEntity> pagination, CancellationToken cancellationToken) {
+	Task<PagedOutput<BankAccountOwnerPortable>> IBankAccountContract.GetAccountsAsync(PagedInput pagination, CancellationToken cancellationToken) {
 		throw new NotImplementedException();
 	}
 

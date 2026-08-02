@@ -9,12 +9,12 @@ namespace No1.FaraBank.Api.Services.Core;
 public abstract class ModelServiceBase<TEntity>(NHibernate.ISession session, IClockContract clock) : ISelf
 where TEntity : EntityBase
 {
-	public async Task<IList<TEntity>> PagedAsync(Pagination<TEntity> pagination, CancellationToken cancellationToken = default) {
+	public async Task<IList<TEntity>> PagedAsync(PagedInput pagination, CancellationToken cancellationToken = default) {
 		return await session
 			.Query<TEntity>()
 			.Where(x => x.Deleted == null)
 			.OrderBy(x => x.ID)
-			.Skip(pagination.StartRowIndex)
+			.Skip(pagination.StartRowIndex())
 			.Take(pagination.Size)
 			.ToListAsync(cancellationToken);
 	}

@@ -5,10 +5,10 @@ public enum SortDirection
 	/// <summary>
 	/// Ascending.
 	/// </summary>
-	Ascending,
+	Asc,
 
 	/// <summary>
 	/// Descending.
 	/// </summary>
-	Descending,
+	Desc,
 }

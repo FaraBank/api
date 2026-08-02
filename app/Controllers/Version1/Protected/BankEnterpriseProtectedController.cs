@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Data.Shared;
-using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Portables;
 using No1.FaraBank.Api.Services.Security.Permission;
 
@@ -14,7 +13,7 @@ public class BankEnterpriseProtectedController(IBankEnterpriseContract bankOffic
 {
 	[HttpGet]
 	[AuthorizationPermission("Protected.BankEnterprise.View")]
-	public async Task<Paged<BankEnterpriseProtectedPortable>> Get(Pagination<BankEnterpriseEntity> pagination) {
+	public async Task<PagedOutput<BankEnterpriseProtectedPortable>> Get(PagedInput pagination) {
 		ArgumentNullException.ThrowIfNull(pagination);
 		return await bankOfficialContract.PagedAsync(pagination);
 	}

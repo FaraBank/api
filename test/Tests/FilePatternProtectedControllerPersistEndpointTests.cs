@@ -189,7 +189,7 @@ public class FilePatternProtectedControllerPersistEndpointTests(IntegrationTestF
 		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.DirectLink, "BankEnterpriseEntity", "Logo", "Extensions", "AuthorizationExpression"));
 		await this.EnsureManagerRoleHasPermission(client);
 
-		var current = new FilePatternEntity() { EntityType = typeof(BankEnterpriseEntity), PropertName = nameof(BankEnterpriseEntity.Logo), Key = "BankEnterpriseEntity.Logo", DownloadMode = UploadedFileDownloadMode.Endpoint };
+		var current = new FilePatternEntity() { EntityType = typeof(BankEnterpriseEntity), PropertyName = nameof(BankEnterpriseEntity.Logo), Key = "BankEnterpriseEntity.Logo", DownloadMode = UploadedFileDownloadMode.Endpoint };
 		await this.session.SaveAsync(current);
 		await this.session.FlushAsync();
 

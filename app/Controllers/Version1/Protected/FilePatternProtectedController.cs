@@ -16,8 +16,8 @@ public class FilePatternProtectedController(IFilePatternContract patternProvider
 {
 	[HttpGet]
 	[AuthorizationPermission(Permissions.FilePatternRead)]
-	public async Task<Paged<FilePatternProtectedPortable>> Paged([FromQuery] FilePatternProtectedFilter filter, CancellationToken cancellationToken = default) {
-		return await patternProvider.PagedAsync(filter, cancellationToken);
+	public async Task<PagedOutput<FilePatternProtectedPortable>> Paged([FromQuery] FilePatternProtectedFilter filter, [FromQuery] PagedInput sortPagination, CancellationToken cancellationToken = default) {
+		return await patternProvider.PagedAsync(filter, sortPagination, cancellationToken);
 	}
 
 	[HttpGet("{id}")]

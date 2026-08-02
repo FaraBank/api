@@ -1,11 +1,19 @@
 ﻿using NHibernate;
+using NHibernate.Multi;
 using No1.Commons.Exceptions;
+using No1.FaraBank.Api.Data.Shared;
+using No1.FaraBank.Api.Exceptions;
 
 namespace No1.FaraBank.Api.Data.Query;
 
 public static class QueryUtility
 {
-	public static IQuery Query<TEntity>(this EntityFilterBase filter, NHibernate.ISession session) {
+	public static async Task<PagedOutput<TPortable>> PagedResultAsync<TEntity, TPortable>(
+		this EntityFilterBase filter,
+		NHibernate.ISession session,
+		PagedInput sortPagination,
+		Func<TEntity, TPortable> func
+	) {
 		var queryParts = new List<ParameterizedValuedQuery>();
 		foreach (var property in filter.GetType().GetProperties()) {
 			var value = property.GetValue(filter);
@@ -19,17 +27,34 @@ public static class QueryUtility
 			}
 		}
 
-		string queryString = ("From {alias} as {alias} WHERE " + string.Join(" and ", queryParts.Select(x => x.Text))).Replace("{alias}", typeof(TEntity).Name);
-		IQuery queryObject = TryThrow(() => session.CreateQuery(queryString), ex => throw new InvalidOperationException($"Exception while building query `{queryString}`", ex));
+		string where = string.Join(" and ", queryParts.Select(x => x.Text));
+		string sort = sortPagination.SortOrders.IsUsable() ? string.Join(", ", sortPagination.SortOrders.Select(x => SortQuery<TEntity>(x))) : string.Empty;
+		string order = sort.IsUsable() ? $"order by {sort}" : string.Empty;
+		string dataHql = $"From {{alias}} as {{alias}} WHERE {where} {order}".Replace("{alias}", typeof(TEntity).Name);
+		string countHql = $"Select count(*) From {{alias}} as {{alias}} WHERE {where}".Replace("{alias}", typeof(TEntity).Name);
+
+		IQuery dataQuery = TryThrow(() => session.CreateQuery(dataHql), ex => throw new InvalidOperationException($"Exception while building query `{dataHql}`", ex));
+		dataQuery.SetFirstResult(sortPagination.StartRowIndex());
+		dataQuery.SetMaxResults(sortPagination.Size);
+
+		IQuery countQuery = TryThrow(() => session.CreateQuery(countHql), ex => throw new InvalidOperationException($"Exception while building query `{countHql}`", ex));
 
 		int position = 0;
 		foreach (var queryPart in queryParts.Where(x => x.Values.IsUsable())) {
 			foreach (var value in queryPart.Values) {
-				queryObject.SetParameter(position++, value);
+				dataQuery.SetParameter(position++, value);
+				countQuery.SetParameter(position++, value);
 			}
 		}
 
-		return queryObject;
+		var batch = session.CreateQueryBatch();
+
+		var entities = batch.AddAsFuture<TEntity>(dataQuery);
+		var count = batch.AddAsFutureValue<long>(countQuery);
+		await batch.ExecuteAsync();
+		var result = entities.Select(func).ToList();
+
+		return new PagedOutput<TPortable>(result, (int)count.Value, sortPagination);
 	}
 
 	internal static PropertyConditionOperators GetPropertyConditionOperators(CompareWithValueOperators valueOperator) => valueOperator switch {
@@ -47,4 +72,23 @@ public static class QueryUtility
 		CompareWithoutValueOperators.Valuable => PropertyConditionOperators.IsNotNull,
 		_ => throw new UnsupportedEnumException<CompareWithoutValueOperators>(valueOperator),
 	};
+
+	private static string SortQuery<TEntity>(string x) {
+		var parts = x.Split(':');
+		if (parts.Length <= 0 || parts.Length > 2) {
+			throw new ParameterException(x, "Sort", "Sort must be in any of `property` or `property:asc|desc` shapes.");
+		}
+
+		var property = typeof(TEntity).GetProperty(parts[0]) ?? throw new ParameterException(parts[0], "Sort", "Property not found");
+
+		if (parts[1].IsUsable()) {
+			if (Enum.TryParse<SortDirection>(parts[1], true, out var direction)) {
+				return $"{property.Name} {direction}";
+			} else {
+				throw new ParameterException(parts[1], "Sort", "Direction not found");
+			}
+		} else {
+			return property.Name;
+		}
+	}
 }

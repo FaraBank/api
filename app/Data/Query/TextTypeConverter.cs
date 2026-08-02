@@ -4,7 +4,7 @@ using No1.Commons.Utility;
 using System;
 using System.ComponentModel;
 
-public sealed class SystemTypeConverter : TypeConverter
+public sealed class TextTypeConverter : TypeConverter
 {
 	public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) => sourceType == typeof(string) || base.CanConvertFrom(context, sourceType);
 

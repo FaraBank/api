@@ -11,7 +11,7 @@ public class FilePatternEntity : EntityBase
 
 	public virtual Type EntityType { get; set; } = null!;
 
-	public virtual string PropertName { get; set; } = string.Empty;
+	public virtual string PropertyName { get; set; } = string.Empty;
 
 	public virtual string Extensions { get; set; } = string.Empty;
 

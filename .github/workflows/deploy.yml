@@ -7,15 +7,23 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - uses: actions/checkout@v7
 
       - name: Create .env file
         run: cp +env .env
@@ -24,6 +32,7 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
+          cache: true
 
       - name: Restore dependencies
         run: dotnet restore Farabank.slnx
@@ -47,6 +56,8 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
+        with:
+          install: true
 
       - name: Lowercase repository owner
         run: |
@@ -60,7 +71,7 @@ jobs:
           echo "$ROOT_CA" > ./assets/tls/root-ca.pem
 
       - name: Create empty .nuget folder
-        run: mkdir .nuget
+        run: mkdir -p .nuget
 
       - name: Build and push images
         uses: docker/build-push-action@v7
@@ -69,8 +80,16 @@ jobs:
           file: ./app/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
+
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+          provenance: false
+          sbom: false
+
           build-args: |
             BUILD_MODE=CI
+
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}:${{ github.ref_name }}
 
@@ -80,4 +99,4 @@ jobs:
           token: ${{ secrets.SERVICES_REPO_PAT }}
           repository: FaraBank/Services
           event-type: api-image-published
-          client-payload: '{"branch": "${{ github.ref_name }}"}'
+          client-payload: '{"branch":"${{ github.ref_name }}"}'

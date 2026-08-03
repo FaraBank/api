@@ -84,4 +84,7 @@ jobs:
           token: ${{ secrets.SERVICES_REPO_TOKEN }}
           repository: FaraBank/Services
           event-type: api-image-published
-          client-payload: {"branch": "${{ github.ref_name }}"}
+          client-payload: 
+            {
+              "branch": "${{ github.ref_name }}"
+            }

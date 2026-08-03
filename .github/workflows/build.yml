@@ -81,7 +81,7 @@ jobs:
       - name: Trigger Services rebuild
         uses: peter-evans/repository-dispatch@v3
         with:
-          token: ${{ secrets.SERVICES_REPO_TOKEN }}
+          token: ${{ secrets.SERVICES_REPO_PAT }}
           repository: FaraBank/Services
           event-type: api-image-published
           client-payload: 

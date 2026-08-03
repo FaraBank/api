@@ -17,7 +17,7 @@ public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISess
 		var entityType = TypeUtility.ResolveType(input.EntityType) ?? throw new ParameterException<FilePatternProtectedParam>(input, x => x.EntityType, "Type can not be loaded.");
 		_ = sessionFactory.GetClassMetadata(entityType) ?? throw new ParameterException<FilePatternProtectedParam>(input, x => x.EntityType, "Type is not an entity.");
 		var property = entityType.GetProperty(input.PropertyName) ?? throw new ParameterException<FilePatternProtectedParam>(input, x => x.PropertyName, $"Property does not exist in type {entityType.Name}.");
-		ParameterException<FilePatternProtectedParam>.ThrowIf(property.PropertyType != typeof(FileEntity), input, x => x.PropertyName, $"Proprty has type `{property.PropertyType.Name}` instead of `{typeof(FileEntity).Name}`");
+		ParameterException<FilePatternProtectedParam>.ThrowIf(property.PropertyType != typeof(FileEntity), input, x => x.PropertyName, $"Property has type `{property.PropertyType.Name}` instead of `{typeof(FileEntity).Name}`");
 
 		var key = $"{entityType.Name}.{property.Name}";
 

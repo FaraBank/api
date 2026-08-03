@@ -142,7 +142,7 @@ public class FilePatternProtectedControllerPersistEndpointTests(IntegrationTestF
 		using var request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.DirectLink, "FilePatternEntity", "PropertyName", "Extensions", "AuthorizationExpression"));
+		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.DirectLink, "FilePatternEntity", "NonExistedPropertyName", "Extensions", "AuthorizationExpression"));
 		await this.EnsureManagerRoleHasPermission(client);
 
 		// Act
@@ -154,7 +154,7 @@ public class FilePatternProtectedControllerPersistEndpointTests(IntegrationTestF
 		Assert.NotNull(result);
 		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 		Assert.Equal("ParameterException<FilePatternProtectedParam>", result.Extensions["exceptionType"]?.ToString());
-		Assert.Equal("Value `PropertyName` specified in `PropertyName` is not valid because `Property does not exist in type FilePatternEntity.`.", result.Extensions["exceptionMessage"]?.ToString());
+		Assert.Equal("Value `NonExistedPropertyName` specified in `PropertyName` is not valid because `Property does not exist in type FilePatternEntity.`.", result.Extensions["exceptionMessage"]?.ToString());
 	}
 
 	[Fact]
@@ -176,7 +176,7 @@ public class FilePatternProtectedControllerPersistEndpointTests(IntegrationTestF
 		Assert.NotNull(result);
 		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 		Assert.Equal("ParameterException<FilePatternProtectedParam>", result.Extensions["exceptionType"]?.ToString());
-		Assert.Equal("Value `AuthorizationExpression` specified in `PropertyName` is not valid because `Proprty has type `String` instead of `FileEntity``.", result.Extensions["exceptionMessage"]?.ToString());
+		Assert.Equal("Value `AuthorizationExpression` specified in `PropertyName` is not valid because `Property has type `String` instead of `FileEntity``.", result.Extensions["exceptionMessage"]?.ToString());
 	}
 
 	[Fact]

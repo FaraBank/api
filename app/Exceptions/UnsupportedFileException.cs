@@ -3,6 +3,6 @@ using System.Net;
 
 namespace No1.FaraBank.Api.Exceptions;
 
-public class UnsupportedFileException(string extention, string allowedExtensions) : HttpExceptionBase(HttpStatusCode.BadRequest, $"Extention `{extention}` is not allowed. Allowed extensions are {allowedExtensions}.")
+public class UnsupportedFileException(string extension, string allowedExtensions) : HttpExceptionBase(HttpStatusCode.BadRequest, $"Extension `{extension}` is not allowed. Allowed extensions are {allowedExtensions}.")
 {
 }

@@ -20,7 +20,7 @@ internal static partial class KeyCloakUtility
 		});
 
 		var response = await HttpClient.PostAsync(
-			new Uri($"{kcUrl}/realms/{realm}/protocol/openid-connect/token"),
+			new Uri($"{kcUrl.TrimEnd('/')}/realms/{realm}/protocol/openid-connect/token"),
 			content
 		).ConfigureAwait(true);
 

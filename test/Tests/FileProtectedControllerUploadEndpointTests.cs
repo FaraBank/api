@@ -217,7 +217,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		Assert.NotNull(result);
 		Assert.True(response.StatusCode == HttpStatusCode.BadRequest, body);
 		Assert.Equal("UnsupportedFileException", result.Extensions["exceptionType"]?.ToString());
-		VerifyTextsAreEqual($"Exntions `.txt` is not allowed. Allowed extensions are {Extensions}.", result.Extensions["exceptionMessage"]?.ToString()!);
+		VerifyTextsAreEqual($"Extension `.txt` is not allowed. Allowed extensions are {Extensions}.", result.Extensions["exceptionMessage"]?.ToString()!);
 	}
 
 	[Fact]

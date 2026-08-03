@@ -1,4 +1,9 @@
+# syntax=docker/dockerfile:1.7
+
+# ==========================================================
 # Runtime image
+# ==========================================================
+
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 
 USER root
@@ -7,18 +12,20 @@ WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
 
-# Install runtime dependencies once
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 COPY assets/tls/root-ca.pem /usr/local/share/ca-certificates/root-ca.crt
+
 RUN chmod 644 /usr/local/share/ca-certificates/root-ca.crt \
     && update-ca-certificates --fresh
 
 USER app
 
-# ==============================================
+# ==========================================================
+# Build image
+# ==========================================================
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
@@ -30,11 +37,11 @@ ENV HUSKY=0
 
 WORKDIR /src
 
-# Copy only restore inputs
-COPY Directory.Packages.props .
+# Copy only files required for restore
+COPY Directory.Packages.props ./
 COPY app/app.csproj app/
 
-# Restore
+# Restore dependencies (cached)
 RUN --mount=type=cache,target=/root/.nuget/packages \
     --mount=type=bind,source=.nuget,target=/nuget \
     if [ "$BUILD_MODE" = "local" ]; then \
@@ -45,11 +52,11 @@ RUN --mount=type=cache,target=/root/.nuget/packages \
         dotnet restore app/app.csproj; \
     fi
 
-# Copy remaining source
-COPY .editorconfig .
+# Copy application source
+COPY .editorconfig ./
 COPY app/ app/
 
-# Publish (no separate build)
+# Publish (build included)
 RUN --mount=type=cache,target=/root/.nuget/packages \
     dotnet publish app/app.csproj \
         -c $BUILD_CONFIGURATION \
@@ -57,7 +64,9 @@ RUN --mount=type=cache,target=/root/.nuget/packages \
         --no-restore \
         /p:UseAppHost=false
 
-# ==============================================
+# ==========================================================
+# Final image
+# ==========================================================
 
 FROM base AS final
 

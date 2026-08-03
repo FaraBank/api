@@ -32,7 +32,6 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
-          cache: true
 
       - name: Restore dependencies
         run: dotnet restore Farabank.slnx
@@ -67,8 +66,8 @@ jobs:
         env:
           ROOT_CA: ${{ secrets.ROOT_CA }}
         run: |
-          mkdir -p ./assets/tls
-          echo "$ROOT_CA" > ./assets/tls/root-ca.pem
+          mkdir -p assets/tls
+          echo "$ROOT_CA" > assets/tls/root-ca.pem
 
       - name: Create empty .nuget folder
         run: mkdir -p .nuget
@@ -89,6 +88,7 @@ jobs:
 
           build-args: |
             BUILD_MODE=CI
+            BUILD_CONFIGURATION=Release
 
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}:${{ github.ref_name }}

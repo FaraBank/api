@@ -20,15 +20,15 @@ public class FilePatternProtectedController(IFilePatternContract patternProvider
 		return await patternProvider.PagedAsync(filter, sortPagination, cancellationToken);
 	}
 
-	[HttpGet("{id}")]
+	[HttpGet("{id:long}")]
 	[AuthorizationPermission(Permissions.FilePatternRead)]
-	public async Task<FilePatternProtectedPortable?> One([FromRoute] long id, CancellationToken cancellationToken = default) {
+	public async Task<FilePatternProtectedPortable?> ByLocalID([FromRoute] long id, CancellationToken cancellationToken = default) {
 		return await patternProvider.GetByIdAsync(id, cancellationToken);
 	}
 
-	[HttpGet("{globalId}")]
+	[HttpGet("{globalId:guid}")]
 	[AuthorizationPermission(Permissions.FilePatternRead)]
-	public async Task<FilePatternProtectedPortable?> One([FromRoute] Guid globalId, CancellationToken cancellationToken = default) {
+	public async Task<FilePatternProtectedPortable?> ByGlobalID([FromRoute] Guid globalId, CancellationToken cancellationToken = default) {
 		return await patternProvider.GetByGlobalIdAsync(globalId, cancellationToken);
 	}
 
@@ -39,13 +39,13 @@ public class FilePatternProtectedController(IFilePatternContract patternProvider
 		return await patternProvider.PersistAsync(input);
 	}
 
-	[HttpDelete("{id}")]
+	[HttpDelete("{id:long}")]
 	[AuthorizationPermission(Permissions.FilePatternWrite)]
 	public async Task<bool?> Delete(long id, CancellationToken cancellationToken = default) {
 		return await patternProvider.DeleteByIdAsync(id, cancellationToken);
 	}
 
-	[HttpDelete("{globalId}")]
+	[HttpDelete("{globalId:guid}")]
 	[AuthorizationPermission(Permissions.FilePatternWrite)]
 	public async Task<bool?> Delete([FromRoute] Guid globalId, CancellationToken cancellationToken = default) {
 		return await patternProvider.DeleteByGlobalIdAsync(globalId, cancellationToken);

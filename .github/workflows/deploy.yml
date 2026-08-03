@@ -1,13 +1,11 @@
-name: Build api
+name: Deploy Development & Production
 
 on:
   push:
-    branches-ignore:
-      - "main"
   workflow_dispatch:
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Log in to GitHub Container Registry
@@ -44,9 +42,6 @@ jobs:
       - name: Test
         run: dotnet test --no-build --verbosity normal Farabank.slnx
 
-      - name: Create .env file
-        run: cp +env .env
-
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
 
@@ -61,8 +56,8 @@ jobs:
         env:
           ROOT_CA: ${{ secrets.ROOT_CA }}
         run: |
-          mkdir -p ./dc/os/.tls
-          echo "$ROOT_CA" > ./dc/os/.tls/root-ca.pem
+          mkdir -p ./assets/tls
+          echo "$ROOT_CA" > ./assets/tls/root-ca.pem
 
       - name: Create empty .nuget folder
         run: mkdir .nuget

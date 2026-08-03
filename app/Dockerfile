@@ -45,7 +45,7 @@ USER root
 # Copy only the CRT file into the system certificate store and update the CA bundle.
 # If the CRT is not present, update-ca-certificates will simply run without adding extras.
 # Copy PEM into system certs directory as .crt so update-ca-certificates picks it up
-COPY ../dc/os/.tls/root-ca.pem /usr/local/share/ca-certificates/root-ca.crt
+COPY ../assets/tls/root-ca.pem /usr/local/share/ca-certificates/root-ca.crt
 RUN chmod 644 /usr/local/share/ca-certificates/root-ca.crt && update-ca-certificates --fresh
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*
 

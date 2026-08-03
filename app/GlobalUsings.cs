@@ -1,5 +1,4 @@
 ﻿global using No1.Commons.Extensions;
-global using static No1.Commons.Extensions.CollectionExtensionMethods;
 global using static No1.Commons.Extensions.GeneralExtensionMethods;
 global using static No1.Commons.Extensions.KotlinExtensions;
 global using static No1.Commons.Extensions.StringExtensionMethods;

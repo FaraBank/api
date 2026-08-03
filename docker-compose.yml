@@ -21,11 +21,11 @@ services:
       - CorsConfig__Headers__0=*
       - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PGDB_FB_DML_API_PWD}
       - OAuth2Config__PublicUrl=http://localhost:19999/realms/fb
-      - OAuth2Config__PrivateUrl=http://kc:8080/realms/fb
-      - OAuth2Config__HealthUrl=http://kc:8080/health/ready
-      - OpenSearchConfig__HealthUrl=https://os:9200/_cluster/health
+      - OAuth2Config__PrivateUrl=http://kckc:8080/realms/fb
+      - OAuth2Config__HealthUrl=http://kckc:8080/health/ready
+      - OpenSearchConfig__HealthUrl=https://oseg:9200/_cluster/health
       - Serilog__WriteTo__1__Name=OpenSearch
-      - Serilog__WriteTo__1__Args__nodeUris=https://os:9200
+      - Serilog__WriteTo__1__Args__nodeUris=https://oseg:9200
       - Serilog__WriteTo__1__Args__indexFormat=fb-api-logs-{0:yyyy.MM.dd}
       - Serilog__WriteTo__1__Args__emitEventFailure=WriteToSelfLog
       - Serilog__WriteTo__1__Args__autoRegisterTemplate=true

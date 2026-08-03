@@ -27,16 +27,18 @@ public static class QueryUtility
 			}
 		}
 
-		string where = string.Join(" and ", queryParts.Select(x => x.Text));
+		string conditions = string.Join(" and ", queryParts.Select(x => x.Text));
+		string where = conditions.IsUsable() ? $"where {conditions}" : string.Empty;
+
 		string sort = sortPagination.SortOrders.IsUsable() ? string.Join(", ", sortPagination.SortOrders.Select(x => SortQuery<TEntity>(x))) : string.Empty;
 		string order = sort.IsUsable() ? $"order by {sort}" : string.Empty;
-		string dataHql = $"From {{alias}} as {{alias}} WHERE {where} {order}".Replace("{alias}", typeof(TEntity).Name);
-		string countHql = $"Select count(*) From {{alias}} as {{alias}} WHERE {where}".Replace("{alias}", typeof(TEntity).Name);
 
+		string dataHql = $"from {{alias}} as {{alias}} {where} {order}".Replace("{alias}", typeof(TEntity).Name);
 		IQuery dataQuery = TryThrow(() => session.CreateQuery(dataHql), ex => throw new InvalidOperationException($"Exception while building query `{dataHql}`", ex));
 		dataQuery.SetFirstResult(sortPagination.StartRowIndex());
 		dataQuery.SetMaxResults(sortPagination.Size);
 
+		string countHql = $"select count(*) from {{alias}} as {{alias}} {where}".Replace("{alias}", typeof(TEntity).Name);
 		IQuery countQuery = TryThrow(() => session.CreateQuery(countHql), ex => throw new InvalidOperationException($"Exception while building query `{countHql}`", ex));
 
 		int position = 0;

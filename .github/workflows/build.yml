@@ -74,15 +74,3 @@ jobs:
 
       - name: Create empty .nuget folder
         run: mkdir .nuget
-
-      - name: Build and push images
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: ./app/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
-          build-args: |
-            BUILD_MODE=CI
-          tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}:${{ github.ref_name }}

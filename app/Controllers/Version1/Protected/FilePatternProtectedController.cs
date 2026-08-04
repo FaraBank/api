@@ -53,7 +53,7 @@ public class FilePatternProtectedController(IFilePatternContract patternProvider
 
 	[HttpDelete]
 	[AuthorizationPermission(Permissions.FilePatternWrite)]
-	public async Task<FilePatternProtectedPortable?> Delete([FromQuery] FilePatternProtectedFilter filter, CancellationToken cancellationToken = default) {
+	public async Task<int> Delete([FromQuery] FilePatternProtectedFilter filter, CancellationToken cancellationToken = default) {
 		return await patternProvider.DeleteAsync(filter, cancellationToken);
 	}
 }

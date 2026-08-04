@@ -11,7 +11,7 @@ using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Services.Impl;
 
-public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatternContract patternProvider, ILoggedInUserContract loggedInUserProvider, NHibernate.ISession session, IClockContract clock) : ModelServiceBase<FileEntity>(session, clock), IFileContract
+public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatternContract patternProvider, ILoggedInUserContract loggedInUserProvider, NHibernate.ISession session, IClockContract clock) : ModelServiceBase<FileEntity>(session), IFileContract
 {
 	async Task<FileProtectedPortable?> IFileContract.ProtectedUploadAsync(FileUploadProtectedParam input, CancellationToken cancellationToken) {
 		var fileEntity = await this.UploadFile(null, input.GlobalID, input.PatternKey, input.EntityGlobalID, input.File, () => this.GetByGlobalIdAsync(input.GlobalID!.Value, cancellationToken), cancellationToken);
@@ -104,11 +104,11 @@ public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatter
 	}
 
 	private async Task<FileEntity?> GetByGlobalIdAndOwnerIdAsync(Guid fileGlobalId, Guid ownerGlobalId, CancellationToken cancellationToken = default) {
-		return await session.Query<FileEntity>().Where(x => x.Deleted == null && x.GlobalID == fileGlobalId && x.OwnerGlobalID == ownerGlobalId).SingleOrDefaultAsync(cancellationToken);
+		return await session.Query<FileEntity>().Where(x => x.GlobalID == fileGlobalId && x.OwnerGlobalID == ownerGlobalId).SingleOrDefaultAsync(cancellationToken);
 	}
 
 	private async Task<FileEntity> CurrentUploadedFileID(FilePatternEntity pattern, Guid entityGlobalId, CancellationToken cancellationToken = default) {
-		var current = await session.Query<FileEntity>().Where(x => x.Deleted == null && x.Pattern == pattern && x.EntityGlobalID == entityGlobalId).SingleOrDefaultAsync(cancellationToken);
+		var current = await session.Query<FileEntity>().Where(x => x.Pattern == pattern && x.EntityGlobalID == entityGlobalId).SingleOrDefaultAsync(cancellationToken);
 		return current;
 	}
 }

@@ -8,6 +8,8 @@ using NHibernate;
 using NHibernate.Cfg;
 using NHibernate.Dialect;
 using NHibernate.Driver;
+using NHibernate.Envers.Configuration;
+using NHibernate.Envers.Configuration.Attributes;
 using NHibernate.Tool.hbm2ddl;
 using No1.FaraBank.Api.Data.Conventions;
 using No1.NHibernateNodaTime;
@@ -49,10 +51,10 @@ public static class NHibernateServiceExtensions
 	}
 
 	private static Configuration NHibernateConfiguration(NHibernateExtendedConfig databaseConfig) {
-		var configuration = new Configuration();
+		var nhCfg = new Configuration();
 
 		// Base configuration
-		configuration.DataBaseIntegration(db => {
+		nhCfg.DataBaseIntegration(db => {
 			db.ConnectionString = databaseConfig.ConnectionString;
 			db.Dialect<PostgreSQL83Dialect>();
 			db.Driver<NpgsqlDriver>();
@@ -61,10 +63,21 @@ public static class NHibernateServiceExtensions
 		});
 
 		FluentConfiguration fluentConfig = Fluently
-			.Configure(configuration)
+			.Configure(nhCfg)
 			.Mappings(m => AutoMapModel(m, databaseConfig.MappingsExportFolder));
 
-		return fluentConfig.BuildConfiguration();
+		// Build configuration first so Fluent mappings are applied, then integrate Envers
+		var builtCfg = fluentConfig.BuildConfiguration();
+
+		// Integrate Envers after mappings are available so audit mappings are generated
+		builtCfg.SetEnversProperty(ConfigurationKey.StoreDataAtDelete, true);
+		builtCfg.SetEnversProperty(ConfigurationKey.DefaultSchema, "audit");
+		builtCfg.SetEnversProperty(ConfigurationKey.AuditTableSuffix, "_revisions");
+		builtCfg.SetEnversProperty(ConfigurationKey.GlobalWithModifiedFlag, true);
+		builtCfg.SetEnversProperty(ConfigurationKey.ModifiedFlagSuffix, "_Modified");
+		builtCfg.IntegrateWithEnvers(new AttributeConfiguration());
+
+		return builtCfg;
 	}
 
 	private static void AutoMapModel(MappingConfiguration m, string? mappingsExportFolder = null) {

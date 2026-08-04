@@ -8,7 +8,7 @@ using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Services.Impl;
 
-public class BankAccountService(NHibernate.ISession session, IClockContract clock) : ModelServiceBase<BankAccountEntity>(session, clock), IBankAccountContract
+public class BankAccountService(NHibernate.ISession session, IClockContract clock) : ModelServiceBase<BankAccountEntity>(session), IBankAccountContract
 {
 	Task<BankAccountOwnerPortable> IBankAccountContract.GetAccountAsync(long id, CancellationToken cancellationToken) {
 		throw new NotImplementedException();
@@ -24,7 +24,7 @@ public class BankAccountService(NHibernate.ISession session, IClockContract cloc
 
 	async Task<BankAccountOwnerPortable> IBankAccountContract.PersistAsync(Guid ownerId, BankAccountOwnerInput input, CancellationToken cancellationToken) {
 		ArgumentNullException.ThrowIfNull(input);
-		var bankEnterprise = session.Query<BankEnterpriseEntity>().Where(x => x.Deleted == null && x.GlobalID == input.GlobalID).FirstOrDefaultAsync(cancellationToken: cancellationToken);
+		var bankEnterprise = session.Query<BankEnterpriseEntity>().Where(x => x.GlobalID == input.GlobalID).FirstOrDefaultAsync(cancellationToken: cancellationToken);
 
 		BankAccountEntity? bankAccount;
 		if (input.GlobalID.HasValue) {

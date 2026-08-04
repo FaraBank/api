@@ -40,12 +40,14 @@ services:
   
   sw-mt:
     image: chrislusf/seaweedfs:latest
+    pull_policy: always
     container_name: fb__api__sw_master
     hostname: fb-sw-master
     command: master
 
   sw-vl:
     image: chrislusf/seaweedfs:latest
+    pull_policy: always
     container_name: fb__api__sw_volume
     hostname: fb-sw-volume
     command: volume -mserver=sw-mt:9333 -dir=/data
@@ -56,6 +58,7 @@ services:
 
   sw-fl:
     image: chrislusf/seaweedfs:latest
+    pull_policy: always
     container_name: fb__api__sw_filer
     hostname: fb-sw-filer
     command: filer -master=sw-mt:9333
@@ -64,6 +67,7 @@ services:
 
   sw-s3:
     image: chrislusf/seaweedfs:latest
+    pull_policy: always
     container_name: fb__api__sw_s3
     hostname: fb-sw-s3
     command: s3 -filer=sw-fl:8888
@@ -74,6 +78,7 @@ services:
       - sw-fl
   pgdb:
     image: ghcr.io/farabank/pgxdb:dev
+    pull_policy: always
     container_name: fb__api__pg_db
     restart: always
     healthcheck:
@@ -83,6 +88,7 @@ services:
       retries: 5
   pgui:
     image: ghcr.io/farabank/pgxui:dev
+    pull_policy: always
     container_name: fb__api__pg_ui
     restart: always
     ports:
@@ -92,6 +98,7 @@ services:
         condition: service_healthy
   kckc:
     image: ghcr.io/farabank/kcxkc:dev
+    pull_policy: always
     container_name: fb__api__kc_eg
     restart: always
     ports:
@@ -107,6 +114,7 @@ services:
       start_period: 60s
   oseg:
     image: ghcr.io/farabank/osxeg:dev
+    pull_policy: always
     container_name: fb__api__os_eg
     restart: always
     ports:
@@ -123,6 +131,7 @@ services:
       start_period: 60s
   osui:
     image: ghcr.io/farabank/osxui:dev
+    pull_policy: always
     container_name: fb__api__os_ui
     restart: always
     ports:

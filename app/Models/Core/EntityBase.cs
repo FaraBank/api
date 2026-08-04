@@ -24,8 +24,4 @@ public abstract class EntityBase
 
 	[StorageMethod(StorageMethods.Compact)]
 	public virtual Instant Updated { get; set; } = SystemClock.Instance.GetCurrentInstant();
-
-	[NormalIndexAttribute]
-	[StorageMethod(StorageMethods.Compact)]
-	public virtual Instant? Deleted { get; set; }
 }

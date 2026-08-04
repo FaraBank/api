@@ -13,9 +13,9 @@ namespace test.Core;
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "_")]
 public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-	private const bool ReuseContainers = false;
+	private const bool ReuseContainers = true;
 
-	private static readonly INetwork TestContainerNetwork = new NetworkBuilder().Build();
+	private static readonly INetwork TestContainerNetwork = new NetworkBuilder().WithReuse(ReuseContainers).Build();
 
 	private readonly PostgreSqlContainer dbContainer = new PostgreSqlBuilder("ghcr.io/farabank/pgxdb:dev")
 		.WithReuse(ReuseContainers)
@@ -58,20 +58,18 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1303:Do not pass literals as localized parameters", Justification = "_")]
 	async Task IAsyncLifetime.InitializeAsync() {
-		await TestContainerNetwork.CreateAsync().ConfigureAwait(true);
+		await TestContainerNetwork.CreateAsync();
 
-		await this.dbContainer.StartAsync().ConfigureAwait(true);
+		await this.dbContainer.StartAsync();
 
-		await this.kcContainer.StartAsync().ConfigureAwait(true);
-		await this.swContainer.StartAsync().ConfigureAwait(true);
+		await this.kcContainer.StartAsync();
+		await this.swContainer.StartAsync();
 	}
 
 	async Task IAsyncLifetime.DisposeAsync() {
-		await this.dbContainer.StopAsync().ConfigureAwait(true);
-		await this.kcContainer.StopAsync().ConfigureAwait(true);
-		await this.swContainer.StopAsync().ConfigureAwait(true);
-
-		await TestContainerNetwork.DeleteAsync().ConfigureAwait(true);
+		await this.dbContainer.StopAsync();
+		await this.kcContainer.StopAsync();
+		await this.swContainer.StopAsync();
 	}
 
 	protected override void ConfigureWebHost(IWebHostBuilder builder) {

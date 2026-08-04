@@ -6,7 +6,7 @@ using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Services.Impl;
 
-public class BankEnterpriseService(NHibernate.ISession session, IClockContract clock) : ModelServiceBase<BankEnterpriseEntity>(session, clock), IBankEnterpriseContract
+public class BankEnterpriseService(NHibernate.ISession session) : ModelServiceBase<BankEnterpriseEntity>(session), IBankEnterpriseContract
 {
 	Task<PagedOutput<BankEnterpriseProtectedPortable>> IBankEnterpriseContract.PagedAsync(PagedInput pagination, CancellationToken cancellationToken) {
 		throw new NotImplementedException();

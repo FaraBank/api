@@ -7,7 +7,7 @@ internal static partial class KeyCloakUtility
 	private static readonly HttpClient HttpClient = new();
 
 	internal static async Task<string> Token(IntegrationTestFactory factory, string user, string pass) {
-		return await Token(factory.KcUrl(), "fb", "SwaggerUI", "UBZJJQiHzv8L5dk1X5mEAK8nFoFrWD41", user, pass).ConfigureAwait(true);
+		return await Token(factory.KcUrl(), "fb", "SwaggerUI", string.Empty, user, pass);
 	}
 
 	internal static async Task<string> Token(string kcUrl, string realm, string clientId, string clientSecret, string user, string pass) {
@@ -22,11 +22,11 @@ internal static partial class KeyCloakUtility
 		var response = await HttpClient.PostAsync(
 			new Uri($"{kcUrl.TrimEnd('/')}/realms/{realm}/protocol/openid-connect/token"),
 			content
-		).ConfigureAwait(true);
+		);
 
 		response.EnsureSuccessStatusCode();
 
-		var json = await response.Content.ReadFromJsonAsync<TokenResponse>().ConfigureAwait(true);
+		var json = await response.Content.ReadFromJsonAsync<TokenResponse>();
 
 		return json!.AccessToken;
 	}

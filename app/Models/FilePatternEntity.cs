@@ -1,9 +1,11 @@
-﻿using No1.FaraBank.Api.Data.Attributes;
+﻿using NHibernate.Envers.Configuration.Attributes;
+using No1.FaraBank.Api.Data.Attributes;
 using No1.FaraBank.Api.Enums;
 using No1.FaraBank.Api.Models.Core;
 
 namespace No1.FaraBank.Api.Models;
 
+[Audited]
 public class FilePatternEntity : EntityBase
 {
 	[UniqueIndexAttribute]

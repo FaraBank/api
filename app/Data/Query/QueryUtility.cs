@@ -14,18 +14,7 @@ public static class QueryUtility
 		PagedInput sortPagination,
 		Func<TEntity, TPortable> func
 	) {
-		var queryParts = new List<ParameterizedValuedQuery>();
-		foreach (var property in filter.GetType().GetProperties()) {
-			var value = property.GetValue(filter);
-			if (value is not IPropertyFilter propertyFilter) {
-				continue;
-			}
-
-			var qp = propertyFilter.BuildQuery(property.Name);
-			if (qp.HasValue()) {
-				queryParts.Add(qp);
-			}
-		}
+		var queryParts = filter.Queries();
 
 		string conditions = string.Join(" and ", queryParts.Select(x => x.Text));
 		string where = conditions.IsUsable() ? $"where {conditions}" : string.Empty;
@@ -57,6 +46,46 @@ public static class QueryUtility
 		var result = entities.Select(func).ToList();
 
 		return new PagedOutput<TPortable>(result, (int)count.Value, sortPagination);
+	}
+
+	public static async Task<int> DeleteResultAsync<TEntity>(
+		this EntityFilterBase filter,
+		NHibernate.ISession session,
+		CancellationToken cancellationToken
+	) {
+		var queryParts = filter.Queries();
+
+		string conditions = string.Join(" and ", queryParts.Select(x => x.Text));
+		string where = conditions.IsUsable() ? $"where {conditions}" : string.Empty;
+
+		string dataHql = $"delete from {{alias}} as {{alias}} {where}".Replace("{alias}", typeof(TEntity).Name);
+		IQuery dataQuery = TryThrow(() => session.CreateQuery(dataHql), ex => throw new InvalidOperationException($"Exception while building query `{dataHql}`", ex));
+
+		int position = 0;
+		foreach (var queryPart in queryParts.Where(x => x.Values.IsUsable())) {
+			foreach (var value in queryPart.Values) {
+				dataQuery.SetParameter(position++, value);
+			}
+		}
+
+		return await dataQuery.ExecuteUpdateAsync(cancellationToken);
+	}
+
+	public static List<ParameterizedValuedQuery> Queries(this EntityFilterBase filter) {
+		var queryParts = new List<ParameterizedValuedQuery>();
+		foreach (var property in filter.GetType().GetProperties()) {
+			var value = property.GetValue(filter);
+			if (value is not IPropertyFilter propertyFilter) {
+				continue;
+			}
+
+			var qp = propertyFilter.BuildQuery(property.Name);
+			if (qp.HasValue()) {
+				queryParts.Add(qp);
+			}
+		}
+
+		return queryParts;
 	}
 
 	internal static PropertyConditionOperators GetPropertyConditionOperators(CompareWithValueOperators valueOperator) => valueOperator switch {

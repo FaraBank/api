@@ -11,7 +11,7 @@ using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Services.Impl;
 
-public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISession session, IClockContract clock) : ModelServiceBase<FilePatternEntity>(session, clock), IFilePatternContract
+public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISession session) : ModelServiceBase<FilePatternEntity>(session), IFilePatternContract
 {
 	async Task<FilePatternProtectedPortable?> IFilePatternContract.PersistAsync(FilePatternProtectedParam input, CancellationToken cancellationToken) {
 		var entityType = TypeUtility.ResolveType(input.EntityType) ?? throw new ParameterException<FilePatternProtectedParam>(input, x => x.EntityType, "Type can not be loaded.");
@@ -21,7 +21,7 @@ public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISess
 
 		var key = $"{entityType.Name}.{property.Name}";
 
-		if ((await session.Query<FilePatternEntity>().Where(x => x.Deleted == null && x.Key == key && x.GlobalID != input.GlobalID).SingleOrDefaultAsync(cancellationToken)) is { } duplicate) {
+		if ((await session.Query<FilePatternEntity>().Where(x => x.Key == key && x.GlobalID != input.GlobalID).SingleOrDefaultAsync(cancellationToken)) is { } duplicate) {
 			throw new ParameterException<FilePatternProtectedParam>(input, x => x.EntityType, $"pattern `{duplicate.GlobalID}` already uses key `{key}`");
 		}
 
@@ -41,7 +41,7 @@ public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISess
 	}
 
 	async Task<FilePatternEntity?> IFilePatternContract.GetByKeyAsync(string patternKey, CancellationToken cancellationToken) {
-		return await session.Query<FilePatternEntity>().Where(x => x.Deleted == null && x.Key == patternKey).SingleOrDefaultAsync(cancellationToken);
+		return await session.Query<FilePatternEntity>().Where(x => x.Key == patternKey).SingleOrDefaultAsync(cancellationToken);
 	}
 
 	async Task<PagedOutput<FilePatternProtectedPortable>> IFilePatternContract.PagedAsync(FilePatternProtectedFilter filter, PagedInput sortPagination, CancellationToken cancellationToken) {
@@ -64,7 +64,7 @@ public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISess
 		throw new NotImplementedException();
 	}
 
-	Task<FilePatternProtectedPortable?> IFilePatternContract.DeleteAsync(FilePatternProtectedFilter filter, CancellationToken cancellationToken) {
-		throw new NotImplementedException();
+	async Task<int> IFilePatternContract.DeleteAsync(FilePatternProtectedFilter filter, CancellationToken cancellationToken) {
+		return await filter.DeleteResultAsync<FilePatternEntity>(session, cancellationToken);
 	}
 }

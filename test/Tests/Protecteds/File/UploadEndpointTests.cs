@@ -1,15 +1,12 @@
 using Amazon.S3;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using NHibernate.Linq;
 using No1.asp.NET.Commons.Utility;
 using No1.Commons.Extensions;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Enums;
-using No1.FaraBank.Api.LocalOnly;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Models.Security;
 using No1.FaraBank.Api.Portables;
@@ -17,16 +14,13 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using test.Core;
-using static No1.Commons.Exceptions.NullExpressionException;
-using static No1.Commons.Utility.ExceptionUtility;
-using static test.Core.TestUtility;
 
-namespace test.Tests;
+namespace test.Tests.Protecteds.File;
 
 [Collection(nameof(IntegrationTestCollectionDefinition))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "_")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Assertions", "xUnit2024:Do not use boolean asserts for simple equality tests", Justification = "_")]
-public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestFactory factory) : IAsyncLifetime
+public partial class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestBase(factory), IAsyncLifetime
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/Files";
 
@@ -34,43 +28,39 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 
 	private const string Extensions = "jpg|jpeg|png|gif|webp|svg|bmp|tiff|tif|ico|avif|heic|svg";
 
-	private readonly JsonSerializerOptions jsonOptions = factory.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Mvc.JsonOptions>>().Value.JsonSerializerOptions;
-
-	private readonly NHibernate.ISession session = factory.Services.GetRequiredService<NHibernate.ISession>();
-
 	public async Task InitializeAsync() {
-		this.session.Clear();
-		if ((await session.Query<FileVersionPropertyEntity>().ToListAsync()) is { Count: > 0 } properties) {
+		this.Session.Clear();
+		if ((await Session.Query<FileVersionPropertyEntity>().ToListAsync()) is { Count: > 0 } properties) {
 			foreach (var item in properties) {
-				await session.DeleteAsync(item);
+				await Session.DeleteAsync(item);
 			}
 		}
 
-		await this.session.FlushAsync();
+		await this.Session.FlushAsync();
 
-		if ((await session.Query<FileVersionEntity>().ToListAsync()) is { Count: > 0 } versions) {
+		if ((await Session.Query<FileVersionEntity>().ToListAsync()) is { Count: > 0 } versions) {
 			foreach (var item in versions) {
-				await session.DeleteAsync(item);
+				await Session.DeleteAsync(item);
 			}
 		}
 
-		await this.session.FlushAsync();
+		await this.Session.FlushAsync();
 
-		if ((await session.Query<FileEntity>().ToListAsync()) is { Count: > 0 } files) {
+		if ((await Session.Query<FileEntity>().ToListAsync()) is { Count: > 0 } files) {
 			foreach (var item in files) {
-				await session.DeleteAsync(item);
+				await Session.DeleteAsync(item);
 			}
 		}
 
-		await this.session.FlushAsync();
+		await this.Session.FlushAsync();
 
-		if ((await session.Query<FilePatternEntity>().ToListAsync()) is { Count: > 0 } patterns) {
+		if ((await Session.Query<FilePatternEntity>().ToListAsync()) is { Count: > 0 } patterns) {
 			foreach (var item in patterns) {
-				await session.DeleteAsync(item);
+				await Session.DeleteAsync(item);
 			}
 		}
 
-		await this.session.FlushAsync();
+		await this.Session.FlushAsync();
 	}
 
 	public Task DisposeAsync() {
@@ -141,7 +131,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		var result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.JsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -164,7 +154,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		var result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.JsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -187,7 +177,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.JsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -211,7 +201,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.JsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -236,7 +226,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.JsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -261,14 +251,14 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FileProtectedPortable>(body, this.jsonOptions)), x => throw new DeserializeException<FileProtectedPortable>(response.StatusCode, body, x));
+		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FileProtectedPortable>(body, this.JsonOptions)), x => throw new DeserializeException<FileProtectedPortable>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
 		Assert.True(response.StatusCode == HttpStatusCode.OK, body);
 		Assert.Single(result.Versions);
-		Assert.Equal(1, await session.Query<FileEntity>().Where(x => x.ID == result.ID).CountAsync());
-		Assert.Equal(1, await session.Query<FileVersionEntity>().Where(x => x.File.ID == result.ID).CountAsync());
+		Assert.Equal(1, await Session.Query<FileEntity>().Where(x => x.ID == result.ID).CountAsync());
+		Assert.Equal(1, await Session.Query<FileVersionEntity>().Where(x => x.File.ID == result.ID).CountAsync());
 
 		var s3 = factory.Services.GetNeededService<IAmazonS3>();
 		var storageConfig = factory.Services.GetNeededService<StorageConfig>();
@@ -290,7 +280,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		using var arranegRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		arranegRequest.Headers.Add("Authorization", $"Bearer {token}");
 		arranegRequest.Content = Generate(new FileUploadProtectedParam(null, TestFile.SamplePNGFile.Value, bankEnterprise.GlobalID, filePattern.Key));
-		var uploaded = await GetResponseAsync<FileProtectedPortable>(client, arranegRequest, jsonOptions);
+		var uploaded = await GetResponseAsync<FileProtectedPortable>(client, arranegRequest, JsonOptions);
 
 		using var actRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		actRequest.Headers.Add("Authorization", $"Bearer {token}");
@@ -299,14 +289,14 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		// Act
 		var response = await client.SendAsync(actRequest);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FileProtectedPortable>(body, this.jsonOptions)), x => throw new DeserializeException<FileProtectedPortable>(response.StatusCode, body, x));
+		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FileProtectedPortable>(body, this.JsonOptions)), x => throw new DeserializeException<FileProtectedPortable>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
 		Assert.True(response.StatusCode == HttpStatusCode.OK, body);
 		Assert.Equal(2, result.Versions.Count());
-		Assert.Equal(1, await session.Query<FileEntity>().Where(x => x.ID == result.ID).CountAsync());
-		Assert.Equal(2, await session.Query<FileVersionEntity>().Where(x => x.File.ID == result.ID).CountAsync());
+		Assert.Equal(1, await Session.Query<FileEntity>().Where(x => x.ID == result.ID).CountAsync());
+		Assert.Equal(2, await Session.Query<FileVersionEntity>().Where(x => x.File.ID == result.ID).CountAsync());
 
 		var s3 = factory.Services.GetNeededService<IAmazonS3>();
 		var storageConfig = factory.Services.GetNeededService<StorageConfig>();
@@ -328,7 +318,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		using var arrangeRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		arrangeRequest.Headers.Add("Authorization", $"Bearer {token}");
 		arrangeRequest.Content = Generate(new FileUploadProtectedParam(null, TestFile.SamplePNGFile.Value, bankEnterprise.GlobalID, filePattern.Key));
-		var uploaded = await GetResponseAsync<FileProtectedPortable>(client, arrangeRequest, jsonOptions);
+		var uploaded = await GetResponseAsync<FileProtectedPortable>(client, arrangeRequest, JsonOptions);
 
 		using var actRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		actRequest.Headers.Add("Authorization", $"Bearer {token}");
@@ -337,7 +327,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		// Act
 		var response = await client.SendAsync(actRequest);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.JsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -362,7 +352,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		// Act
 		var response = await client.SendAsync(actRequest);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.JsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -386,7 +376,7 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.JsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -425,64 +415,59 @@ public partial class FileProtectedControllerUploadEndpointTests(IntegrationTestF
 		);
 	}
 
-	private static async Task ClearAuthorizationCacheAsync(HttpClient client) {
-		using var request = new HttpRequestMessage(HttpMethod.Post, $"/Test/X/{nameof(XController.ClearAuthorizationCache)}");
-		await client.SendAsync(request).ConfigureAwait(true);
-	}
-
 	private async Task<FilePatternEntity> EnsureFilePattern(Type? entityType = null, string? propertyName = null, long maxSize = 100 * 1024) {
 		entityType ??= typeof(BankEnterpriseEntity);
 		propertyName ??= nameof(BankEnterpriseEntity.Logo);
 		string key = $"{entityType.Name}.{propertyName}";
 
-		if ((await this.session.Query<FilePatternEntity>().Where(x => x.Key == key).SingleOrDefaultAsync()) is FilePatternEntity filePattern) {
+		if ((await this.Session.Query<FilePatternEntity>().Where(x => x.Key == key).SingleOrDefaultAsync()) is FilePatternEntity filePattern) {
 			if (filePattern.MaxLength != maxSize) {
 				filePattern.MaxLength = maxSize;
-				await session.UpdateAsync(filePattern);
+				await Session.UpdateAsync(filePattern);
 			}
 
 			return filePattern;
 		}
 
-		await this.session.SaveOrUpdateAsync(Out(new FilePatternEntity() { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType, Extensions = Extensions, Key = key, PropertyName = propertyName, DownloadMode = UploadedFileDownloadMode.DirectLink }, out var fp));
+		await this.Session.SaveOrUpdateAsync(Out(new FilePatternEntity() { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType, Extensions = Extensions, Key = key, PropertyName = propertyName, DownloadMode = UploadedFileDownloadMode.DirectLink }, out var fp));
 		return fp;
 	}
 
 	private async Task<TransactionEntity> EnsureTransaction(Guid ownerGlobalId) {
-		if ((await this.session.Query<TransactionEntity>().Where(x => x.OwnerGlobalID == ownerGlobalId).SingleOrDefaultAsync()) is TransactionEntity entity) {
+		if ((await this.Session.Query<TransactionEntity>().Where(x => x.OwnerGlobalID == ownerGlobalId).SingleOrDefaultAsync()) is TransactionEntity entity) {
 			return entity;
 		}
 
-		await this.session.SaveOrUpdateAsync(Out(out var e, new TransactionEntity() { OwnerGlobalID = ownerGlobalId }));
+		await this.Session.SaveOrUpdateAsync(Out(out var e, new TransactionEntity() { OwnerGlobalID = ownerGlobalId }));
 		return e;
 	}
 
 	private async Task<BankEnterpriseEntity> EnsureBankEnterprise() {
-		if ((await this.session.Query<BankEnterpriseEntity>().SingleOrDefaultAsync()) is BankEnterpriseEntity entity) {
+		if ((await this.Session.Query<BankEnterpriseEntity>().SingleOrDefaultAsync()) is BankEnterpriseEntity entity) {
 			return entity;
 		}
 
 		var e = new BankEnterpriseEntity();
-		await this.session.SaveOrUpdateAsync(e);
+		await this.Session.SaveOrUpdateAsync(e);
 		return e;
 	}
 
 	private async Task EnsureManagerRoleHasNotPermission(HttpClient client) {
-		var entity = await this.session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Role == "Manager" && x.Permission == Permission).FirstOrDefaultAsync();
+		var entity = await this.Session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Role == "Manager" && x.Permission == Permission).FirstOrDefaultAsync();
 		if (entity == null) {
 			return;
 		}
 
-		await this.session.DeleteAsync(entity);
-		await this.session.FlushAsync();
+		await this.Session.DeleteAsync(entity);
+		await this.Session.FlushAsync();
 		await ClearAuthorizationCacheAsync(client);
 	}
 
 	private async Task EnsureManagerRoleHasPermission(HttpClient client) {
-		_ = (await this.session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Role == "Manager" && x.Permission == Permission).FirstOrDefaultAsync().ConfigureAwait(true))
-			?? await this.session.SaveAsync(new AuthorizationRolePermissionEntity() { Role = "Manager", Permission = Permission }).ConfigureAwait(true);
+		_ = (await this.Session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Role == "Manager" && x.Permission == Permission).FirstOrDefaultAsync())
+			?? await this.Session.SaveAsync(new AuthorizationRolePermissionEntity() { Role = "Manager", Permission = Permission });
 
-		await this.session.FlushAsync().ConfigureAwait(true);
-		await ClearAuthorizationCacheAsync(client).ConfigureAwait(true);
+		await this.Session.FlushAsync();
+		await ClearAuthorizationCacheAsync(client);
 	}
 }

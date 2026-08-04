@@ -1,6 +1,6 @@
 ﻿namespace No1.FaraBank.Api.Data.Query;
 
-public enum TextMatchModes
+public enum CompareWithTextOperators
 {
 	/// <summary>
 	/// .
@@ -30,15 +30,5 @@ public enum TextMatchModes
 	/// <summary>
 	/// .
 	/// </summary>
-	Null = 5,
-
-	/// <summary>
-	/// .
-	/// </summary>
-	NotNull = 6,
-
-	/// <summary>
-	/// .
-	/// </summary>
-	NotEqual = 7,
+	NotEqual = 5,
 }

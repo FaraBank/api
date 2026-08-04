@@ -55,6 +55,10 @@ public static class QueryUtility
 	) {
 		var queryParts = filter.Queries();
 
+		if (queryParts.IsUseless()) {
+			throw new InvalidOperationException("No conditions delete is not allowed");
+		}
+
 		string conditions = string.Join(" and ", queryParts.Select(x => x.Text));
 		string where = conditions.IsUsable() ? $"where {conditions}" : string.Empty;
 

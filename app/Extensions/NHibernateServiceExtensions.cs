@@ -69,13 +69,15 @@ public static class NHibernateServiceExtensions
 		// Build configuration first so Fluent mappings are applied, then integrate Envers
 		var builtCfg = fluentConfig.BuildConfiguration();
 
-		// Integrate Envers after mappings are available so audit mappings are generated
-		builtCfg.SetEnversProperty(ConfigurationKey.StoreDataAtDelete, true);
-		builtCfg.SetEnversProperty(ConfigurationKey.DefaultSchema, "audit");
-		builtCfg.SetEnversProperty(ConfigurationKey.AuditTableSuffix, "_revisions");
-		builtCfg.SetEnversProperty(ConfigurationKey.GlobalWithModifiedFlag, true);
-		builtCfg.SetEnversProperty(ConfigurationKey.ModifiedFlagSuffix, "_Modified");
-		builtCfg.IntegrateWithEnvers(new AttributeConfiguration());
+		if (databaseConfig.EnableAudit) {
+			// Integrate Envers after mappings are available so audit mappings are generated
+			builtCfg.SetEnversProperty(ConfigurationKey.StoreDataAtDelete, true);
+			builtCfg.SetEnversProperty(ConfigurationKey.DefaultSchema, "audit");
+			builtCfg.SetEnversProperty(ConfigurationKey.AuditTableSuffix, "_revisions");
+			builtCfg.SetEnversProperty(ConfigurationKey.GlobalWithModifiedFlag, true);
+			builtCfg.SetEnversProperty(ConfigurationKey.ModifiedFlagSuffix, "_Modified");
+			builtCfg.IntegrateWithEnvers(new AttributeConfiguration());
+		}
 
 		return builtCfg;
 	}

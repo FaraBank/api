@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Portables;
+using No1.FaraBank.Api.Security;
 using System.Net;
 using System.Text.Json;
 using test.Core;
@@ -13,7 +14,7 @@ public class DeleteByFilterEndpointTests(IntegrationTestFactory factory) : Endpo
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/FilePatterns";
 
-	private const string Permission = "Protected.FilePattern.Write";
+	private const string Permission = Permissions.FilePatternWrite;
 
 	public async Task InitializeAsync() {
 		this.Session.Clear();

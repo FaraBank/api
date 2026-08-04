@@ -56,12 +56,16 @@ public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISess
 		return (await GetByGlobalIdAsync(globalId, cancellationToken))?.If(FilePatternProtectedPortable.Create);
 	}
 
-	Task<bool?> IFilePatternContract.DeleteByIdAsync(long id, CancellationToken cancellationToken) {
-		throw new NotImplementedException();
+	async Task<bool?> IFilePatternContract.DeleteByIdAsync(long id, CancellationToken cancellationToken) {
+		var entity = await session.Query<FilePatternEntity>().Where(x => x.ID == id).SingleOrDefaultAsync(cancellationToken) ?? throw new StaticEntityNotFoundException<FilePatternEntity>(id);
+		await session.DeleteAsync(entity, cancellationToken);
+		return true;
 	}
 
-	Task<bool?> IFilePatternContract.DeleteByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken) {
-		throw new NotImplementedException();
+	async Task<bool?> IFilePatternContract.DeleteByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken) {
+		var entity = await session.Query<FilePatternEntity>().Where(x => x.GlobalID == globalId).SingleOrDefaultAsync(cancellationToken) ?? throw new StaticEntityNotFoundException<FilePatternEntity>(globalId);
+		await session.DeleteAsync(entity, cancellationToken);
+		return true;
 	}
 
 	async Task<int> IFilePatternContract.DeleteAsync(FilePatternProtectedFilter filter, CancellationToken cancellationToken) {

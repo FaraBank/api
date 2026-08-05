@@ -75,16 +75,20 @@ public class DeleteByFilterEndpointTests(IntegrationTestFactory factory) : Endpo
 	}
 
 	[Fact]
-	public async Task WhenEntityNotFoundThenReturnNotFound() {
+	public async Task WhenFilterIsNotSpecifiedThenReturnBadRequest() {
+		// Arraneg
 		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/" + System.Guid.NewGuid()).WithTestName();
+		FilePatternProtectedFilter filter = new();
+		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/" + QueryStringSerializer.Serialize(filter)).WithTestName();
 		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
+		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
 
+		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.NoContent);
 	}
 

@@ -19,7 +19,7 @@ services:
       - CorsConfig__Origins__0=http://localhost:5173
       - CorsConfig__Methods__0=*
       - CorsConfig__Headers__0=*
-      - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PGDB_FB_DML_API_PWD}
+      - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PG_FB_DML_API_PWD}
       - OAuth2Config__PublicUrl=http://localhost:19999/realms/fb
       - OAuth2Config__PrivateUrl=http://kckc:8080/realms/fb
       - OAuth2Config__HealthUrl=http://kckc:8080/health/ready

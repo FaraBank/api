@@ -3,9 +3,7 @@ using No1.Commons.Utility;
 using No1.FaraBank.Api.Autofac;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Exceptions;
-using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Models.Core;
-using System.Diagnostics;
 
 namespace No1.FaraBank.Api.Services.Core;
 

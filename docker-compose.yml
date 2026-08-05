@@ -86,6 +86,28 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+  pgeg:
+    build:
+      context: ../Services/Postgres/Engine/
+      dockerfile: Dockerfile
+      args:
+        PG_EG_VER: ${PG_EG_VER}
+        PG_FW_VER: ${PG_FW_VER}
+        PG_PG_USR: ${PG_PG_USR}
+        PG_PG_PWD: ${PG_PG_PWD}
+        PG_PG_DB: ${PG_PG_DB}
+        PG_FB_OWNER_PWD: ${PG_FB_OWNER_PWD}
+        PG_FB_DDL_FW_PWD: ${PG_FB_DDL_FW_PWD}
+        PG_FB_DML_API_PWD: ${PG_FB_DML_API_PWD}
+        PG_KC_OWNER_PWD: ${PG_KC_OWNER_PWD}
+    container_name: fb__api__pg_eg
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pg -d fb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
   pgui:
     image: ghcr.io/farabank/pgxui:dev
     pull_policy: always

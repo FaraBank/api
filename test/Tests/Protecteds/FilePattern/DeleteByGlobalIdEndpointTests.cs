@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Hosting;
 using NHibernate.Linq;
-using No1.Commons.Utility;
 using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Models;
+using No1.FaraBank.Api.Portables;
 using No1.FaraBank.Api.Security;
 using System.Net;
 using test.Core;
@@ -86,11 +86,12 @@ public class DeleteByGlobalIdEndpointTests(IntegrationTestFactory factory) : End
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = body.GetBoolean();
+		var result = Deserialize<FilePatternProtectedPortable>(response, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
-		Assert.True(result);
+		Assert.NotNull(result);
+		Assert.Equal(entity1.GlobalID, result.GlobalID);
 		Assert.Equal(0, await Session.Query<FilePatternEntity>().Where(x => x.Key == entity1.Key).CountAsync());
 		Assert.Equal(1, await Session.Query<FilePatternEntity>().Where(x => x.Key == entity2.Key).CountAsync());
 	}

@@ -1,5 +1,4 @@
 ﻿using NHibernate;
-using NHibernate.Exceptions;
 using NHibernate.Multi;
 using No1.Commons.Exceptions;
 using No1.FaraBank.Api.Data.Shared;

@@ -16,9 +16,11 @@ public interface IFilePatternContract : IModelServiceContract
 
 	Task<FilePatternProtectedPortable?> GetByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken = default);
 
-	Task<bool?> DeleteByIdAsync(long id, CancellationToken cancellationToken = default);
+	Task<FilePatternProtectedPortable> DeleteByIdAsync(long id, CancellationToken cancellationToken = default);
 
-	Task<bool?> DeleteByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken = default);
+	Task<FilePatternProtectedPortable> DeleteByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken = default);
+
+	Task DeleteByIDs(string[] ids, CancellationToken cancellationToken = default);
 
 	Task<int> DeleteAsync(FilePatternProtectedFilter filter, CancellationToken cancellationToken = default);
 }

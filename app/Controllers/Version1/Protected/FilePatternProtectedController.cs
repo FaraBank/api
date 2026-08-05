@@ -41,13 +41,19 @@ public class FilePatternProtectedController(IFilePatternContract patternProvider
 
 	[HttpDelete("{id:long}")]
 	[AuthorizationPermission(Permissions.FilePatternWrite)]
-	public async Task<bool?> Delete(long id, CancellationToken cancellationToken = default) {
+	public async Task<FilePatternProtectedPortable> DeleteOne(long id, CancellationToken cancellationToken = default) {
 		return await patternProvider.DeleteByIdAsync(id, cancellationToken);
 	}
 
 	[HttpDelete("{globalId:guid}")]
 	[AuthorizationPermission(Permissions.FilePatternWrite)]
-	public async Task<bool?> Delete([FromRoute] Guid globalId, CancellationToken cancellationToken = default) {
+	public async Task<FilePatternProtectedPortable> DeleteOne([FromRoute] Guid globalId, CancellationToken cancellationToken = default) {
 		return await patternProvider.DeleteByGlobalIdAsync(globalId, cancellationToken);
+	}
+
+	[HttpDelete]
+	[AuthorizationPermission(Permissions.FilePatternWrite)]
+	public async Task DeleteMany([FromQuery] string[] ids, CancellationToken cancellationToken = default) {
+		await patternProvider.DeleteByIDs(ids, cancellationToken);
 	}
 }

@@ -56,12 +56,12 @@ public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISess
 		return (await GetByGlobalIdAsync(globalId, cancellationToken))?.If(FilePatternProtectedPortable.Create);
 	}
 
-	async Task<bool?> IFilePatternContract.DeleteByIdAsync(long id, CancellationToken cancellationToken) {
+	async Task<FilePatternProtectedPortable> IFilePatternContract.DeleteByIdAsync(long id, CancellationToken cancellationToken) {
 		var entity = await session.Query<FilePatternEntity>().Where(x => x.ID == id).SingleOrDefaultAsync(cancellationToken) ?? throw new StaticEntityNotFoundException<FilePatternEntity>(id);
 		return await DeleteAsync(entity, cancellationToken);
 	}
 
-	async Task<bool?> IFilePatternContract.DeleteByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken) {
+	async Task<FilePatternProtectedPortable> IFilePatternContract.DeleteByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken) {
 		var entity = await session.Query<FilePatternEntity>().Where(x => x.GlobalID == globalId).SingleOrDefaultAsync(cancellationToken) ?? throw new StaticEntityNotFoundException<FilePatternEntity>(globalId);
 		return await DeleteAsync(entity, cancellationToken);
 	}
@@ -70,13 +70,13 @@ public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISess
 		return await filter.DeleteResultAsync<FilePatternEntity>(session, cancellationToken);
 	}
 
-	public override async Task<bool?> DeleteAsync(FilePatternEntity entity, CancellationToken cancellationToken = default) {
+	public override async Task<FilePatternProtectedPortable> DeleteAsync(FilePatternEntity entity, CancellationToken cancellationToken = default) {
 		var filesCount = await session.Query<FileEntity>().Where(x => x.Pattern == entity).CountAsync(cancellationToken);
 		if (filesCount > 0) {
 			throw new BadHttpRequestException($"Unable to delete FilePattern. It is being used for {filesCount} files");
 		}
 
 		await session.DeleteAsync(entity, cancellationToken);
-		return true;
+		return FilePatternProtectedPortable.Create(entity);
 	}
 }

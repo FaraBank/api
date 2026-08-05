@@ -17,7 +17,7 @@ where TEntity : EntityBase
 			.ToListAsync(cancellationToken);
 	}
 
-	public async Task DeleteAsync(TEntity entity, CancellationToken cancellationToken = default) {
+	public virtual async Task DeleteAsync(TEntity entity, CancellationToken cancellationToken = default) {
 		await session.DeleteAsync(entity, cancellationToken);
 	}
 

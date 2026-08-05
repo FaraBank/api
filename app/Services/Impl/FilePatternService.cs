@@ -58,17 +58,25 @@ public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISess
 
 	async Task<bool?> IFilePatternContract.DeleteByIdAsync(long id, CancellationToken cancellationToken) {
 		var entity = await session.Query<FilePatternEntity>().Where(x => x.ID == id).SingleOrDefaultAsync(cancellationToken) ?? throw new StaticEntityNotFoundException<FilePatternEntity>(id);
-		await session.DeleteAsync(entity, cancellationToken);
-		return true;
+		return await DeleteAsync(entity, cancellationToken);
 	}
 
 	async Task<bool?> IFilePatternContract.DeleteByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken) {
 		var entity = await session.Query<FilePatternEntity>().Where(x => x.GlobalID == globalId).SingleOrDefaultAsync(cancellationToken) ?? throw new StaticEntityNotFoundException<FilePatternEntity>(globalId);
-		await session.DeleteAsync(entity, cancellationToken);
-		return true;
+		return await DeleteAsync(entity, cancellationToken);
 	}
 
 	async Task<int> IFilePatternContract.DeleteAsync(FilePatternProtectedFilter filter, CancellationToken cancellationToken) {
 		return await filter.DeleteResultAsync<FilePatternEntity>(session, cancellationToken);
+	}
+
+	public override async Task<bool?> DeleteAsync(FilePatternEntity entity, CancellationToken cancellationToken = default) {
+		var filesCount = await session.Query<FileEntity>().Where(x => x.Pattern == entity).CountAsync(cancellationToken);
+		if (filesCount > 0) {
+			throw new BadHttpRequestException($"Unable to delete FilePattern. It is being used for {filesCount} files");
+		}
+
+		await session.DeleteAsync(entity, cancellationToken);
+		return true;
 	}
 }

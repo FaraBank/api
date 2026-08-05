@@ -1,13 +1,10 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
-using No1.Commons.Exceptions;
-using No1.Commons.Utility;
 using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Enums;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Portables;
+using No1.FaraBank.Api.Security;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -20,14 +17,11 @@ public class PersistEndpointTests(IntegrationTestFactory factory) : EndpointTest
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/FilePatterns";
 
-	private const string Permission = "Protected.FilePattern.Write";
-
-	private readonly JsonSerializerOptions jsonOptions = factory.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Mvc.JsonOptions>>().Value.JsonSerializerOptions;
+	private const string Permission = Permissions.FilePatternWrite;
 
 	public async Task InitializeAsync() {
 		this.Session.Clear();
-		await this.Session.DeleteAsync($"from {nameof(FilePatternEntity)}");
-		await this.Session.FlushAsync();
+		await FilePatternTestUtility.DeleteAsync(Session);
 	}
 
 	public Task DisposeAsync() {
@@ -43,9 +37,10 @@ public class PersistEndpointTests(IntegrationTestFactory factory) : EndpointTest
 
 		// Act
 		var response = await client.SendAsync(request);
+		var body = await response.Content.ReadAsStringAsync();
 
 		// Assert
-		Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.Unauthorized);
 	}
 
 	[Fact]
@@ -60,9 +55,10 @@ public class PersistEndpointTests(IntegrationTestFactory factory) : EndpointTest
 
 		// Act
 		var response = await client.SendAsync(request);
+		var body = await response.Content.ReadAsStringAsync();
 
 		// Assert
-		Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.Forbidden);
 	}
 
 	[Fact]
@@ -78,11 +74,11 @@ public class PersistEndpointTests(IntegrationTestFactory factory) : EndpointTest
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = ExceptionUtility.TryCatch(() => NullExpressionException.Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.JsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.BadRequest);
 		Assert.NotNull(result);
-		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 		Assert.Equal("ParameterException<FilePatternProtectedParam>", result.Extensions["exceptionType"]?.ToString());
 	}
 
@@ -99,11 +95,11 @@ public class PersistEndpointTests(IntegrationTestFactory factory) : EndpointTest
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions);
+		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.JsonOptions);
 
 		// Assert
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.BadRequest);
 		Assert.NotNull(result);
-		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 		Assert.Equal("ParameterException<FilePatternProtectedParam>", result.Extensions["exceptionType"]?.ToString());
 		Assert.Equal("Value `NotEntityType` specified in `EntityType` is not valid because `Type can not be loaded.`.", result.Extensions["exceptionMessage"]?.ToString());
 	}
@@ -121,11 +117,11 @@ public class PersistEndpointTests(IntegrationTestFactory factory) : EndpointTest
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions);
+		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.JsonOptions);
 
 		// Assert
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.BadRequest);
 		Assert.NotNull(result);
-		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 		Assert.Equal("ParameterException<FilePatternProtectedParam>", result.Extensions["exceptionType"]?.ToString());
 		Assert.Equal("Value `FilePatternProtectedParam` specified in `EntityType` is not valid because `Type is not an entity.`.", result.Extensions["exceptionMessage"]?.ToString());
 	}
@@ -143,11 +139,11 @@ public class PersistEndpointTests(IntegrationTestFactory factory) : EndpointTest
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions);
+		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.JsonOptions);
 
 		// Assert
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.BadRequest);
 		Assert.NotNull(result);
-		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 		Assert.Equal("ParameterException<FilePatternProtectedParam>", result.Extensions["exceptionType"]?.ToString());
 		Assert.Equal("Value `NonExistedPropertyName` specified in `PropertyName` is not valid because `Property does not exist in type FilePatternEntity.`.", result.Extensions["exceptionMessage"]?.ToString());
 	}
@@ -165,11 +161,11 @@ public class PersistEndpointTests(IntegrationTestFactory factory) : EndpointTest
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions);
+		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.JsonOptions);
 
 		// Assert
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.BadRequest);
 		Assert.NotNull(result);
-		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 		Assert.Equal("ParameterException<FilePatternProtectedParam>", result.Extensions["exceptionType"]?.ToString());
 		Assert.Equal("Value `AuthorizationExpression` specified in `PropertyName` is not valid because `Property has type `String` instead of `FileEntity``.", result.Extensions["exceptionMessage"]?.ToString());
 	}
@@ -191,11 +187,11 @@ public class PersistEndpointTests(IntegrationTestFactory factory) : EndpointTest
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions);
+		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.JsonOptions);
 
 		// Assert
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.BadRequest);
 		Assert.NotNull(result);
-		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 		Assert.Equal("ParameterException<FilePatternProtectedParam>", result.Extensions["exceptionType"]?.ToString());
 		Assert.Equal($"Value `BankEnterpriseEntity` specified in `EntityType` is not valid because `pattern `{current.GlobalID}` already uses key `BankEnterpriseEntity.Logo``.", result.Extensions["exceptionMessage"]?.ToString());
 	}
@@ -214,12 +210,32 @@ public class PersistEndpointTests(IntegrationTestFactory factory) : EndpointTest
 		// Act
 		var response = await client.SendAsync(request);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions);
+		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.JsonOptions);
 
 		// Assert
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.BadRequest);
 		Assert.NotNull(result);
-		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 		Assert.Equal("StaticEntityNotFoundException<FilePatternEntity>", result.Extensions["exceptionType"]?.ToString());
 		Assert.Equal($"FilePatternEntity with GlobalID: {globalId} could not be found.", result.Extensions["exceptionMessage"]?.ToString());
+	}
+
+	[Fact]
+	public async Task WhenEverythingIsGoodThenCreateEntityAndReturn() {
+		// Arrange
+		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using var request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
+		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		request.Headers.Add("Authorization", $"Bearer {token}");
+		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.DirectLink, "BankEnterpriseEntity", "Logo", "jpg", "AuthorizationExpression"));
+		await EnsureRoleHasPermission(client, "Manager", Permission);
+
+		// Act
+		var response = await client.SendAsync(request);
+		var body = await response.Content.ReadAsStringAsync();
+		var result = JsonSerializer.Deserialize<FilePatternProtectedPortable>(body, this.JsonOptions);
+
+		// Assert
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
+		Assert.NotNull(result);
 	}
 }

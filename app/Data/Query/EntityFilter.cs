@@ -40,8 +40,8 @@ where TEntity : EntityBase
 
 	public IList<TEntity> None { get; } = [];
 
-	ParameterizedValuedQuery? IPropertyFilter.BuildQuery(string propertyName) {
-		var queryParts = new List<QuerySingleCondition>();
+	IQueryPart? IPropertyFilter.BuildQuery(string propertyName) {
+		var queryParts = new List<IQueryPart>();
 		if (Any.IsUsable()) {
 			queryParts.Add(new QuerySingleCondition(propertyName, PropertyConditionOperators.In, Any.Cast<object>()));
 		}
@@ -58,9 +58,9 @@ where TEntity : EntityBase
 			return null;
 		}
 
-		var queryString = string.Join(" and ", queryParts.Select(x => x.Query()));
-		var values = queryParts.SelectMany(x => x.Values);
+		var queryString = string.Join(" and ", queryParts.Select(x => x.Query));
+		var values = queryParts.SelectMany(x => x.Values).ToArray();
 
-		return new(queryString, values);
+		return new ParameterizedValuedQuery(queryString, values);
 	}
 }

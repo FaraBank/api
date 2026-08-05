@@ -8,7 +8,7 @@ public class TextFilter : IPropertyFilter
 	public TextFilter() {
 	}
 
-	public TextFilter(string text, CompareWithTextOperators @operator = CompareWithTextOperators.Contains) {
+	public TextFilter(string text, CompareWithTextOperators @operator = CompareWithTextOperators.Exactly) {
 		this.Text = text;
 		this.OnValuable = @operator;
 	}
@@ -27,8 +27,8 @@ public class TextFilter : IPropertyFilter
 
 	public IEnumerable<string> None { get; } = [];
 
-	ParameterizedValuedQuery? IPropertyFilter.BuildQuery(string propertyName) {
-		var queryParts = new List<QuerySingleCondition>();
+	IQueryPart? IPropertyFilter.BuildQuery(string propertyName) {
+		var queryParts = new List<IQueryPart>();
 		if (Any.IsUsable()) {
 			queryParts.Add(new QuerySingleCondition(propertyName, PropertyConditionOperators.In, Any));
 		}
@@ -42,9 +42,6 @@ public class TextFilter : IPropertyFilter
 				case CompareWithTextOperators.Contains:
 					queryParts.Add(new QuerySingleCondition(propertyName, PropertyConditionOperators.Like, $"%{Text}%"));
 					break;
-				case CompareWithTextOperators.ExactlySensetive:
-					queryParts.Add(new QuerySingleCondition(propertyName, PropertyConditionOperators.Equal, Text));
-					break;
 				case CompareWithTextOperators.Exactly:
 					queryParts.Add(new QuerySingleCondition(propertyName, PropertyConditionOperators.Equal, Text));
 					break;
@@ -56,6 +53,9 @@ public class TextFilter : IPropertyFilter
 					break;
 				case CompareWithTextOperators.NotEqual:
 					queryParts.Add(new QuerySingleCondition(propertyName, PropertyConditionOperators.NotEqual, Text));
+					break;
+				case CompareWithTextOperators.Like:
+					queryParts.Add(new QuerySingleCondition(propertyName, PropertyConditionOperators.Like, Text));
 					break;
 				default:
 					throw new UnsupportedEnumException<CompareWithTextOperators>(OnValuable);
@@ -77,9 +77,9 @@ public class TextFilter : IPropertyFilter
 			return null;
 		}
 
-		var queryString = string.Join(" and ", queryParts.Select(x => x.Query()));
-		var values = queryParts.SelectMany(x => x.Values);
+		var queryString = string.Join(" and ", queryParts.Select(x => x.Query));
+		var values = queryParts.SelectMany(x => x.Values).ToArray();
 
-		return new(queryString, values);
+		return new ParameterizedValuedQuery(queryString, values);
 	}
 }

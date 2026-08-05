@@ -10,11 +10,6 @@ public enum CompareWithTextOperators
 	/// <summary>
 	/// .
 	/// </summary>
-	ExactlySensetive = 1,
-
-	/// <summary>
-	/// .
-	/// </summary>
 	Exactly = 2,
 
 	/// <summary>
@@ -31,4 +26,9 @@ public enum CompareWithTextOperators
 	/// .
 	/// </summary>
 	NotEqual = 5,
+
+	/// <summary>
+	/// .
+	/// </summary>
+	Like = 6,
 }

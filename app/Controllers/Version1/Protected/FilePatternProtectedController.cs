@@ -50,10 +50,4 @@ public class FilePatternProtectedController(IFilePatternContract patternProvider
 	public async Task<bool?> Delete([FromRoute] Guid globalId, CancellationToken cancellationToken = default) {
 		return await patternProvider.DeleteByGlobalIdAsync(globalId, cancellationToken);
 	}
-
-	[HttpDelete]
-	[AuthorizationPermission(Permissions.FilePatternWrite)]
-	public async Task<int> Delete([FromQuery] FilePatternProtectedFilter filter, CancellationToken cancellationToken = default) {
-		return await patternProvider.DeleteAsync(filter, cancellationToken);
-	}
 }

@@ -1,8 +1,12 @@
 using Microsoft.AspNetCore.Hosting;
+using NHibernate.Linq;
+using No1.Commons.Utility;
 using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Models;
+using No1.FaraBank.Api.Security;
 using System.Net;
 using test.Core;
+using test.Tests.Protecteds.File;
 
 namespace test.Tests.Protecteds.FilePattern;
 
@@ -11,12 +15,11 @@ public class DeleteByIdEndpointTests(IntegrationTestFactory factory) : EndpointT
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/FilePatterns";
 
-	private const string Permission = "Protected.FilePattern.Write";
+	private const string Permission = Permissions.FilePatternWrite;
 
 	public async Task InitializeAsync() {
 		this.Session.Clear();
-		await this.Session.DeleteAsync($"from {nameof(FilePatternEntity)}");
-		await this.Session.FlushAsync();
+		await FilePatternTestUtility.DeleteAsync(Session);
 	}
 
 	public Task DisposeAsync() {
@@ -25,37 +28,90 @@ public class DeleteByIdEndpointTests(IntegrationTestFactory factory) : EndpointT
 
 	[Fact]
 	public async Task WhenNotAuthenticatedThenReturnUnauthorized() {
+		// Arrange
 		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using var request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/1").WithTestName();
 
+		// Act
 		var response = await client.SendAsync(request);
+		var body = await response.Content.ReadAsStringAsync();
 
-		Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+		// Assert
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.Unauthorized);
 	}
 
 	[Fact]
 	public async Task WhenAuthenticatedButWithoutProperPermissionThenReturnForbidden() {
+		// Arrange
 		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using var request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/1").WithTestName();
 		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasNotPermission(client, "Manager", Permission);
 
+		// Act
 		var response = await client.SendAsync(request);
+		var body = await response.Content.ReadAsStringAsync();
 
-		Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+		// Assert
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.Forbidden);
 	}
 
 	[Fact]
 	public async Task WhenAuthenticatedWithProperPermissionThenExecuteEndpoint() {
+		// Arrange
 		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using var request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/1").WithTestName();
 		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
+		// Act
 		var response = await client.SendAsync(request);
+		var body = await response.Content.ReadAsStringAsync();
 
-		Assert.False(response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden);
+		// Assert
+		VerifyResponseStatusExcept(response, body, HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden);
+	}
+
+	[Fact]
+	public async Task WhenDeletingUnusedFilePatternThenDeleteAndReturnSuccess() {
+		// Arrange
+		var entity1 = await FilePatternTestUtility.EnsureFilePatternAsync(Session);
+		var entity2 = await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo2");
+		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using var request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/" + entity1.ID).WithTestName();
+		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		request.Headers.Add("Authorization", $"Bearer {token}");
+		await EnsureRoleHasPermission(client, "Manager", Permission);
+
+		// Act
+		var response = await client.SendAsync(request);
+		var body = await response.Content.ReadAsStringAsync();
+		var result = body.GetBoolean();
+
+		// Assert
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
+		Assert.True(result);
+		Assert.Equal(0, await Session.Query<FilePatternEntity>().Where(x => x.Key == entity1.Key).CountAsync());
+		Assert.Equal(1, await Session.Query<FilePatternEntity>().Where(x => x.Key == entity2.Key).CountAsync());
+	}
+
+	[Fact]
+	public async Task WhenDeletingUsedFilePatternThenReturnBadRequest() {
+		// Arrange
+		var file = await FileTestUtility.EnsureFileAsync(Session);
+		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using var request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/" + file.Pattern.ID).WithTestName();
+		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		request.Headers.Add("Authorization", $"Bearer {token}");
+		await EnsureRoleHasPermission(client, "Manager", Permission);
+
+		// Act
+		var response = await client.SendAsync(request);
+		var body = await response.Content.ReadAsStringAsync();
+
+		// Assert
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.BadRequest);
 	}
 }

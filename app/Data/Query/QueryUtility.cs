@@ -1,4 +1,5 @@
 ﻿using NHibernate;
+using NHibernate.Exceptions;
 using NHibernate.Multi;
 using No1.Commons.Exceptions;
 using No1.FaraBank.Api.Data.Shared;
@@ -16,7 +17,7 @@ public static class QueryUtility
 	) {
 		var queryParts = filter.Queries();
 
-		string conditions = string.Join(" and ", queryParts.Select(x => x.Text));
+		string conditions = string.Join(" and ", queryParts.Select(x => x.Query));
 		string where = conditions.IsUsable() ? $"where {conditions}" : string.Empty;
 
 		string sort = sortPagination.SortOrders.IsUsable() ? string.Join(", ", sortPagination.SortOrders.Select(x => SortQuery<TEntity>(x))) : string.Empty;
@@ -33,8 +34,9 @@ public static class QueryUtility
 		int position = 0;
 		foreach (var queryPart in queryParts.Where(x => x.Values.IsUsable())) {
 			foreach (var value in queryPart.Values) {
-				dataQuery.SetParameter(position++, value);
-				countQuery.SetParameter(position++, value);
+				dataQuery.SetParameter(position, value);
+				countQuery.SetParameter(position, value);
+				position++;
 			}
 		}
 
@@ -56,10 +58,10 @@ public static class QueryUtility
 		var queryParts = filter.Queries();
 
 		if (queryParts.IsUseless()) {
-			throw new InvalidOperationException("No conditions delete is not allowed");
+			throw new BadHttpRequestException("No condition-delete is not allowed");
 		}
 
-		string conditions = string.Join(" and ", queryParts.Select(x => x.Text));
+		string conditions = string.Join(" and ", queryParts.Select(x => x.Query));
 		string where = conditions.IsUsable() ? $"where {conditions}" : string.Empty;
 
 		string dataHql = $"delete from {{alias}} as {{alias}} {where}".Replace("{alias}", typeof(TEntity).Name);
@@ -75,8 +77,8 @@ public static class QueryUtility
 		return await dataQuery.ExecuteUpdateAsync(cancellationToken);
 	}
 
-	public static List<ParameterizedValuedQuery> Queries(this EntityFilterBase filter) {
-		var queryParts = new List<ParameterizedValuedQuery>();
+	public static List<IQueryPart> Queries(this EntityFilterBase filter) {
+		var queryParts = new List<IQueryPart>();
 		foreach (var property in filter.GetType().GetProperties()) {
 			var value = property.GetValue(filter);
 			if (value is not IPropertyFilter propertyFilter) {

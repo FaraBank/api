@@ -2,5 +2,5 @@
 
 public interface IPropertyFilter
 {
-	ParameterizedValuedQuery? BuildQuery(string propertyName);
+	IQueryPart? BuildQuery(string propertyName);
 }

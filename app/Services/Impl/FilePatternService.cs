@@ -35,6 +35,7 @@ public class FilePatternService(ISessionFactory sessionFactory, NHibernate.ISess
 		pattern.PropertyName = input.PropertyName;
 		pattern.DownloadMode = input.DownloadMode;
 		pattern.AuthorizationExpression = input.AuthorizationExpression;
+		pattern.MaxLength = input.MaxLength;
 		await session.SaveOrUpdateAsync(pattern, cancellationToken);
 
 		return FilePatternProtectedPortable.Create(pattern);

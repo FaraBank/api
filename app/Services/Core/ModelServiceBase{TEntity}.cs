@@ -2,7 +2,6 @@
 using No1.Commons.Utility;
 using No1.FaraBank.Api.Autofac;
 using No1.FaraBank.Api.Data.Shared;
-using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Models.Core;
 
 namespace No1.FaraBank.Api.Services.Core;
@@ -10,14 +9,6 @@ namespace No1.FaraBank.Api.Services.Core;
 public abstract class ModelServiceBase<TEntity>(NHibernate.ISession session) : ISelf
 	where TEntity : EntityBase
 {
-	private static Guid? ParseAsGuid(string s) {
-		if (Guid.TryParse(s, out var parsed)) {
-			return parsed;
-		} else {
-			return null;
-		}
-	}
-
 	public async Task<IList<TEntity>> PagedAsync(PagedInput pagination, CancellationToken cancellationToken = default) {
 		return await session
 			.Query<TEntity>()
@@ -42,7 +33,7 @@ public abstract class ModelServiceBase<TEntity>(NHibernate.ISession session) : I
 	public async Task<bool> AnyAsync(CancellationToken cancellationToken = default) =>
 		(await session.Query<TEntity>().Select(x => (long?)x.ID).Take(1).FirstOrDefaultAsync(cancellationToken: cancellationToken)).HasValue;
 
-	public async Task DeleteByIDs(string[] ids, CancellationToken cancellationToken) {
+	public async Task<string[]> DeleteByIDs(string[] ids, CancellationToken cancellationToken) {
 		if (ids.IsUseless()) {
 			throw new BadHttpRequestException("No ID specified");
 		}
@@ -54,10 +45,12 @@ public abstract class ModelServiceBase<TEntity>(NHibernate.ISession session) : I
 		foreach (var entity in entities) {
 			await session.DeleteAsync(entity, cancellationToken);
 		}
+
+		return ids;
 	}
 
 	private async Task<IEnumerable<TEntity>?> TryLongIdAsync(string[] ids, CancellationToken cancellationToken) {
-		var parsedIDs = ids.Select(x => x.GetLong()).Where(x => x.HasValue).Select(x => x.Value).ToList();
+		var parsedIDs = ids.Select(x => x.ParseAs<long>()).Where(x => x.HasValue).Select(x => x!.Value).ToList();
 		if (parsedIDs.IsUseless()) {
 			return null;
 		}
@@ -70,14 +63,14 @@ public abstract class ModelServiceBase<TEntity>(NHibernate.ISession session) : I
 
 		if (entities.Count != ids.Length) {
 			var notFoundIds = parsedIDs.Except(entities.Select(x => x.ID)).ToList();
-			throw new StaticEntityNotFoundException<TEntity>(notFoundIds[0]);
+			throw new BadHttpRequestException($"Entities with ID in `{string.Join(", ", notFoundIds)}` not found.");
 		}
 
 		return entities;
 	}
 
 	private async Task<IEnumerable<TEntity>?> TryLongGuidAsync(string[] ids, CancellationToken cancellationToken) {
-		var parsedIDs = ids.Select(ParseAsGuid).Where(x => x.HasValue).Select(x => x.Value).ToList();
+		var parsedIDs = ids.Select(x => x.ParseAs<Guid>()).Where(x => x.HasValue).Select(x => x!.Value).ToList();
 		if (parsedIDs.IsUseless()) {
 			return null;
 		}
@@ -90,7 +83,7 @@ public abstract class ModelServiceBase<TEntity>(NHibernate.ISession session) : I
 
 		if (entities.Count != ids.Length) {
 			var notFoundIds = parsedIDs.Except(entities.Select(x => x.GlobalID)).ToList();
-			throw new StaticEntityNotFoundException<TEntity>(notFoundIds[0]);
+			throw new BadHttpRequestException($"Entities with ID in `{string.Join(", ", notFoundIds)}` not found.");
 		}
 
 		return entities;

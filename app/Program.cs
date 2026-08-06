@@ -97,6 +97,10 @@ public class Program
 		builder.Services.AddAuthorization();
 
 		var app = builder.Build();
+
+		// CORS must run before authentication/authorization so preflight requests
+		// are handled without requiring an authenticated user.
+		app.UseCors();
 		app.UseNHibernate();
 
 		await app.PersistSecurityMappings(securityMappingConfig);
@@ -104,10 +108,6 @@ public class Program
 		app.UseExceptionHandler();
 
 		app.EnableSwagger(authConfig, swaggerConfig);
-
-		// CORS must run before authentication/authorization so preflight requests
-		// are handled without requiring an authenticated user.
-		app.UseCors();
 
 		app.UseAuthentication();
 		app.UseAuthorization();

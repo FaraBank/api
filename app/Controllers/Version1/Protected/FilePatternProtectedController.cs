@@ -53,7 +53,7 @@ public class FilePatternProtectedController(IFilePatternContract patternProvider
 
 	[HttpDelete]
 	[AuthorizationPermission(Permissions.FilePatternWrite)]
-	public async Task DeleteMany([FromQuery] string[] ids, CancellationToken cancellationToken = default) {
-		await patternProvider.DeleteByIDs(ids, cancellationToken);
+	public async Task<string[]> DeleteMany([FromQuery] string[] ids, CancellationToken cancellationToken = default) {
+		return await patternProvider.DeleteByIDs(ids, cancellationToken);
 	}
 }

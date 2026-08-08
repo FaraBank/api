@@ -37,7 +37,7 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		.WithOutputConsumer(Consume.RedirectStdoutAndStderrToConsole())
 		.Build();
 
-	private readonly IContainer swContainer = new ContainerBuilder($"chrislusf/seaweedfs:{EnvUtility.GetEnvFileKey("SW_VER")}")
+	private readonly IContainer swContainer = new ContainerBuilder($"chrislusf/seaweedfs:{EnvUtility.GetEnvFileKey("SW_EG_VER")}")
 		.WithReuse(ReuseContainers)
 		.WithCommand("server", "-s3")
 		.WithNetwork(TestContainerNetwork)

@@ -1,5 +1,7 @@
-﻿namespace No1.FaraBank.Api.Contracts;
+﻿using No1.FaraBank.Api.Models;
 
-public interface IFileVersionContract : IModelServiceContract
+namespace No1.FaraBank.Api.Contracts;
+
+public interface IFileVersionContract : IModelServiceContract<FileVersionEntity>
 {
 }

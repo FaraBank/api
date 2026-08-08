@@ -1,5 +1,7 @@
-﻿namespace No1.FaraBank.Api.Contracts.Client;
+﻿using No1.FaraBank.Api.Models.Client;
 
-public interface IEndpointsVersionClientContract : IModelServiceContract
+namespace No1.FaraBank.Api.Contracts.Client;
+
+public interface IEndpointsVersionClientContract : IModelServiceContract<EndpointsVersionClientEntity>
 {
 }

@@ -13,7 +13,8 @@ public static class QueryUtility
 		this EntityFilterBase filter,
 		NHibernate.ISession session,
 		PagedInput sortPagination,
-		Func<TEntity, TPortable> func
+		Func<TEntity, TPortable> func,
+		CancellationToken cancellationToken = default
 	) {
 		var queryParts = filter.Queries();
 
@@ -44,7 +45,7 @@ public static class QueryUtility
 
 		var entities = batch.AddAsFuture<TEntity>(dataQuery);
 		var count = batch.AddAsFutureValue<long>(countQuery);
-		await batch.ExecuteAsync();
+		await batch.ExecuteAsync(cancellationToken);
 		var result = entities.Select(func).ToList();
 
 		return new PagedOutput<TPortable>(result, (int)count.Value, sortPagination);
@@ -53,7 +54,7 @@ public static class QueryUtility
 	public static async Task<int> DeleteResultAsync<TEntity>(
 		this EntityFilterBase filter,
 		NHibernate.ISession session,
-		CancellationToken cancellationToken
+		CancellationToken cancellationToken = default
 	) {
 		var queryParts = filter.Queries();
 
@@ -77,23 +78,6 @@ public static class QueryUtility
 		return await dataQuery.ExecuteUpdateAsync(cancellationToken);
 	}
 
-	public static List<IQueryPart> Queries(this EntityFilterBase filter) {
-		var queryParts = new List<IQueryPart>();
-		foreach (var property in filter.GetType().GetProperties()) {
-			var value = property.GetValue(filter);
-			if (value is not IPropertyFilter propertyFilter) {
-				continue;
-			}
-
-			var qp = propertyFilter.BuildQuery(property.Name);
-			if (qp.HasValue()) {
-				queryParts.Add(qp);
-			}
-		}
-
-		return queryParts;
-	}
-
 	internal static PropertyConditionOperators GetPropertyConditionOperators(CompareWithValueOperators valueOperator) => valueOperator switch {
 		CompareWithValueOperators.Equal => PropertyConditionOperators.Equal,
 		CompareWithValueOperators.GreaterThan => PropertyConditionOperators.GreatorThan,
@@ -110,6 +94,23 @@ public static class QueryUtility
 		_ => throw new UnsupportedEnumException<CompareWithoutValueOperators>(valueOperator),
 	};
 
+	private static List<IQueryPart> Queries(this EntityFilterBase filter) {
+		var queryParts = new List<IQueryPart>();
+		foreach (var property in filter.GetType().GetProperties()) {
+			var value = property.GetValue(filter);
+			if (value is not IPropertyFilter propertyFilter) {
+				continue;
+			}
+
+			var qp = propertyFilter.BuildQuery(property.Name);
+			if (qp.HasValue()) {
+				queryParts.Add(qp);
+			}
+		}
+
+		return queryParts;
+	}
+
 	private static string SortQuery<TEntity>(string x) {
 		var parts = x.Split(':');
 		if (parts.Length is <= 0 or > 2) {
@@ -125,11 +126,7 @@ public static class QueryUtility
 		var property = typeof(TEntity).GetProperty(parts[0], flags) ?? throw new ParameterException(parts[0], "Sort", "Property not found");
 
 		if (parts[1].IsUsable()) {
-			if (Enum.TryParse<SortDirection>(parts[1], true, out var direction)) {
-				return $"{property.Name} {direction}";
-			} else {
-				throw new ParameterException(parts[1], "Sort", "Direction not found");
-			}
+			return Enum.TryParse<SortDirection>(parts[1], true, out var direction) ? $"{property.Name} {direction}" : throw new ParameterException(parts[1], "Sort", "Direction not found");
 		} else {
 			return property.Name;
 		}

@@ -3,7 +3,6 @@ using No1.FaraBank.Api.Models.Core;
 
 namespace No1.FaraBank.Api.Data.Query;
 
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S2326:Unused type parameters should be removed", Justification = "_")]
 public class EntityFilter<TEntity> : IPropertyFilter
 where TEntity : EntityBase
 {

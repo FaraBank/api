@@ -20,9 +20,9 @@ where T : notnull
 
 	internal QuerySingleCondition? QueryPart(string propertyName) {
 		if (Value.HasValue()) {
-			return new QuerySingleCondition(propertyName, QueryUtility.GetPropertyConditionOperators(OnProvided), [Value]);
+			return new QuerySingleCondition(propertyName, QueryUtility.GetPropertyConditionOperators(OnProvided), Value);
 		} else if (OnEmpty.HasValue) {
-			return new QuerySingleCondition(propertyName, QueryUtility.GetPropertyConditionOperators(OnEmpty.Value), []);
+			return new QuerySingleCondition(propertyName, QueryUtility.GetPropertyConditionOperators(OnEmpty.Value));
 		} else {
 			return null;
 		}

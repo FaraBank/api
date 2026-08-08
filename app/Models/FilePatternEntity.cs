@@ -1,17 +1,19 @@
-﻿using No1.FaraBank.Api.Data.Attributes;
+﻿using NHibernate.Envers.Configuration.Attributes;
+using No1.FaraBank.Api.Data.Attributes;
 using No1.FaraBank.Api.Enums;
 using No1.FaraBank.Api.Models.Core;
 
 namespace No1.FaraBank.Api.Models;
 
-public partial class FilePatternEntity : EntityBase
+[Audited]
+public class FilePatternEntity : EntityBase
 {
 	[UniqueIndexAttribute]
 	public virtual string Key { get; set; } = string.Empty;
 
 	public virtual Type EntityType { get; set; } = null!;
 
-	public virtual string PropertName { get; set; } = string.Empty;
+	public virtual string PropertyName { get; set; } = string.Empty;
 
 	public virtual string Extensions { get; set; } = string.Empty;
 

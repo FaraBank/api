@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Http.Json;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using No1.asp.NET.Commons.Extensions;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
+using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Exceptions.Core;
 using No1.FaraBank.Api.Extensions;
 using No1.FaraBank.Api.LocalOnly;
@@ -11,6 +13,7 @@ using No1.FaraBank.Api.Services.Security.Scope;
 using No1.OpenSearchCommons;
 using OpenTelemetry.Trace;
 using Serilog;
+using System.ComponentModel;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -23,6 +26,8 @@ public class Program
 	}
 
 	public static async Task Main(string[] args) {
+		TypeDescriptor.AddAttributes(typeof(Type), new TypeConverterAttribute(typeof(TextTypeConverter)));
+
 		var builder = WebApplication.CreateBuilder(args);
 		ConfigurationManager configuration = builder.Configuration;
 
@@ -76,6 +81,7 @@ public class Program
 			.AddControllers(options => {
 				options.Filters.Add<ScopedParameterExpressionActionFilter>(int.MaxValue);
 				options.Filters.Add<ClientVersionCheckFilter>();
+				options.ModelBinderProviders.Insert(0, new ProgramModelBinderProvider());
 			})
 			.AddJsonOptions(options => ConfigJsonOptions(options.JsonSerializerOptions, devConfig))
 			.ConfigureApplicationPartManager(x => EnvironmentControllerFeatureProvider.Register(x, environment));
@@ -91,6 +97,10 @@ public class Program
 		builder.Services.AddAuthorization();
 
 		var app = builder.Build();
+
+		// CORS must run before authentication/authorization so preflight requests
+		// are handled without requiring an authenticated user.
+		app.UseCors();
 		app.UseNHibernate();
 
 		await app.PersistSecurityMappings(securityMappingConfig);
@@ -98,10 +108,6 @@ public class Program
 		app.UseExceptionHandler();
 
 		app.EnableSwagger(authConfig, swaggerConfig);
-
-		// CORS must run before authentication/authorization so preflight requests
-		// are handled without requiring an authenticated user.
-		app.UseCors();
 
 		app.UseAuthentication();
 		app.UseAuthorization();

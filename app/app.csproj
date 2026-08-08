@@ -34,6 +34,7 @@
 		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" />
 		<PackageReference Include="Newtonsoft.Json" />
 		<PackageReference Include="NHibernate" />
+		<PackageReference Include="NHibernate.Envers" />
 		<PackageReference Include="No1.OpenSearchCommons" />
 		<PackageReference Include="Npgsql" />
 		<PackageReference Include="Npgsql.OpenTelemetry" />

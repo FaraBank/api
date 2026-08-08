@@ -2,6 +2,8 @@
 using Microsoft.OpenApi;
 using No1.Commons.Exceptions;
 using No1.FaraBank.Api.Config;
+using No1.FaraBank.Api.Controllers.Core;
+using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Services.Client;
 using Serilog;
 using Swashbuckle.AspNetCore.Filters;
@@ -22,6 +24,7 @@ internal static class ProgramSwaggerExtensions
 		var buildHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildHash"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
 		var commitHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("CommitHash"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
 
+		builder.Services.AddSwaggerExamplesFromAssemblyOf<Program>();
 		builder.Services.AddSwaggerGen(options => {
 			var desc = $"Built at [**{buildInstant} (UTC)**]. Build hash: [***{buildHash.Trim()}***], Commit hash: [***{commitHash.Trim()}***].";
 			options.SwaggerDoc("_", new OpenApiInfo {
@@ -57,6 +60,9 @@ internal static class ProgramSwaggerExtensions
 			});
 
 			options.IncludeXmlComments(thisAssembly);
+			options.SchemaFilter<EntitySchemaFilter>();
+			options.ParameterFilter<InstantParameterFilter>();
+			options.OperationFilter<MultipleExamplesOperationFilter>();
 			options.OperationFilter<SwaggerClientVersionOperationFilter>();
 			options.OperationFilter<AddResponseHeadersFilter>(); // [SwaggerResponseHeader]
 			options.OperationFilter<AppendAuthorizeToSummaryOperationFilter>();

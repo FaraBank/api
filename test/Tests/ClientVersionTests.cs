@@ -42,7 +42,7 @@ public class ClientVersionTests : IAsyncLifetime
 	}
 
 	public async Task InitializeAsync() {
-		await this.ResetAsync().ConfigureAwait(true);
+		await this.ResetAsync();
 	}
 
 	public async Task DisposeAsync() {
@@ -199,7 +199,7 @@ public class ClientVersionTests : IAsyncLifetime
 	public async Task WhendSpecifiedClientDoesNotSupportRequestedEndpointsVersionThenReturnBadRequest() {
 		// Arrange
 		using var request = new HttpRequestMessage(HttpMethod.Get, $"/v1/Public/Current/Profile");
-		await this.session.DeleteAsync("from EndpointsVersionClientEntity").ConfigureAwait(true);
+		await this.session.DeleteAsync("from EndpointsVersionClientEntity");
 		await this.session.FlushAsync();
 		request.Headers.Add(ClientVersionCheckFilter.ClientVersionHeaderKey, "SWAGGER#1");
 
@@ -232,31 +232,31 @@ public class ClientVersionTests : IAsyncLifetime
 	}
 
 	private async Task ResetAsync() {
-		await this.ClearAsync().ConfigureAwait(true);
+		await this.ClearAsync();
 
 		var swaggerClient = new ClientEntity() { Name = "Swagger" };
-		await this.session.SaveAsync(swaggerClient).ConfigureAwait(true);
+		await this.session.SaveAsync(swaggerClient);
 		var swaggerVersion = new ClientVersionEntity() { Client = swaggerClient, VersionNumber = 1, };
-		await this.session.SaveAsync(swaggerVersion).ConfigureAwait(true);
+		await this.session.SaveAsync(swaggerVersion);
 		var swaggerEndpoint = new EndpointsVersionClientEntity() { ClientVersion = swaggerVersion, Version = 1, };
-		await this.session.SaveAsync(swaggerEndpoint).ConfigureAwait(true);
-		await this.session.FlushAsync().ConfigureAwait(true);
+		await this.session.SaveAsync(swaggerEndpoint);
+		await this.session.FlushAsync();
 		this.clientsVersions.ClearCache();
 	}
 
 	private async Task ClearAsync() {
-		await this.session.DeleteAsync("from ClientPlatformEntity").ConfigureAwait(true);
-		await this.session.FlushAsync().ConfigureAwait(true);
-		await this.session.DeleteAsync("from EndpointsVersionClientEntity").ConfigureAwait(true);
-		await this.session.FlushAsync().ConfigureAwait(true);
-		await this.session.CreateQuery("update ClientEntity set LatestVersion = null").ExecuteUpdateAsync().ConfigureAwait(true);
-		await this.session.FlushAsync().ConfigureAwait(true);
-		await this.session.DeleteAsync("from ClientVersionEntity").ConfigureAwait(true);
-		await this.session.FlushAsync().ConfigureAwait(true);
-		await this.session.DeleteAsync("from ClientEntity").ConfigureAwait(true);
-		await this.session.FlushAsync().ConfigureAwait(true);
-		await this.session.DeleteAsync("from PlatformEntity").ConfigureAwait(true);
-		await this.session.FlushAsync().ConfigureAwait(true);
+		await this.session.DeleteAsync("from ClientPlatformEntity");
+		await this.session.FlushAsync();
+		await this.session.DeleteAsync("from EndpointsVersionClientEntity");
+		await this.session.FlushAsync();
+		await this.session.CreateQuery("update ClientEntity set LatestVersion = null").ExecuteUpdateAsync();
+		await this.session.FlushAsync();
+		await this.session.DeleteAsync("from ClientVersionEntity");
+		await this.session.FlushAsync();
+		await this.session.DeleteAsync("from ClientEntity");
+		await this.session.FlushAsync();
+		await this.session.DeleteAsync("from PlatformEntity");
+		await this.session.FlushAsync();
 		this.clientsVersions.ClearCache();
 	}
 }

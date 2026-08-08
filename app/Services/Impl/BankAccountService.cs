@@ -8,7 +8,7 @@ using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Services.Impl;
 
-public class BankAccountService(NHibernate.ISession session, IClockContract clock) : ModelServiceBase<BankAccountEntity>(session, clock), IBankAccountContract
+public class BankAccountService(NHibernate.ISession session, IClockContract clock) : ModelServiceBase<BankAccountEntity>(session), IBankAccountContract
 {
 	Task<BankAccountOwnerPortable> IBankAccountContract.GetAccountAsync(long id, CancellationToken cancellationToken) {
 		throw new NotImplementedException();
@@ -18,13 +18,13 @@ public class BankAccountService(NHibernate.ISession session, IClockContract cloc
 		return await session.Query<BankAccountEntity>().Where(x => x.ID == id).Select(x => x.OwnerGlobalID).FirstOrDefaultAsync(cancellationToken: cancellationToken);
 	}
 
-	Task<Paged<BankAccountOwnerPortable>> IBankAccountContract.GetAccountsAsync(Pagination<BankAccountEntity> pagination, CancellationToken cancellationToken) {
+	Task<PagedOutput<BankAccountOwnerPortable>> IBankAccountContract.GetAccountsAsync(PagedInput pagination, CancellationToken cancellationToken) {
 		throw new NotImplementedException();
 	}
 
 	async Task<BankAccountOwnerPortable> IBankAccountContract.PersistAsync(Guid ownerId, BankAccountOwnerInput input, CancellationToken cancellationToken) {
 		ArgumentNullException.ThrowIfNull(input);
-		var bankEnterprise = session.Query<BankEnterpriseEntity>().Where(x => x.Deleted == null && x.GlobalID == input.GlobalID).FirstOrDefaultAsync(cancellationToken: cancellationToken);
+		var bankEnterprise = session.Query<BankEnterpriseEntity>().Where(x => x.GlobalID == input.GlobalID).FirstOrDefaultAsync(cancellationToken: cancellationToken);
 
 		BankAccountEntity? bankAccount;
 		if (input.GlobalID.HasValue) {
@@ -43,7 +43,7 @@ public class BankAccountService(NHibernate.ISession session, IClockContract cloc
 		bankAccount.Number = input.Number;
 		bankAccount.IBAN = input.IBAN;
 		bankAccount.Name = input.Name;
-		bankAccount.BankEnterprise = (await bankEnterprise) ?? throw new EntityNotFoundGenericException<BankEnterpriseEntity>(input.BankEnterpriseGlobalID);
+		bankAccount.BankEnterprise = (await bankEnterprise) ?? throw new StaticEntityNotFoundException<BankEnterpriseEntity>(input.BankEnterpriseGlobalID);
 		return BankAccountOwnerPortable.New(bankAccount);
 	}
 }

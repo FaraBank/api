@@ -10,5 +10,5 @@ public enum UploadedFileDownloadMode
 	/// <summary>
 	/// .
 	/// </summary>
-	Endpoint,
+	Proxy,
 }

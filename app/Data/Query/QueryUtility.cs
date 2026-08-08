@@ -3,6 +3,7 @@ using NHibernate.Multi;
 using No1.Commons.Exceptions;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Exceptions;
+using System.Reflection;
 
 namespace No1.FaraBank.Api.Data.Query;
 
@@ -111,11 +112,17 @@ public static class QueryUtility
 
 	private static string SortQuery<TEntity>(string x) {
 		var parts = x.Split(':');
-		if (parts.Length <= 0 || parts.Length > 2) {
+		if (parts.Length is <= 0 or > 2) {
 			throw new ParameterException(x, "Sort", "Sort must be in any of `property` or `property:asc|desc` shapes.");
 		}
 
-		var property = typeof(TEntity).GetProperty(parts[0]) ?? throw new ParameterException(parts[0], "Sort", "Property not found");
+		var flags = BindingFlags.Public |
+					BindingFlags.Instance |
+					BindingFlags.Static |
+					BindingFlags.IgnoreCase |
+					BindingFlags.FlattenHierarchy;
+
+		var property = typeof(TEntity).GetProperty(parts[0], flags) ?? throw new ParameterException(parts[0], "Sort", "Property not found");
 
 		if (parts[1].IsUsable()) {
 			if (Enum.TryParse<SortDirection>(parts[1], true, out var direction)) {

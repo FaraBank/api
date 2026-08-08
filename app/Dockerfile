@@ -61,7 +61,6 @@ RUN --mount=type=cache,target=/root/.nuget/packages \
     dotnet publish app/app.csproj \
         -c $BUILD_CONFIGURATION \
         -o /publish \
-        --no-restore \
         /p:UseAppHost=false
 
 # ==========================================================

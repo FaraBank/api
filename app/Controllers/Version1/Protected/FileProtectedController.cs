@@ -31,6 +31,10 @@ public class FileProtectedController(IFileProtectedContract fileProvider) : Cont
 		return await fileProvider.GetByIdAsync(id, cancellationToken);
 	}
 
+	[HttpGet("{globalId:guid}/Contents")]
+	[AuthorizationPermission(Permissions.ProtectedFileRead)]
+	public async Task<byte[]> Contents([FromRoute] Guid globalId, CancellationToken cancellationToken = default) => [];
+
 	[HttpGet("{globalId:guid}")]
 	[AuthorizationPermission(Permissions.ProtectedFileRead)]
 	public async Task<FileProtectedPortable?> ByGlobalID([FromRoute] Guid globalId, CancellationToken cancellationToken = default) {

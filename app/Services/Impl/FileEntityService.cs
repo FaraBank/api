@@ -12,7 +12,15 @@ namespace No1.FaraBank.Api.Services.Impl;
 
 public class FileEntityService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatternEntityContract patternProvider, ILoggedInUserContract loggedInUserProvider, NHibernate.ISession session, IClockContract clock) : ModelServiceBase<FileEntity>(session), IFileEntityContract
 {
-	async Task<FileEntity> IFileEntityContract.UploadAsync(Guid? ownerGlobalId, Guid? globalId, string patternKey, Guid entityGlobalId, IFormFile file, Func<Task<FileEntity?>> currentFileLoader, CancellationToken cancellationToken) {
+	async Task<FileEntity> IFileEntityContract.UploadAsync(
+		Guid? ownerGlobalId,
+		Guid? globalId,
+		string patternKey,
+		Guid entityGlobalId,
+		IFormFile file,
+		Func<Guid?, Guid?, Guid, FilePatternEntity, Task<FileEntity?>> currentFileLoader,
+		CancellationToken cancellationToken
+	) {
 		var pattern = await patternProvider.GetByKeyAsync(patternKey, cancellationToken) ?? throw new StaticEntityNotFoundException<FilePatternEntity>(x => x.Key, patternKey);
 
 		if (file.Length <= 0) {
@@ -52,15 +60,12 @@ public class FileEntityService(StorageConfig stortageConfig, IAmazonS3 s3, IFile
 		}
 
 		var current = globalId.HasValue
-			? (await currentFileLoader()) ?? throw new StaticEntityNotFoundException<FileEntity>(globalId.Value)
-			: new FileEntity() { Created = clock.Now() };
+			? (await currentFileLoader(globalId, ownerGlobalId, entityGlobalId, pattern)) ?? throw new StaticEntityNotFoundException<FileEntity>(globalId.Value)
+			: new FileEntity() { Created = clock.Now(), EntityGlobalID = entityGlobalId, OwnerGlobalID = ownerGlobalId, Pattern = pattern, };
 
 		current.DownloadsCount = 0;
-		current.EntityGlobalID = entityGlobalId;
 		current.FileName = Path.GetFileName(file.FileName);
 		current.LastDownloaded = null;
-		current.OwnerGlobalID = ownerGlobalId;
-		current.Pattern = pattern;
 		current.Title = string.Empty;
 		current.Updated = clock.Now();
 		current.UploaderID = loggedInUserProvider.GetLoggedInUser()?.GlobalID ?? throw new LoggedInUserNeededException();

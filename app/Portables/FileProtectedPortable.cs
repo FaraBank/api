@@ -15,8 +15,7 @@ public record FileProtectedPortable(
 	Guid? OwnerGlobalID,
 	Guid UploaderID,
 	long DownloadsCount,
-	Instant? LastDownloaded,
-	IEnumerable<FileVersionProtectedPortable> Versions
+	Instant? LastDownloaded
 )
 {
 	public static FileProtectedPortable Create(FileEntity file) {
@@ -32,8 +31,7 @@ public record FileProtectedPortable(
 			file.OwnerGlobalID,
 			file.UploaderID,
 			file.DownloadsCount,
-			file.LastDownloaded,
-			file.Versions.Select(FileVersionProtectedPortable.Create)
+			file.LastDownloaded
 		);
 	}
 }

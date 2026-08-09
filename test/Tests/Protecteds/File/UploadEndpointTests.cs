@@ -257,7 +257,6 @@ public partial class UploadEndpointTests(IntegrationTestFactory factory) : Endpo
 		// Assert
 		Assert.NotNull(result);
 		Assert.True(response.StatusCode == HttpStatusCode.OK, body);
-		Assert.Single(result.Versions);
 		Assert.Equal(1, await Session.Query<FileEntity>().Where(x => x.ID == result.ID).CountAsync());
 		Assert.Equal(1, await Session.Query<FileVersionEntity>().Where(x => x.File.ID == result.ID).CountAsync());
 
@@ -295,7 +294,6 @@ public partial class UploadEndpointTests(IntegrationTestFactory factory) : Endpo
 		// Assert
 		Assert.NotNull(result);
 		Assert.True(response.StatusCode == HttpStatusCode.OK, body);
-		Assert.Equal(2, result.Versions.Count());
 		Assert.Equal(1, await Session.Query<FileEntity>().Where(x => x.ID == result.ID).CountAsync());
 		Assert.Equal(2, await Session.Query<FileVersionEntity>().Where(x => x.File.ID == result.ID).CountAsync());
 

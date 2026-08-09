@@ -1,5 +1,6 @@
 ﻿using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
+using DotNet.Testcontainers.Images;
 using DotNet.Testcontainers.Networks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -26,6 +27,7 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		.WithNetworkAliases("pgdb")
 		.WithCommand("-c", "log_statement=all", "-c", "log_destination=stderr", "-c", "logging_collector=off")
 		.WithWaitStrategy(Wait.ForUnixContainer().UntilCommandIsCompleted("pg_isready -U postgres"))
+		.WithImagePullPolicy(PullPolicy.Always)
 		.Build();
 
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("StyleCop.CSharp.ReadabilityRules", "SA1118:Parameter should not span multiple lines", Justification = "<>")]
@@ -35,6 +37,7 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		.WithPortBinding(8080, true)
 		.WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r => r.ForPort(8080).ForPath("/health/ready")))
 		.WithOutputConsumer(Consume.RedirectStdoutAndStderrToConsole())
+		.WithImagePullPolicy(PullPolicy.Always)
 		.Build();
 
 	private readonly IContainer swContainer = new ContainerBuilder($"chrislusf/seaweedfs:{EnvUtility.GetEnvFileKey("SW_EG_VER")}")
@@ -51,6 +54,7 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		.WithPortBinding(9333, true) // master
 		.WithPortBinding(8080, true) // volume
 		.WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(8333))
+		.WithImagePullPolicy(PullPolicy.Always)
 		.Build();
 
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1055:URI-like return values should not be strings", Justification = "_")]

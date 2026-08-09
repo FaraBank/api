@@ -8,8 +8,10 @@ public class ComparableFilter<T> : IPropertyFilter
 	public ComparableFilter() {
 	}
 
-	public ComparableFilter(T exact, CompareWithValueOperators onProvidedValue = CompareWithValueOperators.Equal) {
-		this.Exact = new ExactValue<T>(exact, onProvidedValue, null);
+	public ComparableFilter(T? exact, CompareWithValueOperators onProvidedValue = CompareWithValueOperators.Equal) {
+		if (exact.HasValue()) {
+			this.Exact = new ExactValue<T>(exact, onProvidedValue, null);
+		}
 	}
 
 	public ComparableFilter(CompareWithoutValueOperators onEmptyValue) {

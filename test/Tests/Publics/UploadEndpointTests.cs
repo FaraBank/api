@@ -17,12 +17,12 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using test.Core;
 
-namespace test.Tests.Protecteds;
+namespace test.Tests.Publics;
 
 [Collection(nameof(IntegrationTestCollectionDefinition))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "_")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Assertions", "xUnit2024:Do not use boolean asserts for simple equality tests", Justification = "_")]
-public class FilePublicControllerUploadEndpointTests(IntegrationTestFactory factory) : EndpointTestBase(factory), IAsyncLifetime
+public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestBase(factory), IAsyncLifetime
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Public.Prefix}/Files";
 

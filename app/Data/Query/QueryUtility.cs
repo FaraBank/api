@@ -51,6 +51,29 @@ public static class QueryUtility
 		return new PagedOutput<TPortable>(result, (int)count.Value, sortPagination);
 	}
 
+	public static async Task<TEntity?> UniqueResultAsync<TEntity>(
+		this EntityFilterBase filter,
+		NHibernate.ISession session,
+		CancellationToken cancellationToken = default
+	) {
+		var queryParts = filter.Queries();
+
+		string conditions = string.Join(" and ", queryParts.Select(x => x.Query));
+		string where = conditions.IsUsable() ? $"where {conditions}" : string.Empty;
+
+		string dataHql = $"from {{alias}} as {{alias}} {where}".Replace("{alias}", typeof(TEntity).Name);
+		IQuery dataQuery = TryThrow(() => session.CreateQuery(dataHql), ex => throw new InvalidOperationException($"Exception while building query `{dataHql}`", ex));
+
+		int position = 0;
+		foreach (var queryPart in queryParts.Where(x => x.Values.IsUsable())) {
+			foreach (var value in queryPart.Values) {
+				dataQuery.SetParameter(position++, value);
+			}
+		}
+
+		return await dataQuery.UniqueResultAsync<TEntity>(cancellationToken);
+	}
+
 	public static async Task<int> DeleteResultAsync<TEntity>(
 		this EntityFilterBase filter,
 		NHibernate.ISession session,

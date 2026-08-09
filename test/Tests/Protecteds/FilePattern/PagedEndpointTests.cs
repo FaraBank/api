@@ -3,6 +3,7 @@ using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Portables;
+using No1.FaraBank.Api.Security;
 using System.Net;
 using System.Text.Json;
 using test.Core;
@@ -14,7 +15,7 @@ public class PagedEndpointTests(IntegrationTestFactory factory) : EndpointTestBa
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/FilePatterns";
 
-	private const string Permission = "Protected.FilePattern.Read";
+	private const Permissions Permission = Permissions.ProtectedFilePatternRead;
 
 	public async Task InitializeAsync() {
 		this.Session.Clear();

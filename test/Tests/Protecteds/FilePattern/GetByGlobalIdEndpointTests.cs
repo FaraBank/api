@@ -13,7 +13,7 @@ public class GetByGlobalIdEndpointTests(IntegrationTestFactory factory) : Endpoi
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/FilePatterns";
 
-	private const string Permission = Permissions.FilePatternRead;
+	private const Permissions Permission = Permissions.ProtectedFilePatternRead;
 
 	public async Task InitializeAsync() {
 		this.Session.Clear();

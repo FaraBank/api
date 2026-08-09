@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using No1.asp.NET.Commons.Extensions;
 using No1.FaraBank.Api.Config;
+using No1.FaraBank.Api.Security;
 using No1.FaraBank.Api.Services.Security.Expression;
 using No1.FaraBank.Api.Services.Security.Permission;
 using No1.OpenSearchCommons;
@@ -38,8 +39,8 @@ internal static class ProgramHealthExtensions
 	}
 
 	private static void Secure(this IEndpointConventionBuilder builder, HealthConfig healthConfig) {
-		if (healthConfig.NeededPermission.IsUsable()) {
-			builder.RequireAuthorization(new AuthorizationPermissionAttribute(healthConfig.NeededPermission));
+		if (healthConfig.NeededPermission) {
+			builder.RequireAuthorization(new AuthorizationPermissionAttribute(Permissions.ProtectedHealthRead));
 		}
 
 		if (healthConfig.AuthorizationExpression.IsUsable()) {

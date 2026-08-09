@@ -11,12 +11,13 @@ using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Enums;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Portables;
+using No1.FaraBank.Api.Security;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using test.Core;
 
-namespace test.Tests;
+namespace test.Tests.Protecteds;
 
 [Collection(nameof(IntegrationTestCollectionDefinition))]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "_")]
@@ -25,7 +26,7 @@ public class FilePublicControllerUploadEndpointTests(IntegrationTestFactory fact
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Public.Prefix}/Files";
 
-	private const string Permission = "Public.File.Write";
+	private const Permissions Permission = Permissions.PublicFileUpload;
 
 	private const string Extensions = "jpg|jpeg|png|gif|webp|svg|bmp|tiff|tif|ico|avif|heic|svg";
 

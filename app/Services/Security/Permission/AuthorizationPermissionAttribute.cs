@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using No1.FaraBank.Api.Security;
 
 namespace No1.FaraBank.Api.Services.Security.Permission;
 
@@ -7,8 +8,7 @@ public sealed class AuthorizationPermissionAttribute : AuthorizeAttribute
 {
 	public const string PolicyPrefix = nameof(AuthorizationPermissionAttribute) + ";";
 
-	public AuthorizationPermissionAttribute(string permission) {
-		ArgumentException.ThrowIfNullOrWhiteSpace(permission);
+	public AuthorizationPermissionAttribute(Permissions permission) {
 		this.Policy = PolicyPrefix + permission;
 	}
 }

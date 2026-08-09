@@ -17,7 +17,7 @@ public class PersistEndpointTests(IntegrationTestFactory factory) : EndpointTest
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/FilePatterns";
 
-	private const string Permission = Permissions.FilePatternWrite;
+	private const Permissions Permission = Permissions.ProtectedFilePatternWrite;
 
 	public async Task InitializeAsync() {
 		this.Session.Clear();

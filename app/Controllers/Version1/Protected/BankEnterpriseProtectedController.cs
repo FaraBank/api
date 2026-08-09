@@ -3,6 +3,7 @@ using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Portables;
+using No1.FaraBank.Api.Security;
 using No1.FaraBank.Api.Services.Security.Permission;
 
 namespace No1.FaraBank.Api.Controllers.Version1.Protected;
@@ -12,14 +13,14 @@ namespace No1.FaraBank.Api.Controllers.Version1.Protected;
 public class BankEnterpriseProtectedController(IBankEnterpriseContract bankOfficialContract) : ControllerBase
 {
 	[HttpGet]
-	[AuthorizationPermission("Protected.BankEnterprise.View")]
+	[AuthorizationPermission(Permissions.ProtectedBankEnterpriseRead)]
 	public async Task<PagedOutput<BankEnterpriseProtectedPortable>> Get(PagedInput pagination) {
 		ArgumentNullException.ThrowIfNull(pagination);
 		return await bankOfficialContract.PagedAsync(pagination);
 	}
 
 	[HttpPost]
-	[AuthorizationPermission("Protected.BankEnterprise.Write")]
+	[AuthorizationPermission(Permissions.ProtectedBankEnterpriseWrite)]
 	public async Task<BankEnterpriseProtectedPortable> Post(BankEnterpriseProtectedParam input, CancellationToken cancellationToken = default) {
 		return await bankOfficialContract.PersistAsync(input, cancellationToken);
 	}

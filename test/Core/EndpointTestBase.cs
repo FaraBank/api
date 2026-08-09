@@ -4,6 +4,7 @@ using NHibernate.Linq;
 using No1.Commons.Extensions;
 using No1.FaraBank.Api.LocalOnly;
 using No1.FaraBank.Api.Models.Security;
+using No1.FaraBank.Api.Security;
 using System.Net;
 using System.Text.Json;
 
@@ -33,7 +34,7 @@ public abstract class EndpointTestBase(IntegrationTestFactory factory)
 		await client.SendAsync(request);
 	}
 
-	protected async Task EnsureRoleHasNotPermission(HttpClient client, string role, string permission) {
+	protected async Task EnsureRoleHasNotPermission(HttpClient client, string role, Permissions permission) {
 		var deletables = await this.Session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Role == role && x.Permission == permission).FirstOrDefaultAsync();
 		if (deletables.HasValue()) {
 			await this.Session.DeleteAsync(deletables);
@@ -43,7 +44,7 @@ public abstract class EndpointTestBase(IntegrationTestFactory factory)
 		await ClearAuthorizationCacheAsync(client);
 	}
 
-	protected async Task EnsureRoleHasPermission(HttpClient client, string role, string permission) {
+	protected async Task EnsureRoleHasPermission(HttpClient client, string role, Permissions permission) {
 		_ = (await this.Session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Role == role && x.Permission == permission).FirstOrDefaultAsync())
 			?? await this.Session.SaveAsync(new AuthorizationRolePermissionEntity() { Role = role, Permission = permission });
 

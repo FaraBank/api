@@ -6,13 +6,13 @@ public interface IModelServiceContract<TEntity> : IContract
 {
 	Task<bool> AnyAsync(CancellationToken cancellationToken = default);
 
-	Task<TEntity?> GetByIdAsync(long id, CancellationToken cancellationToken = default);
+	Task<TOutput?> GetByIdAsync<TOutput>(long id, Func<TEntity, TOutput> converter, CancellationToken cancellationToken = default);
 
-	Task<TEntity?> GetByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken = default);
+	Task<TOutput?> GetByGlobalIdAsync<TOutput>(Guid globalId, Func<TEntity, TOutput> converter, CancellationToken cancellationToken = default);
 
-	Task<TEntity> DeleteByIdAsync(long id, CancellationToken cancellationToken = default);
+	Task<TOutput> DeleteByIdAsync<TOutput>(long id, Func<TEntity, TOutput> converter, CancellationToken cancellationToken = default);
 
-	Task<TEntity> DeleteByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken = default);
+	Task<TOutput> DeleteByGlobalIdAsync<TOutput>(Guid globalId, Func<TEntity, TOutput> converter, CancellationToken cancellationToken = default);
 
 	Task<string[]> DeleteByIDs(string[] ids, CancellationToken cancellationToken = default);
 }

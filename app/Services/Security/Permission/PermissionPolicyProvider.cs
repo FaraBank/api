@@ -21,8 +21,10 @@ public partial class PermissionPolicyProvider(
 			return Task.FromResult<AuthorizationPolicy?>(null);
 		}
 
+		var permission = Enum.Parse<Permissions>(policyName[AuthorizationPermissionAttribute.PolicyPrefix.Length..]);
+
 		var policy = new AuthorizationPolicyBuilder()
-				.AddRequirements(new AuthorizationPermissionRequirement(policyName[AuthorizationPermissionAttribute.PolicyPrefix.Length..]))
+				.AddRequirements(new AuthorizationPermissionRequirement(permission))
 				.Build();
 		return Task.FromResult<AuthorizationPolicy?>(policy);
 	}

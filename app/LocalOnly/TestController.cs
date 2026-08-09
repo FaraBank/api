@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using No1.Commons.Exceptions;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Contracts;
+using No1.FaraBank.Api.Security;
 using No1.FaraBank.Api.Services.Security.Expression;
 using No1.FaraBank.Api.Services.Security.Permission;
 using No1.FaraBank.Api.Services.Security.Scope;
@@ -56,19 +57,19 @@ public partial class TestController(ILogger<TestController> logger, IClockContra
 	}
 
 	[HttpGet(nameof(NotExistedPermissionNeeded))]
-	[AuthorizationPermission("Public.Resource.Read")]
+	[AuthorizationPermission(Permissions.PublicResourceRead)]
 	public Task NotExistedPermissionNeeded() {
 		return Task.CompletedTask;
 	}
 
 	[HttpGet(nameof(ProtectedPermissionNeeded))]
-	[AuthorizationPermission("Protected.BankEnterprise.Read")]
+	[AuthorizationPermission(Permissions.ProtectedBankEnterpriseRead)]
 	public Task ProtectedPermissionNeeded() {
 		return Task.CompletedTask;
 	}
 
 	[HttpGet(nameof(EvenIdNeeded))]
-	[AuthorizationPermission("Protected.BankEnterprise.Read")]
+	[AuthorizationPermission(Permissions.ProtectedBankEnterpriseRead)]
 	[AuthorizationExpression("id % 2 == 0")]
 	public Task EvenIdNeeded(int id) {
 		return Task.CompletedTask;

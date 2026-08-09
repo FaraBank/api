@@ -1,14 +1,35 @@
 ﻿using NHibernate.Linq;
 using No1.Commons.Utility;
-using No1.FaraBank.Api.Autofac;
+using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Data.Shared;
+using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Models.Core;
 
 namespace No1.FaraBank.Api.Services.Core;
 
-public abstract class ModelServiceBase<TEntity>(NHibernate.ISession session) : ISelf
+public abstract class ModelServiceBase<TEntity>(NHibernate.ISession session) : IModelServiceContract<TEntity>
 	where TEntity : EntityBase
 {
+	public async Task<TOutput?> GetByIdAsync<TOutput>(long id, Func<TEntity, TOutput> converter, CancellationToken cancellationToken = default) {
+		var result = await session.Query<TEntity>().Where(x => x.ID == id).SingleOrDefaultAsync(cancellationToken);
+		return result.HasValue() ? converter(result) : default;
+	}
+
+	public async Task<TOutput?> GetByGlobalIdAsync<TOutput>(Guid globalId, Func<TEntity, TOutput> converter, CancellationToken cancellationToken = default) {
+		var result = await session.Query<TEntity>().Where(x => x.GlobalID == globalId).SingleOrDefaultAsync(cancellationToken);
+		return result.HasValue() ? converter(result) : default;
+	}
+
+	public async Task<TOutput> DeleteByIdAsync<TOutput>(long id, Func<TEntity, TOutput> converter, CancellationToken cancellationToken = default) {
+		var entity = await session.Query<TEntity>().Where(x => x.ID == id).SingleOrDefaultAsync(cancellationToken) ?? throw new StaticEntityNotFoundException<TEntity>(id);
+		return converter(await DeleteAsync(entity, cancellationToken));
+	}
+
+	public async Task<TOutput> DeleteByGlobalIdAsync<TOutput>(Guid globalId, Func<TEntity, TOutput> converter, CancellationToken cancellationToken = default) {
+		var entity = await session.Query<TEntity>().Where(x => x.GlobalID == globalId).SingleOrDefaultAsync(cancellationToken) ?? throw new StaticEntityNotFoundException<TEntity>(globalId);
+		return converter(await DeleteAsync(entity, cancellationToken));
+	}
+
 	public async Task<IList<TEntity>> PagedAsync(PagedInput pagination, CancellationToken cancellationToken = default) {
 		return await session
 			.Query<TEntity>()
@@ -18,22 +39,15 @@ public abstract class ModelServiceBase<TEntity>(NHibernate.ISession session) : I
 			.ToListAsync(cancellationToken);
 	}
 
-	public virtual async Task DeleteAsync(TEntity entity, CancellationToken cancellationToken = default) {
+	public virtual async Task<TEntity> DeleteAsync(TEntity entity, CancellationToken cancellationToken = default) {
 		await session.DeleteAsync(entity, cancellationToken);
-	}
-
-	public async Task<TEntity?> GetByIdAsync(long id, CancellationToken cancellationToken = default) {
-		return await session.Query<TEntity>().Where(x => x.ID == id).SingleOrDefaultAsync(cancellationToken);
-	}
-
-	public async Task<TEntity?> GetByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken = default) {
-		return await session.Query<TEntity>().Where(x => x.GlobalID == globalId).SingleOrDefaultAsync(cancellationToken);
+		return entity;
 	}
 
 	public async Task<bool> AnyAsync(CancellationToken cancellationToken = default) =>
 		(await session.Query<TEntity>().Select(x => (long?)x.ID).Take(1).FirstOrDefaultAsync(cancellationToken: cancellationToken)).HasValue;
 
-	public async Task<string[]> DeleteByIDs(string[] ids, CancellationToken cancellationToken) {
+	public async Task<string[]> DeleteByIDs(string[] ids, CancellationToken cancellationToken = default) {
 		if (ids.IsUseless()) {
 			throw new BadHttpRequestException("No ID specified");
 		}

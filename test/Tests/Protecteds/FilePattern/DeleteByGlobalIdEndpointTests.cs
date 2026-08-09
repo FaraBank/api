@@ -15,7 +15,7 @@ public class DeleteByGlobalIdEndpointTests(IntegrationTestFactory factory) : End
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/FilePatterns";
 
-	private const string Permission = Permissions.FilePatternWrite;
+	private const Permissions Permission = Permissions.ProtectedFilePatternWrite;
 
 	public async Task InitializeAsync() {
 		this.Session.Clear();

@@ -6,29 +6,13 @@ using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Models.Core;
-using No1.FaraBank.Api.Portables;
 using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Services.Impl;
 
-public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatternContract patternProvider, ILoggedInUserContract loggedInUserProvider, NHibernate.ISession session, IClockContract clock) : ModelServiceBase<FileEntity>(session), IFileContract
+public class FileEntityService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatternEntityContract patternProvider, ILoggedInUserContract loggedInUserProvider, NHibernate.ISession session, IClockContract clock) : ModelServiceBase<FileEntity>(session), IFileEntityContract
 {
-	async Task<FileProtectedPortable?> IFileContract.ProtectedUploadAsync(FileUploadProtectedParam input, CancellationToken cancellationToken) {
-		var fileEntity = await this.UploadFile(null, input.GlobalID, input.PatternKey, input.EntityGlobalID, input.File, () => this.GetByGlobalIdAsync(input.GlobalID!.Value, cancellationToken), cancellationToken);
-
-		return FileProtectedPortable.Create(fileEntity);
-	}
-
-	[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1871:Do not pass a nullable struct to 'ArgumentNullException.ThrowIfNull'", Justification = "_")]
-	async Task<FilePublicPortable?> IFileContract.PublicUploadAsync(FileUploadPublicParams input, CancellationToken cancellationToken) {
-		ArgumentNullException.ThrowIfNull(input.OwnerGlobalID);
-
-		var fileEntity = await this.UploadFile(input.OwnerGlobalID, input.GlobalID, input.PatternKey, input.EntityGlobalID, input.File, () => this.GetByGlobalIdAndOwnerIdAsync(input.GlobalID!.Value, input.OwnerGlobalID!.Value, cancellationToken), cancellationToken);
-
-		return FilePublicPortable.Create(fileEntity);
-	}
-
-	private async Task<FileEntity> UploadFile(Guid? ownerGlobalId, Guid? globalId, string patternKey, Guid entityGlobalId, IFormFile file, Func<Task<FileEntity?>> currentFileLoader, CancellationToken cancellationToken) {
+	async Task<FileEntity> IFileEntityContract.UploadAsync(Guid? ownerGlobalId, Guid? globalId, string patternKey, Guid entityGlobalId, IFormFile file, Func<Task<FileEntity?>> currentFileLoader, CancellationToken cancellationToken) {
 		var pattern = await patternProvider.GetByKeyAsync(patternKey, cancellationToken) ?? throw new StaticEntityNotFoundException<FilePatternEntity>(x => x.Key, patternKey);
 
 		if (file.Length <= 0) {
@@ -103,7 +87,7 @@ public class FileService(StorageConfig stortageConfig, IAmazonS3 s3, IFilePatter
 		return current;
 	}
 
-	private async Task<FileEntity?> GetByGlobalIdAndOwnerIdAsync(Guid fileGlobalId, Guid ownerGlobalId, CancellationToken cancellationToken = default) {
+	async Task<FileEntity?> IFileEntityContract.GetByGlobalIdAndOwnerIdAsync(Guid fileGlobalId, Guid ownerGlobalId, CancellationToken cancellationToken) {
 		return await session.Query<FileEntity>().Where(x => x.GlobalID == fileGlobalId && x.OwnerGlobalID == ownerGlobalId).SingleOrDefaultAsync(cancellationToken);
 	}
 

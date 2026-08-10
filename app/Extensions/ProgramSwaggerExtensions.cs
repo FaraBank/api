@@ -9,11 +9,12 @@ using Serilog;
 using Swashbuckle.AspNetCore.Filters;
 using System.Configuration;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using static No1.FaraBank.Api.Controllers.Core.VersionedAudiencedEndpoint;
 
 namespace No1.FaraBank.Api.Extensions;
 
-internal static class ProgramSwaggerExtensions
+internal static partial class ProgramSwaggerExtensions
 {
 	private static readonly string[] OAuth2Scopes = ["openid", "profile", "email"];
 
@@ -49,13 +50,14 @@ internal static class ProgramSwaggerExtensions
 				var version = Versions.FirstOrDefault(v => v.Name == docName);
 
 				if (version.HasValue()) {
-					bool namespaceMatched = @namespace.Contains(version.NamespaceKeyPeriodSurrounded);
-					bool controllerMatched = @controller.EndsWith(version.Audience.ToString());
+					bool namespaceMatched = NamespaceVersionKeyMatch(@namespace, version);
+					var words = SplitPascalRegex().Split(controller);
+					bool controllerMatched = words.Any(x => string.Equals(x, version.Audience.ToString()));
 
 					return namespaceMatched && controllerMatched;
 				} else {
 					// Default. When there is no related version.
-					return !Versions.Any(x => @namespace.Contains(x.NamespaceKeyPeriodSurrounded));
+					return !Versions.Any(v => NamespaceVersionKeyMatch(@namespace, v));
 				}
 			});
 
@@ -126,4 +128,11 @@ internal static class ProgramSwaggerExtensions
 			}
 		});
 	}
+
+	private static bool NamespaceVersionKeyMatch(string @namespace, VersionedAudiencedEndpoint version) {
+		return @namespace.Split('.').Any(namespacePart => string.Equals(namespacePart, $"Version{version.Version}", StringComparison.InvariantCultureIgnoreCase));
+	}
+
+	[GeneratedRegex(@"(?<!^)(?=[A-Z])")]
+	private static partial Regex SplitPascalRegex();
 }

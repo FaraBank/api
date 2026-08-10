@@ -1,7 +1,8 @@
 ﻿using No1.FaraBank.Api.Data.Attributes;
+using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Models.Core;
 
-namespace No1.FaraBank.Api.Models;
+namespace No1.FaraBank.Api.FileVersion;
 
 public class FileVersionEntity : EntityBase
 {

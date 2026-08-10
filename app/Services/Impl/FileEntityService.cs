@@ -4,6 +4,7 @@ using NHibernate.Linq;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Exceptions;
+using No1.FaraBank.Api.FileVersion;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Models.Core;
 using No1.FaraBank.Api.Services.Core;

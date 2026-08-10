@@ -1,4 +1,4 @@
-﻿using No1.FaraBank.Api.Models;
+﻿using No1.FaraBank.Api.FileVersion;
 
 namespace No1.FaraBank.Api.Contracts;
 

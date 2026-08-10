@@ -7,6 +7,7 @@ using No1.Commons.Extensions;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Enums;
+using No1.FaraBank.Api.FileVersion;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Portables;
 using No1.FaraBank.Api.Security;
@@ -262,7 +263,7 @@ public partial class UploadEndpointTests(IntegrationTestFactory factory) : Endpo
 
 		var s3 = factory.Services.GetNeededService<IAmazonS3>();
 		var storageConfig = factory.Services.GetNeededService<StorageConfig>();
-		var fileResponse = await s3.GetObjectAsync(storageConfig.BucketName, result.TheFileVersionGlobalID.ToString());
+		var fileResponse = await s3.GetObjectAsync(storageConfig.BucketName, result.VersionGlobalID.ToString());
 		using var fileReader = new StreamReader(fileResponse.ResponseStream);
 		string fileContent = await fileReader.ReadToEndAsync();
 		Assert.Equal(20_526, fileContent.Length);
@@ -299,7 +300,7 @@ public partial class UploadEndpointTests(IntegrationTestFactory factory) : Endpo
 
 		var s3 = factory.Services.GetNeededService<IAmazonS3>();
 		var storageConfig = factory.Services.GetNeededService<StorageConfig>();
-		var fileResponse = await s3.GetObjectAsync(storageConfig.BucketName, result.TheFileVersionGlobalID.ToString());
+		var fileResponse = await s3.GetObjectAsync(storageConfig.BucketName, result.VersionGlobalID.ToString());
 		using var fileReader = new StreamReader(fileResponse.ResponseStream);
 		string fileContent = await fileReader.ReadToEndAsync();
 		Assert.Equal(6_572, fileContent.Length);

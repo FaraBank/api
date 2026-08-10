@@ -1,4 +1,5 @@
 ﻿using NHibernate.Linq;
+using No1.FaraBank.Api.FileVersion;
 using No1.FaraBank.Api.Models;
 using test.Tests.Protecteds.FilePattern;
 

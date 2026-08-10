@@ -6,7 +6,7 @@ namespace No1.FaraBank.Api.Portables;
 public record FileProtectedPortable(
 	long ID,
 	Guid GlobalID,
-	Guid TheFileVersionGlobalID,
+	Guid VersionGlobalID,
 	string PatternKey,
 	Guid EntityGlobalID,
 	string FileName,

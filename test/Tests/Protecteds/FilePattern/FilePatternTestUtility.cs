@@ -1,6 +1,7 @@
 ﻿using NHibernate;
 using NHibernate.Linq;
 using No1.FaraBank.Api.Enums;
+using No1.FaraBank.Api.FileVersion;
 using No1.FaraBank.Api.Models;
 
 namespace test.Tests.Protecteds.FilePattern;

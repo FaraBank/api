@@ -9,6 +9,7 @@ using No1.Commons.Extensions;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Enums;
+using No1.FaraBank.Api.FileVersion;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Portables;
 using No1.FaraBank.Api.Security;

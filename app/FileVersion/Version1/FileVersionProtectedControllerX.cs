@@ -37,7 +37,10 @@ public class FileVersionProtectedControllerX(StorageConfig storageConfig, IAmazo
 		};
 
 		var url = await s3.GetPreSignedURLAsync(request);
-		url = url.Replace("https://", "http://").Replace(storageConfig.ServiceUrl, storageConfig.PublicUrl);
-		return url;
+		if (url.StartsWith("https://", StringComparison.InvariantCultureIgnoreCase) && storageConfig.PublicUrl.StartsWith("http://", StringComparison.InvariantCultureIgnoreCase)) {
+			url = url.Replace("https://", "http://");
+		}
+
+		return url.Replace(storageConfig.ServiceUrl, storageConfig.PublicUrl);
 	}
 }

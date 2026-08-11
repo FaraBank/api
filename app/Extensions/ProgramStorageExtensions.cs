@@ -1,4 +1,4 @@
-﻿using Amazon.S3;
+using Amazon.S3;
 using Amazon.S3.Model;
 using No1.asp.NET.Commons.Extensions;
 using No1.FaraBank.Api.Config;

@@ -31,6 +31,7 @@ services:
       - Serilog__WriteTo__1__Args__autoRegisterTemplate=true
       - Serilog__WriteTo__1__Args__connection=No1.OpenSearchCommons.OpenSearchClientCertificateHttpConnection, No1.OpenSearchCommons
       - StorageConfig__ServiceUrl=http://fb-sw-s3:8333
+      - StorageConfig__PublicUrl=http://localhost:19994
       - StorageConfig__AccessKey=FILE_S3_KEY
       - StorageConfig__SecretKey=SECRET33
     volumes:
@@ -74,8 +75,24 @@ services:
     environment:
       - AWS_ACCESS_KEY_ID=FILE_S3_KEY
       - AWS_SECRET_ACCESS_KEY=SECRET33
+    expose:
+      - "8333"
+    ports:
+      - "8333:8333"
     depends_on:
       - sw-fl
+
+  s3-proxy:
+    image: nginx:alpine
+    container_name: fb__api__s3_proxy
+    restart: always
+    ports:
+      - "19994:80"
+    volumes:
+      - ./assets/nginx/s3-proxy.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - sw-s3
+
   pgdb:
     image: ghcr.io/farabank/pgxdb:dev
     pull_policy: always

@@ -1,8 +1,10 @@
-﻿using Amazon.S3;
+using Amazon.S3;
 using Amazon.S3.Model;
 using Microsoft.AspNetCore.Mvc;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Controllers.Core;
+using No1.FaraBank.Api.Security;
+using No1.FaraBank.Api.Services.Security.Permission;
 
 namespace No1.FaraBank.Api.FileVersion.Version1;
 
@@ -10,7 +12,7 @@ namespace No1.FaraBank.Api.FileVersion.Version1;
 [ApiController]
 public class FileVersionProtectedControllerX(StorageConfig storageConfig, IAmazonS3 s3) : ControllerBase
 {
-	[HttpGet("{key}")]
+	[HttpGet("{key}/Stream")]
 	public async Task<IActionResult> GetFile(string key) {
 		var response = await s3.GetObjectAsync(new GetObjectRequest {
 			BucketName = storageConfig.BucketName,
@@ -22,5 +24,20 @@ public class FileVersionProtectedControllerX(StorageConfig storageConfig, IAmazo
 			response.Headers.ContentType ?? "application/octet-stream",
 			Path.GetFileName(key)
 		);
+	}
+
+	[HttpGet("{key}/Url")]
+	[AuthorizationPermission(Permissions.ProtectedFileVersionRead)]
+	public async Task<string> Download(string key) {
+		var request = new GetPreSignedUrlRequest {
+			BucketName = storageConfig.BucketName,
+			Key = key,
+			Verb = HttpVerb.GET,
+			Expires = DateTime.UtcNow.AddMinutes(5),
+		};
+
+		var url = await s3.GetPreSignedURLAsync(request);
+		url = url.Replace("https://", "http://").Replace(storageConfig.ServiceUrl, storageConfig.PublicUrl);
+		return url;
 	}
 }

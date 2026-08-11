@@ -4,6 +4,7 @@ using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Data.Shared;
+using No1.FaraBank.Api.Exceptions;
 using NodaTime.Extensions;
 
 namespace No1.FaraBank.Api.FileVersion;
@@ -38,17 +39,18 @@ public class FileVersionProtectedService(IFileVersionEntityContract fileVersionP
 		return fileVersionProvider.DeleteByIDs(ids, cancellationToken);
 	}
 
-	async Task<string> IFileVersionProtectedContract.Url(string key, CancellationToken cancellationToken) {
+	async Task<string> IFileVersionProtectedContract.Url(Guid globalId, CancellationToken cancellationToken) {
+		var version = await ((IFileVersionProtectedContract)this).GetByGlobalIdAsync(globalId, cancellationToken) ?? throw new StaticEntityNotFoundException<FileVersionEntity>(globalId);
 		var request = new GetPreSignedUrlRequest {
 			BucketName = storageConfig.BucketName,
-			Key = key,
+			Key = version.GlobalID.ToString(),
 			Verb = HttpVerb.GET,
 			Expires = clock.Now().Plus(storageConfig.DownloadUrlTimeout.ToDuration()).ToDateTimeUtc(),
 		};
 
 		var url = await s3.GetPreSignedURLAsync(request);
 		if (url.StartsWith("https://", StringComparison.InvariantCultureIgnoreCase) && storageConfig.PublicUrl.StartsWith("http://", StringComparison.InvariantCultureIgnoreCase)) {
-			url = url.Replace("https://", "http://");
+			url = url.Replace("https://", "http://", StringComparison.InvariantCultureIgnoreCase);
 		}
 
 		return url.Replace(storageConfig.ServiceUrl, storageConfig.PublicUrl);

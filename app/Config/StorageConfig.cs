@@ -2,6 +2,4 @@
 
 namespace No1.FaraBank.Api.Config;
 
-public record StorageConfig(string ServiceUrl, string PublicUrl, string AccessKey, string SecretKey, string BucketName, TimeSpan DownloadUrlTimeout) : IConfig
-{
-}
+public record StorageConfig(string ServiceUrl, string PublicUrl, string AccessKey, string SecretKey, string BucketName, TimeSpan DownloadUrlTimeout) : IConfig;

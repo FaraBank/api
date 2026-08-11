@@ -18,4 +18,6 @@ public interface IFileVersionProtectedContract : IContract
 	Task<string[]> DeleteByIDs(string[] ids, CancellationToken cancellationToken = default);
 
 	Task<int> DeleteAsync(FileVersionProtectedFilter filter, CancellationToken cancellationToken = default);
+
+	Task<string> Url(string key, CancellationToken cancellationToken = default);
 }

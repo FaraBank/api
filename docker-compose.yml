@@ -32,6 +32,7 @@ services:
       - Serilog__WriteTo__1__Args__connection=No1.OpenSearchCommons.OpenSearchClientCertificateHttpConnection, No1.OpenSearchCommons
       - StorageConfig__ServiceUrl=http://fb-sw-s3:8333
       - StorageConfig__PublicUrl=http://localhost:19994
+      - StorageConfig__DownloadUrlTimeout=00:05:00
       - StorageConfig__AccessKey=FILE_S3_KEY
       - StorageConfig__SecretKey=SECRET33
     volumes:

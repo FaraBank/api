@@ -1,9 +1,14 @@
-﻿using No1.FaraBank.Api.Data.Query;
+﻿using Amazon.S3;
+using Amazon.S3.Model;
+using No1.FaraBank.Api.Config;
+using No1.FaraBank.Api.Contracts;
+using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Data.Shared;
+using NodaTime.Extensions;
 
 namespace No1.FaraBank.Api.FileVersion;
 
-public class FileVersionProtectedService(IFileVersionEntityContract fileVersionProvider, NHibernate.ISession session) : IFileVersionProtectedContract
+public class FileVersionProtectedService(IFileVersionEntityContract fileVersionProvider, NHibernate.ISession session, IClockContract clock, StorageConfig storageConfig, IAmazonS3 s3) : IFileVersionProtectedContract
 {
 	Task<PagedOutput<FileVersionProtectedPortable>> IFileVersionProtectedContract.PagedAsync(FileVersionProtectedFilter filter, PagedInput sortPagination, CancellationToken cancellationToken) {
 		return filter.PagedResultAsync<FileVersionEntity, FileVersionProtectedPortable>(session, sortPagination, FileVersionProtectedPortable.Create, cancellationToken);
@@ -31,5 +36,21 @@ public class FileVersionProtectedService(IFileVersionEntityContract fileVersionP
 
 	Task<string[]> IFileVersionProtectedContract.DeleteByIDs(string[] ids, CancellationToken cancellationToken) {
 		return fileVersionProvider.DeleteByIDs(ids, cancellationToken);
+	}
+
+	async Task<string> IFileVersionProtectedContract.Url(string key, CancellationToken cancellationToken) {
+		var request = new GetPreSignedUrlRequest {
+			BucketName = storageConfig.BucketName,
+			Key = key,
+			Verb = HttpVerb.GET,
+			Expires = clock.Now().Plus(storageConfig.DownloadUrlTimeout.ToDuration()).ToDateTimeUtc(),
+		};
+
+		var url = await s3.GetPreSignedURLAsync(request);
+		if (url.StartsWith("https://", StringComparison.InvariantCultureIgnoreCase) && storageConfig.PublicUrl.StartsWith("http://", StringComparison.InvariantCultureIgnoreCase)) {
+			url = url.Replace("https://", "http://");
+		}
+
+		return url.Replace(storageConfig.ServiceUrl, storageConfig.PublicUrl);
 	}
 }

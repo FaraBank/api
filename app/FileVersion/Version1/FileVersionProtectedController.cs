@@ -45,4 +45,10 @@ public class FileVersionProtectedController(IFileVersionProtectedContract versio
 	public async Task<string[]> DeleteMany([FromQuery] string[] ids, CancellationToken cancellationToken = default) {
 		return await versionProvider.DeleteByIDs(ids, cancellationToken);
 	}
+
+	[HttpGet("{key}/Url")]
+	[AuthorizationPermission(Permissions.ProtectedFileVersionRead)]
+	public async Task<string> Link(string key) {
+		return await versionProvider.Url(key);
+	}
 }

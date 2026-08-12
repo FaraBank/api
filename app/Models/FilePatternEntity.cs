@@ -11,7 +11,7 @@ public class FilePatternEntity : EntityBase
 	[UniqueIndexAttribute]
 	public virtual string Key { get; set; } = string.Empty;
 
-	public virtual Type EntityType { get; set; } = null!;
+	public virtual string EntityType { get; set; } = null!;
 
 	public virtual string PropertyName { get; set; } = string.Empty;
 

@@ -2,7 +2,7 @@
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Models.Core;
 
-namespace No1.FaraBank.Api.FileVersion;
+namespace No1.FaraBank.Api.Modules.FileVersion;
 
 public class FileVersionEntity : EntityBase
 {

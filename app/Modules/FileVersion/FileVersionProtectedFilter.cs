@@ -1,7 +1,7 @@
 ﻿using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Models;
 
-namespace No1.FaraBank.Api.FileVersion;
+namespace No1.FaraBank.Api.Modules.FileVersion;
 
 public class FileVersionProtectedFilter : EntityFilterBase
 {

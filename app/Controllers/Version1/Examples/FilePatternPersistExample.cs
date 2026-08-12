@@ -1,5 +1,5 @@
 ﻿using No1.FaraBank.Api.Enums;
-using No1.FaraBank.Api.Models;
+using No1.FaraBank.Api.Modules.BankEnterprise;
 using No1.FaraBank.Api.Portables;
 using Swashbuckle.AspNetCore.Filters;
 

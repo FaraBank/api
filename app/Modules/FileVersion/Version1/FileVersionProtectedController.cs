@@ -4,7 +4,7 @@ using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Security;
 using No1.FaraBank.Api.Services.Security.Permission;
 
-namespace No1.FaraBank.Api.FileVersion.Version1;
+namespace No1.FaraBank.Api.Modules.FileVersion.Version1;
 
 [Route($"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/FileVersions")]
 [ApiController]

@@ -28,7 +28,7 @@ public class FilePatternEntityService(ISessionFactory sessionFactory, NHibernate
 			? (await this.GetByGlobalIdAsync(input.GlobalID.Value, x => x, cancellationToken)) ?? throw new StaticEntityNotFoundException<FilePatternEntity>(input.GlobalID.Value)
 			: new FilePatternEntity();
 
-		pattern.EntityType = entityType;
+		pattern.EntityType = entityType.Name;
 		pattern.Extensions = input.Extensions;
 		pattern.Key = key;
 		pattern.PropertyName = input.PropertyName;

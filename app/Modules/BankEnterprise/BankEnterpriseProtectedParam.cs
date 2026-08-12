@@ -1,3 +1,3 @@
-﻿namespace No1.FaraBank.Api.Portables;
+﻿namespace No1.FaraBank.Api.Modules.BankEnterprise;
 
 public record BankEnterpriseProtectedParam(Guid? GlobalID, string Name);

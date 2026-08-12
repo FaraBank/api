@@ -1,8 +1,7 @@
-﻿using NHibernate;
-using NHibernate.Linq;
+﻿using NHibernate.Linq;
 using No1.FaraBank.Api.Enums;
-using No1.FaraBank.Api.FileVersion;
 using No1.FaraBank.Api.Models;
+using No1.FaraBank.Api.Modules.BankEnterprise;
 
 namespace test.Tests.Protecteds.FilePattern;
 
@@ -24,16 +23,7 @@ internal static class FilePatternTestUtility
 			return filePattern;
 		}
 
-		await session.SaveOrUpdateAsync(Out(new FilePatternEntity() { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType, Extensions = Extensions, Key = key, PropertyName = propertyName, DownloadMode = UploadedFileDownloadMode.DirectLink }, out var fp));
+		await session.SaveOrUpdateAsync(Out(new FilePatternEntity() { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType.Name, Extensions = Extensions, Key = key, PropertyName = propertyName, DownloadMode = UploadedFileDownloadMode.DirectLink }, out var fp));
 		return fp;
-	}
-
-	internal static async Task DeleteAsync(ISession session) {
-		await session.DeleteAsync($"from {nameof(FileVersionEntity)}");
-		await session.FlushAsync();
-		await session.DeleteAsync($"from {nameof(FileEntity)}");
-		await session.FlushAsync();
-		await session.DeleteAsync($"from {nameof(FilePatternEntity)}");
-		await session.FlushAsync();
 	}
 }

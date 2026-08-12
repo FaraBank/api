@@ -30,16 +30,8 @@ public class FileProtectedService(IFileEntityContract fileService, NHibernate.IS
 	}
 
 	async Task<FileProtectedPortable?> IFileProtectedContract.ProtectedUploadAsync(FileUploadProtectedParam input, CancellationToken cancellationToken) {
-		var fileEntity = await fileService.UploadAsync(null, input.GlobalID, input.PatternKey, input.EntityGlobalID, input.File, CurrentFile, cancellationToken);
+		var fileEntity = await fileService.UploadAsync(null, input.GlobalID, input.PatternKey, input.EntityGlobalID, input.File, cancellationToken);
 
 		return FileProtectedPortable.Create(fileEntity);
-	}
-
-	private async Task<FileEntity?> CurrentFile(Guid? globalId, Guid? ownerGlobalId, Guid entityGloabalId, FilePatternEntity pattern) {
-		var filter = new FileProtectedFilter() {
-			GlobalID = globalId.HasValue ? new ComparableFilter<Guid>(globalId.Value) : null,
-		};
-
-		return await filter.UniqueResultAsync<FileEntity>(session);
 	}
 }

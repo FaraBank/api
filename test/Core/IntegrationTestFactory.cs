@@ -90,8 +90,10 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.HealthUrl)}", $"{kcUrl}/health/ready");
 
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.ServiceUrl)}", $"http://localhost:{this.swContainer.GetMappedPublicPort(8333)}");
+		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.PublicUrl)}", $"http://localhost:{this.swContainer.GetMappedPublicPort(8333)}");
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.AccessKey)}", "FILE_S3_KEY");
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.SecretKey)}", "SECRET33");
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.BucketName)}", "uploads");
+		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.DownloadUrlTimeout)}", "00:05:00");
 	}
 }

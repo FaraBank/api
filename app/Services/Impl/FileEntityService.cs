@@ -1,12 +1,16 @@
 ﻿using Amazon.S3;
 using Amazon.S3.Model;
 using NHibernate.Linq;
+using No1.Commons.Exceptions;
+using No1.Commons.Utility;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
+using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Exceptions;
-using No1.FaraBank.Api.FileVersion;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Models.Core;
+using No1.FaraBank.Api.Modules.FileVersion;
+using No1.FaraBank.Api.Portables;
 using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Services.Impl;
@@ -19,7 +23,6 @@ public class FileEntityService(StorageConfig stortageConfig, IAmazonS3 s3, IFile
 		string patternKey,
 		Guid entityGlobalId,
 		IFormFile file,
-		Func<Guid?, Guid?, Guid, FilePatternEntity, Task<FileEntity?>> currentFileLoader,
 		CancellationToken cancellationToken
 	) {
 		var pattern = await patternProvider.GetByKeyAsync(patternKey, cancellationToken) ?? throw new StaticEntityNotFoundException<FilePatternEntity>(x => x.Key, patternKey);
@@ -41,28 +44,44 @@ public class FileEntityService(StorageConfig stortageConfig, IAmazonS3 s3, IFile
 			throw new UnsupportedFileException(extension, pattern.Extensions);
 		}
 
-		var entity = await session.CreateCriteria(pattern.EntityType).Add(NHibernate.Criterion.Restrictions.Eq(nameof(EntityBase.GlobalID), entityGlobalId)).UniqueResultAsync(cancellationToken)
-		?? throw new DynamicEntityNotFoundException(pattern.EntityType, entityGlobalId);
+		var entityType = NullExpressionException.Valuable(TypeUtility.ResolveType(pattern.EntityType));
+
+		var entity = await session.CreateCriteria(entityType).Add(NHibernate.Criterion.Restrictions.Eq(nameof(EntityBase.GlobalID), entityGlobalId)).UniqueResultAsync(cancellationToken)
+		?? throw new DynamicEntityNotFoundException(entityType, entityGlobalId);
 
 		if (ownerGlobalId.HasValue) {
 			if (entity is not IOwnedEntity ownedEntity) {
-				throw new OwnableEntityNeededException(ownerGlobalId.Value, pattern.EntityType);
+				throw new OwnableEntityNeededException(ownerGlobalId.Value, entityType);
 			}
 
 			if (ownedEntity.OwnerGlobalID != ownerGlobalId) {
-				throw new UnmatchedOwnerException(ownerGlobalId.Value, ownedEntity);
+				throw new UnmatchedEntityOwnerException(ownerGlobalId.Value, ownedEntity);
 			}
 		} else if (entity is IOwnedEntity) {
-			throw new UnownableEntityNeededException(pattern.EntityType);
+			throw new UnownableEntityNeededException(entityType);
 		}
 
-		if (await this.CurrentUploadedFileID(pattern, entityGlobalId, cancellationToken) is FileEntity currentFile && currentFile.GlobalID != globalId) {
-			throw new FileAlreadyUploadedException(pattern, entityGlobalId, currentFile.GlobalID);
+		var current = await this.CurrentUploadedFileID(pattern, entityGlobalId, cancellationToken);
+		if (current.HasValue()) {
+			if (ownerGlobalId.HasValue && current.OwnerGlobalID != ownerGlobalId.Value) {
+				throw new UnmatchedFileOwnerException(current.GlobalID, current.OwnerGlobalID, ownerGlobalId.Value);
+			}
+		} else {
+			var filter = new FileProtectedFilter() {
+				GlobalID = globalId.HasValue ? new ComparableFilter<Guid>(globalId.Value) : null,
+				OwnerGlobalID = ownerGlobalId.HasValue ? new ComparableFilter<Guid>(ownerGlobalId.Value) : null,
+				EntityGlobalID = new ComparableFilter<Guid>(entityGlobalId),
+				Pattern = new EntityFilter<FilePatternEntity>(pattern),
+			};
+
+			current = await filter.UniqueResultAsync<FileEntity>(session, cancellationToken: cancellationToken);
 		}
 
-		var current = globalId.HasValue
-			? (await currentFileLoader(globalId, ownerGlobalId, entityGlobalId, pattern)) ?? throw new StaticEntityNotFoundException<FileEntity>(globalId.Value)
-			: new FileEntity() { Created = clock.Now(), EntityGlobalID = entityGlobalId, OwnerGlobalID = ownerGlobalId, Pattern = pattern, };
+		if (globalId.HasValue && entity == null) {
+			throw new StaticEntityNotFoundException<FileEntity>(globalId.Value);
+		}
+
+		current ??= new FileEntity() { Created = clock.Now(), EntityGlobalID = entityGlobalId, OwnerGlobalID = ownerGlobalId, Pattern = pattern, };
 
 		current.DownloadsCount = 0;
 		current.FileName = Path.GetFileName(file.FileName);
@@ -80,8 +99,11 @@ public class FileEntityService(StorageConfig stortageConfig, IAmazonS3 s3, IFile
 		current.VersionGlobalID = version.GlobalID;
 		current.Versions.Add(version);
 
+		NullExpressionException.Valuable(entityType.GetProperty(pattern.PropertyName)).SetValue(entity, current);
+
 		await session.SaveOrUpdateAsync(current, cancellationToken);
 		await session.SaveOrUpdateAsync(version, cancellationToken);
+		await session.UpdateAsync(entity, cancellationToken);
 
 		await using var uploadedFileStream = file.OpenReadStream();
 

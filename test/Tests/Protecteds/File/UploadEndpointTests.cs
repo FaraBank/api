@@ -7,8 +7,9 @@ using No1.Commons.Extensions;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Enums;
-using No1.FaraBank.Api.FileVersion;
 using No1.FaraBank.Api.Models;
+using No1.FaraBank.Api.Modules.BankEnterprise;
+using No1.FaraBank.Api.Modules.FileVersion;
 using No1.FaraBank.Api.Portables;
 using No1.FaraBank.Api.Security;
 using System.Net;
@@ -30,38 +31,7 @@ public partial class UploadEndpointTests(IntegrationTestFactory factory) : Endpo
 	private const string Extensions = "jpg|jpeg|png|gif|webp|svg|bmp|tiff|tif|ico|avif|heic|svg";
 
 	public async Task InitializeAsync() {
-		this.Session.Clear();
-		if ((await Session.Query<FileVersionPropertyEntity>().ToListAsync()) is { Count: > 0 } properties) {
-			foreach (var item in properties) {
-				await Session.DeleteAsync(item);
-			}
-		}
-
-		await this.Session.FlushAsync();
-
-		if ((await Session.Query<FileVersionEntity>().ToListAsync()) is { Count: > 0 } versions) {
-			foreach (var item in versions) {
-				await Session.DeleteAsync(item);
-			}
-		}
-
-		await this.Session.FlushAsync();
-
-		if ((await Session.Query<FileEntity>().ToListAsync()) is { Count: > 0 } files) {
-			foreach (var item in files) {
-				await Session.DeleteAsync(item);
-			}
-		}
-
-		await this.Session.FlushAsync();
-
-		if ((await Session.Query<FilePatternEntity>().ToListAsync()) is { Count: > 0 } patterns) {
-			foreach (var item in patterns) {
-				await Session.DeleteAsync(item);
-			}
-		}
-
-		await this.Session.FlushAsync();
+		await TestUtility.ResetAsync(Session);
 	}
 
 	public Task DisposeAsync() {
@@ -307,7 +277,7 @@ public partial class UploadEndpointTests(IntegrationTestFactory factory) : Endpo
 	}
 
 	[Fact]
-	public async Task WhenEntityAlreadyHasFileThenReturnBadRequest() {
+	public async Task WhenEntityAlreadyHasFileUpdateEntity() {
 		// Arrange
 		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
@@ -327,13 +297,12 @@ public partial class UploadEndpointTests(IntegrationTestFactory factory) : Endpo
 		// Act
 		var response = await client.SendAsync(actRequest);
 		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.JsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		var result = Deserialize<FileProtectedPortable>(response, body);
 
 		// Assert
 		Assert.NotNull(result);
-		Assert.True(response.StatusCode == HttpStatusCode.BadRequest, body);
-		Assert.Equal("FileAlreadyUploadedException", result.Extensions["exceptionType"]?.ToString());
-		Assert.Equal($"Currently there is a file for pattern {filePattern.Key} for entity {bankEnterprise.GlobalID} with file id {uploaded.GlobalID}", result.Extensions["exceptionMessage"]?.ToString());
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
+		Assert.Equal(uploaded.GlobalID, result.GlobalID);
 	}
 
 	[Fact]
@@ -429,7 +398,7 @@ public partial class UploadEndpointTests(IntegrationTestFactory factory) : Endpo
 			return filePattern;
 		}
 
-		await this.Session.SaveOrUpdateAsync(Out(new FilePatternEntity() { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType, Extensions = Extensions, Key = key, PropertyName = propertyName, DownloadMode = UploadedFileDownloadMode.DirectLink }, out var fp));
+		await this.Session.SaveOrUpdateAsync(Out(new FilePatternEntity() { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType.Name, Extensions = Extensions, Key = key, PropertyName = propertyName, DownloadMode = UploadedFileDownloadMode.DirectLink }, out var fp));
 		return fp;
 	}
 

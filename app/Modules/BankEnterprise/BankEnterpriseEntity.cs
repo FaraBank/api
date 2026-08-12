@@ -1,6 +1,7 @@
-﻿using No1.FaraBank.Api.Models.Core;
+﻿using No1.FaraBank.Api.Models;
+using No1.FaraBank.Api.Models.Core;
 
-namespace No1.FaraBank.Api.Models;
+namespace No1.FaraBank.Api.Modules.BankEnterprise;
 
 public class BankEnterpriseEntity : EntityBase
 {

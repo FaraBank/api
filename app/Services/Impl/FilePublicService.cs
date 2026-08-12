@@ -1,5 +1,4 @@
 ﻿using No1.FaraBank.Api.Contracts;
-using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Portables;
 using No1.FaraBank.Api.Services.Core;
@@ -18,21 +17,9 @@ public class FilePublicService(IFileEntityContract fileService, NHibernate.ISess
 			input.PatternKey,
 			input.EntityGlobalID,
 			input.File,
-			CurrentLoader,
 			cancellationToken
 		);
 
 		return FilePublicPortable.Create(fileEntity);
-	}
-
-	private async Task<FileEntity?> CurrentLoader(Guid? globalId, Guid? ownerGlobalId, Guid entityGloabalId, FilePatternEntity pattern) {
-		var filter = new FileProtectedFilter() {
-			GlobalID = globalId.HasValue ? new ComparableFilter<Guid>(globalId.Value) : null,
-			OwnerGlobalID = ownerGlobalId.HasValue ? new ComparableFilter<Guid>(ownerGlobalId.Value) : null,
-			EntityGlobalID = new ComparableFilter<Guid>(entityGloabalId),
-			Pattern = new EntityFilter<FilePatternEntity>(pattern),
-		};
-
-		return await filter.UniqueResultAsync<FileEntity>(session);
 	}
 }

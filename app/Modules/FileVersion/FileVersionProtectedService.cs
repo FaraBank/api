@@ -7,7 +7,7 @@ using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Exceptions;
 using NodaTime.Extensions;
 
-namespace No1.FaraBank.Api.FileVersion;
+namespace No1.FaraBank.Api.Modules.FileVersion;
 
 public class FileVersionProtectedService(IFileVersionEntityContract fileVersionProvider, NHibernate.ISession session, IClockContract clock, StorageConfig storageConfig, IAmazonS3 s3) : IFileVersionProtectedContract
 {

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Enums;
 using No1.FaraBank.Api.Models;
+using No1.FaraBank.Api.Modules.BankEnterprise;
 using No1.FaraBank.Api.Portables;
 using No1.FaraBank.Api.Security;
 using System.Net;
@@ -21,7 +22,7 @@ public class PersistEndpointTests(IntegrationTestFactory factory) : EndpointTest
 
 	public async Task InitializeAsync() {
 		this.Session.Clear();
-		await FilePatternTestUtility.DeleteAsync(Session);
+		await TestUtility.ResetAsync(Session);
 	}
 
 	public Task DisposeAsync() {
@@ -180,7 +181,7 @@ public class PersistEndpointTests(IntegrationTestFactory factory) : EndpointTest
 		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.DirectLink, "BankEnterpriseEntity", "Logo", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
-		var current = new FilePatternEntity() { EntityType = typeof(BankEnterpriseEntity), PropertyName = nameof(BankEnterpriseEntity.Logo), Key = "BankEnterpriseEntity.Logo", DownloadMode = UploadedFileDownloadMode.Proxy };
+		var current = new FilePatternEntity() { EntityType = typeof(BankEnterpriseEntity).Name, PropertyName = nameof(BankEnterpriseEntity.Logo), Key = "BankEnterpriseEntity.Logo", DownloadMode = UploadedFileDownloadMode.Proxy };
 		await this.Session.SaveAsync(current);
 		await this.Session.FlushAsync();
 

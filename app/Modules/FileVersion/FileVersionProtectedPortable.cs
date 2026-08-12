@@ -1,6 +1,6 @@
 ﻿using No1.FaraBank.Api.Portables;
 
-namespace No1.FaraBank.Api.FileVersion;
+namespace No1.FaraBank.Api.Modules.FileVersion;
 
 public record FileVersionProtectedPortable(
 	long ID,

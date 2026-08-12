@@ -19,7 +19,7 @@ public class PagedEndpointTests(IntegrationTestFactory factory) : EndpointTestBa
 
 	public async Task InitializeAsync() {
 		this.Session.Clear();
-		await FilePatternTestUtility.DeleteAsync(Session);
+		await TestUtility.ResetAsync(Session);
 	}
 
 	public Task DisposeAsync() {

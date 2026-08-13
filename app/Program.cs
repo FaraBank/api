@@ -8,7 +8,6 @@ using No1.FaraBank.Api.Exceptions.Core;
 using No1.FaraBank.Api.Extensions;
 using No1.FaraBank.Api.LocalOnly;
 using No1.FaraBank.Api.Logging;
-using No1.FaraBank.Api.Services.Client;
 using No1.FaraBank.Api.Services.Security.Scope;
 using No1.OpenSearchCommons;
 using OpenTelemetry.Trace;
@@ -17,6 +16,7 @@ using System.ComponentModel;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using ClientVersionCheckFilter = No1.FaraBank.Api.Modules.Client.ClientVersionCheckFilter;
 
 namespace No1.FaraBank.Api;
 

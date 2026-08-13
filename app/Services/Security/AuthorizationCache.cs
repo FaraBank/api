@@ -1,5 +1,6 @@
 ﻿using No1.Commons;
-using No1.FaraBank.Api.Contracts.Security;
+using No1.FaraBank.Api.Contracts;
+using No1.FaraBank.Api.Modules.AuthorizationRolePermission;
 using No1.FaraBank.Api.Security;
 
 namespace No1.FaraBank.Api.Services.Security;

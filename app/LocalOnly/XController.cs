@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using No1.FaraBank.Api.Contracts.Security;
+using No1.FaraBank.Api.Contracts;
 
 namespace No1.FaraBank.Api.LocalOnly;
 

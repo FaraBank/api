@@ -1,4 +1,5 @@
-﻿using No1.FaraBank.Api.Models;
+﻿using NHibernate.Envers.Configuration.Attributes;
+using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Models.Core;
 using No1.FaraBank.Api.Modules.File;
 

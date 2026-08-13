@@ -9,7 +9,7 @@ using NodaTime.Extensions;
 
 namespace No1.FaraBank.Api.Modules.FileVersion;
 
-public class FileVersionProtectedService(IFileVersionCoreContract fileVersionProvider, NHibernate.ISession session, IClockContract clock, StorageConfig storageConfig, IAmazonS3 s3) : IFileVersionProtectedContract
+public class FileVersionProtectedService(IFileVersionCoreContract fileVersionProvider, NHibernate.ISession session) : IFileVersionProtectedContract
 {
 	Task<PagedOutput<FileVersionProtectedPortable>> IFileVersionProtectedContract.PagedAsync(FileVersionProtectedFilter filter, PagedInput sortPagination, CancellationToken cancellationToken) {
 		return filter.PagedResultAsync<FileVersionEntity, FileVersionProtectedPortable>(session, sortPagination, FileVersionProtectedPortable.Create, cancellationToken);
@@ -35,24 +35,11 @@ public class FileVersionProtectedService(IFileVersionCoreContract fileVersionPro
 		return fileVersionProvider.DeleteAsync(filter, cancellationToken);
 	}
 
-	Task<string[]> IFileVersionProtectedContract.DeleteByIDs(string[] ids, CancellationToken cancellationToken) {
-		return fileVersionProvider.DeleteByIDs(ids, cancellationToken);
+	public Task<string> Url(Guid globalId, CancellationToken cancellationToken = default) {
+		return fileVersionProvider.Url(globalId, true, cancellationToken);
 	}
 
-	async Task<string> IFileVersionProtectedContract.Url(Guid globalId, CancellationToken cancellationToken) {
-		var version = await ((IFileVersionProtectedContract)this).GetByGlobalIdAsync(globalId, cancellationToken) ?? throw new StaticEntityNotFoundException<FileVersionEntity>(globalId);
-		var request = new GetPreSignedUrlRequest {
-			BucketName = storageConfig.BucketName,
-			Key = version.GlobalID.ToString(),
-			Verb = HttpVerb.GET,
-			Expires = clock.Now().Plus(storageConfig.DownloadUrlTimeout.ToDuration()).ToDateTimeUtc(),
-		};
-
-		var url = await s3.GetPreSignedURLAsync(request);
-		if (url.StartsWith("https://", StringComparison.InvariantCultureIgnoreCase) && storageConfig.PublicUrl.StartsWith("http://", StringComparison.InvariantCultureIgnoreCase)) {
-			url = url.Replace("https://", "http://", StringComparison.InvariantCultureIgnoreCase);
-		}
-
-		return url.Replace(storageConfig.ServiceUrl, storageConfig.PublicUrl);
+	Task<string[]> IFileVersionProtectedContract.DeleteByIDs(string[] ids, CancellationToken cancellationToken) {
+		return fileVersionProvider.DeleteByIDs(ids, cancellationToken);
 	}
 }

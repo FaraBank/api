@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using No1.FaraBank.Api.Contracts.Security;
+using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Security.Requirements;
 using No1.FaraBank.Api.Services.Security.Permission;
 using System.Collections.Concurrent;

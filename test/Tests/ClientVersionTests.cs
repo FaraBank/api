@@ -5,17 +5,16 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NHibernate;
 using No1.FaraBank.Api.Config;
-using No1.FaraBank.Api.Contracts.Client;
 using No1.FaraBank.Api.LocalOnly;
 using No1.FaraBank.Api.Modules.Client;
 using No1.FaraBank.Api.Modules.ClientVersion;
 using No1.FaraBank.Api.Modules.EndpointsVersionClient;
-using No1.FaraBank.Api.Services.Client;
 using No1.SerilogTestSink;
 using NodaTime;
 using System.Net;
 using System.Text.Json;
 using test.Core;
+using ClientVersionCheckFilter = No1.FaraBank.Api.Modules.Client.ClientVersionCheckFilter;
 
 namespace test.Tests;
 

@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using No1.FaraBank.Api.Autofac;
-using No1.FaraBank.Api.Contracts.Security;
+using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Security;
 using No1.FaraBank.Api.Security.Requirements;
 

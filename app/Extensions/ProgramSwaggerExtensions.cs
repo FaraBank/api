@@ -4,7 +4,7 @@ using No1.Commons.Exceptions;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Data.Query;
-using No1.FaraBank.Api.Services.Client;
+using No1.FaraBank.Api.Modules.ClientVersion;
 using Serilog;
 using Swashbuckle.AspNetCore.Filters;
 using System.Configuration;

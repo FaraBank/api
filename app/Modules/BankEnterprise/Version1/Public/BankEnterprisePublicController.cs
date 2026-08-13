@@ -7,7 +7,7 @@ using No1.FaraBank.Api.Services.Security.Permission;
 namespace No1.FaraBank.Api.Modules.BankEnterprise.Version1.Public;
 
 [ApiController]
-[Route($"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/BankEnterprises")]
+[Route($"{VersionedAudiencedEndpoint.Version1Public.Prefix}/BankEnterprises")]
 public class BankEnterprisePublicController(IBankEnterprisePublicContract bankEnterprisePublicProvider) : ControllerBase
 {
 	[HttpGet]

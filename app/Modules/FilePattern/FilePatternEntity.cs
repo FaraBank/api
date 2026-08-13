@@ -5,7 +5,6 @@ using No1.FaraBank.Api.Models.Core;
 
 namespace No1.FaraBank.Api.Modules.FilePattern;
 
-[Audited]
 public class FilePatternEntity : EntityBase
 {
 	[UniqueIndex]

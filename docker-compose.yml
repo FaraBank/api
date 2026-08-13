@@ -19,7 +19,7 @@ services:
       - CorsConfig__Origins__0=http://localhost:5173
       - CorsConfig__Methods__0=*
       - CorsConfig__Headers__0=*
-      - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PG_FB_DML_API_PWD}
+      - NHibernateExtendedConfig__ConnectionString=Server=pgeg;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PG_FB_DML_API_PWD}
       - OAuth2Config__PublicUrl=http://localhost:19999/realms/fb
       - OAuth2Config__PrivateUrl=http://kckc:8080/realms/fb
       - OAuth2Config__HealthUrl=http://kckc:8080/health/ready
@@ -105,6 +105,7 @@ services:
       retries: 5
 
   pgeg:
+    image: ghcr.local/farabank/pgxdb:dev
     build:
       context: ../Services/Postgres/Engine/
       dockerfile: Dockerfile
@@ -127,11 +128,31 @@ services:
       retries: 5
   pgui:
     image: ghcr.io/farabank/pgxui:dev
-    pull_policy: always
     container_name: fb__api__pg_ui
     restart: always
     ports:
       - "19998:80"
+    depends_on:
+      pgdb:
+        condition: service_healthy
+  pgux:
+    image: ghcr.local/farabank/pgxui:dev
+    build:
+      context: ../Services/Postgres/UI/
+      dockerfile: Dockerfile
+      args:
+        PG_MG_VER: ${PG_MG_VER}
+        PG_MG_EMAIL: ${PG_MG_EMAIL}
+        PG_MG_PWD: ${PG_MG_PWD}
+        PG_PG_PWD: ${PG_PG_PWD}
+        PG_FB_OWNER_PWD: ${PG_FB_OWNER_PWD}
+        PG_FB_DDL_FW_PWD: ${PG_FB_DDL_FW_PWD}
+        PG_FB_DML_API_PWD: ${PG_FB_DML_API_PWD}
+        PG_KC_OWNER_PWD: ${PG_KC_OWNER_PWD}
+    container_name: fb__api__pg_ux
+    restart: always
+    ports:
+      - "19993:80"
     depends_on:
       pgdb:
         condition: service_healthy

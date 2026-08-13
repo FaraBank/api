@@ -1,9 +1,11 @@
-﻿using No1.FaraBank.Api.Data.Attributes;
+﻿using NHibernate.Envers.Configuration.Attributes;
+using No1.FaraBank.Api.Data.Attributes;
 using No1.FaraBank.Api.Models.Core;
 using No1.FaraBank.Api.Modules.FileVersion;
 
 namespace No1.FaraBank.Api.Modules.FileVersionProperty;
 
+[Audited(TargetAuditMode = RelationTargetAuditMode.NotAudited)]
 public class FileVersionPropertyEntity : EntityBase
 {
 	[NormalIndex]

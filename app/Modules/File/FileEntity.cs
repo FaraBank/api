@@ -1,4 +1,5 @@
-﻿using No1.FaraBank.Api.Data.Attributes;
+﻿using NHibernate.Envers.Configuration.Attributes;
+using No1.FaraBank.Api.Data.Attributes;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Models.Core;
 using No1.FaraBank.Api.Modules.FilePattern;
@@ -7,11 +8,13 @@ using NodaTime;
 
 namespace No1.FaraBank.Api.Modules.File;
 
+[Audited(TargetAuditMode = RelationTargetAuditMode.NotAudited)]
 public class FileEntity : EntityBase
 {
 	[NormalIndex]
 	public virtual Guid VersionGlobalID { get; set; }
 
+	[TextLengthAttribute(Length = 1024)]
 	public virtual string? VersionPermanentUrl { get; set; }
 
 	[UniqueIndex("Entity")]

@@ -1,6 +1,6 @@
 ﻿using No1.FaraBank.Api.Exceptions.Core;
-using No1.FaraBank.Api.Services.Client;
 using System.Net;
+using ClientVersionCheckFilter = No1.FaraBank.Api.Modules.Client.ClientVersionCheckFilter;
 
 namespace No1.FaraBank.Api.Exceptions.Client;
 

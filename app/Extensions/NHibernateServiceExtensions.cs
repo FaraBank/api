@@ -87,14 +87,7 @@ public static class NHibernateServiceExtensions
 			.AssemblyOf<Program>()
 			.Where(t => t.Name.EndsWith("Entity"))
 			.UseOverridesFromAssemblyOf<Program>()
-			.Conventions.Add<GuidTypeConvention>()
-			.Conventions.Add<TableNameConvention>()
-			.Conventions.Add<SnakeCaseColumnNameConvention>()
-			.Conventions.Add<SnakeCaseForeignKeyConvention>()
-			.Conventions.Add<SnakeCaseIdConvention>()
-			.Conventions.Add<UniqueConvention>()
-			.Conventions.Add<IndexConvention>()
-			.Conventions.Add<NullabilityConvention>()
+			.Conventions.AddFromAssemblyOf<NHibernateExtendedConfig>()
 			.Conventions.EnableNodaTime()
 		;
 		var autoMappingsContainer = m.AutoMappings.Add(autoPersistenceModel);

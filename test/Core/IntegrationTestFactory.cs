@@ -16,9 +16,11 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 {
 	private const bool ReuseContainers = true;
 
+	private const bool DatabaseCheck = true;
+
 	private static readonly INetwork TestContainerNetwork = new NetworkBuilder().WithReuse(ReuseContainers).Build();
 
-	private readonly PostgreSqlContainer dbContainer = new PostgreSqlBuilder("ghcr.io/farabank/pgxdb:dev")
+	private readonly PostgreSqlContainer dbContainer = new PostgreSqlBuilder($"ghcr.{(DatabaseCheck ? "local" : "io")}/farabank/pgxdb:dev")
 		.WithReuse(ReuseContainers)
 		.WithDatabase("testdb")
 		.WithUsername("postgres")
@@ -27,7 +29,9 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		.WithNetworkAliases("pgdb")
 		.WithCommand("-c", "log_statement=all", "-c", "log_destination=stderr", "-c", "logging_collector=off")
 		.WithWaitStrategy(Wait.ForUnixContainer().UntilCommandIsCompleted("pg_isready -U postgres"))
-		.WithImagePullPolicy(PullPolicy.Always)
+#pragma warning disable CS0162 // Unreachable code detected
+		.WithImagePullPolicy(DatabaseCheck ? PullPolicy.Never : PullPolicy.Always)
+#pragma warning restore CS0162 // Unreachable code detected
 		.Build();
 
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("StyleCop.CSharp.ReadabilityRules", "SA1118:Parameter should not span multiple lines", Justification = "<>")]

@@ -39,7 +39,7 @@ internal static class ProgramHealthExtensions
 	}
 
 	private static void Secure(this IEndpointConventionBuilder builder, HealthConfig healthConfig) {
-		if (healthConfig.NeededPermission) {
+		if (healthConfig.NeedsPermission) {
 			builder.RequireAuthorization(new AuthorizationPermissionAttribute(Permissions.ProtectedHealthRead));
 		}
 

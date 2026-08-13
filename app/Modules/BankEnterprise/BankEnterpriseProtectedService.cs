@@ -3,7 +3,7 @@ using No1.FaraBank.Api.Data.Shared;
 
 namespace No1.FaraBank.Api.Modules.BankEnterprise;
 
-public class BankEnterpriseProtectedService(IBankEnterpriseEntityContract bankEnterpriseProvider, NHibernate.ISession session) : IBankEnterpriseProtectedContract
+public class BankEnterpriseProtectedService(IBankEnterpriseCoreContract bankEnterpriseProvider, NHibernate.ISession session) : IBankEnterpriseProtectedContract
 {
 	Task<PagedOutput<BankEnterpriseProtectedPortable>> IBankEnterpriseProtectedContract.PagedAsync(BankEnterpriseProtectedFilter filter, PagedInput sortPagination, CancellationToken cancellationToken) {
 		return filter.PagedResultAsync<BankEnterpriseEntity, BankEnterpriseProtectedPortable>(session, sortPagination, BankEnterpriseProtectedPortable.Create, cancellationToken);

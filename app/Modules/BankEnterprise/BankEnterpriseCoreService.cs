@@ -3,9 +3,9 @@ using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Modules.BankEnterprise;
 
-public class BankEnterpriseService(NHibernate.ISession session) : ModelServiceBase<BankEnterpriseEntity>(session), IBankEnterpriseEntityContract
+public class BankEnterpriseCoreService(NHibernate.ISession session) : ModelServiceBase<BankEnterpriseEntity>(session), IBankEnterpriseCoreContract
 {
-	async Task<BankEnterpriseEntity> IBankEnterpriseEntityContract.PersistAsync(BankEnterpriseProtectedParam input, CancellationToken cancellationToken) {
+	async Task<BankEnterpriseEntity> IBankEnterpriseCoreContract.PersistAsync(BankEnterpriseProtectedParam input, CancellationToken cancellationToken) {
 		var enterprise = input.GlobalID.HasValue
 			? (await GetByGlobalIdAsync(input.GlobalID.Value, x => x, cancellationToken)) ?? throw new StaticEntityNotFoundException<BankEnterpriseEntity>(input.GlobalID.Value)
 			: new BankEnterpriseEntity();

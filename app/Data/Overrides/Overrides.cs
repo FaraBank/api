@@ -1,10 +1,19 @@
 using FluentNHibernate.Automapping;
 using FluentNHibernate.Automapping.Alterations;
 using No1.FaraBank.Api.Models;
-using No1.FaraBank.Api.Models.Client;
-using No1.FaraBank.Api.Models.Security;
+using No1.FaraBank.Api.Modules.AuthorizationRolePermission;
+using No1.FaraBank.Api.Modules.BankAccount;
 using No1.FaraBank.Api.Modules.BankEnterprise;
+using No1.FaraBank.Api.Modules.Client;
+using No1.FaraBank.Api.Modules.ClientPlatform;
+using No1.FaraBank.Api.Modules.ClientVersion;
+using No1.FaraBank.Api.Modules.EndpointsVersionClient;
+using No1.FaraBank.Api.Modules.File;
+using No1.FaraBank.Api.Modules.FilePattern;
 using No1.FaraBank.Api.Modules.FileVersion;
+using No1.FaraBank.Api.Modules.FileVersionProperty;
+using No1.FaraBank.Api.Modules.Platform;
+using No1.FaraBank.Api.Modules.Transaction;
 using No1.FaraBank.Api.Repos.Conventions;
 using No1.NHibernateNodaTime;
 

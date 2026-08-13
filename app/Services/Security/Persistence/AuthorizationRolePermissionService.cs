@@ -1,6 +1,6 @@
 ﻿using NHibernate.Linq;
 using No1.FaraBank.Api.Contracts.Security;
-using No1.FaraBank.Api.Models.Security;
+using No1.FaraBank.Api.Modules.AuthorizationRolePermission;
 using No1.FaraBank.Api.Security;
 using No1.FaraBank.Api.Services.Core;
 

@@ -1,5 +1,5 @@
 ﻿using No1.FaraBank.Api.Models;
-using No1.FaraBank.Api.Portables;
+using No1.FaraBank.Api.Modules.FilePattern;
 
 namespace No1.FaraBank.Api.Contracts;
 

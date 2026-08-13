@@ -1,4 +1,4 @@
-﻿using No1.FaraBank.Api.Models.Client;
+﻿using No1.FaraBank.Api.Modules.Platform;
 
 namespace No1.FaraBank.Api.Contracts.Client;
 

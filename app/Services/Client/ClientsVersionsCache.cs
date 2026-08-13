@@ -1,5 +1,5 @@
 ﻿using No1.FaraBank.Api.Contracts.Client;
-using No1.FaraBank.Api.Portables;
+using No1.FaraBank.Api.Modules.ClientVersion;
 
 namespace No1.FaraBank.Api.Services.Client;
 

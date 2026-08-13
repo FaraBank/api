@@ -1,8 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using NHibernate.Linq;
 using No1.FaraBank.Api.Controllers.Core;
-using No1.FaraBank.Api.Models;
-using No1.FaraBank.Api.Portables;
+using No1.FaraBank.Api.Modules.FilePattern;
 using No1.FaraBank.Api.Security;
 using System.Net;
 using test.Core;

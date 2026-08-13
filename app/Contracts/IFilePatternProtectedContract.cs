@@ -1,6 +1,6 @@
 ﻿using No1.FaraBank.Api.Autofac;
 using No1.FaraBank.Api.Data.Shared;
-using No1.FaraBank.Api.Portables;
+using No1.FaraBank.Api.Modules.FilePattern;
 
 namespace No1.FaraBank.Api.Contracts;
 

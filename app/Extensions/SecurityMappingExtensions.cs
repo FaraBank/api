@@ -1,7 +1,7 @@
 using No1.Commons.Exceptions;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts.Security;
-using No1.FaraBank.Api.Models.Security;
+using No1.FaraBank.Api.Modules.AuthorizationRolePermission;
 using No1.FaraBank.Api.Security;
 using System.Collections.Concurrent;
 using System.Configuration;

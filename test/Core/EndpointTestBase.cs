@@ -3,7 +3,7 @@ using Microsoft.Extensions.Options;
 using NHibernate.Linq;
 using No1.Commons.Extensions;
 using No1.FaraBank.Api.LocalOnly;
-using No1.FaraBank.Api.Models.Security;
+using No1.FaraBank.Api.Modules.AuthorizationRolePermission;
 using No1.FaraBank.Api.Security;
 using System.Net;
 using System.Text.Json;

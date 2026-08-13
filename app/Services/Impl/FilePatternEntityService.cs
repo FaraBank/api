@@ -5,7 +5,8 @@ using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Models;
-using No1.FaraBank.Api.Portables;
+using No1.FaraBank.Api.Modules.File;
+using No1.FaraBank.Api.Modules.FilePattern;
 using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Services.Impl;

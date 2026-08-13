@@ -1,6 +1,6 @@
 ﻿using No1.FaraBank.Api.Enums;
 using No1.FaraBank.Api.Modules.BankEnterprise;
-using No1.FaraBank.Api.Portables;
+using No1.FaraBank.Api.Modules.FilePattern;
 using Swashbuckle.AspNetCore.Filters;
 
 namespace No1.FaraBank.Api.Controllers.Version1.Examples;

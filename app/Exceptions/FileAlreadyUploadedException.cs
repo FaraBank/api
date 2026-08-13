@@ -1,5 +1,6 @@
 ﻿using No1.FaraBank.Api.Exceptions.Core;
 using No1.FaraBank.Api.Models;
+using No1.FaraBank.Api.Modules.FilePattern;
 using System.Net;
 
 namespace No1.FaraBank.Api.Exceptions;

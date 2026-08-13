@@ -1,4 +1,6 @@
-﻿using No1.FaraBank.Api.Models.Client;
+﻿using No1.FaraBank.Api.Modules.Client;
+using No1.FaraBank.Api.Modules.ClientVersion;
+using No1.FaraBank.Api.Modules.EndpointsVersionClient;
 
 namespace test.Core;
 

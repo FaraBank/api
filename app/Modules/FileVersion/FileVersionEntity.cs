@@ -1,6 +1,8 @@
 ﻿using No1.FaraBank.Api.Data.Attributes;
 using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Models.Core;
+using No1.FaraBank.Api.Modules.File;
+using No1.FaraBank.Api.Modules.FileVersionProperty;
 
 namespace No1.FaraBank.Api.Modules.FileVersion;
 

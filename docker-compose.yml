@@ -137,6 +137,8 @@ services:
         condition: service_healthy
   pgux:
     image: ghcr.local/farabank/pgxui:dev
+    profiles:
+      - build
     build:
       context: ../Services/Postgres/UI/
       dockerfile: Dockerfile

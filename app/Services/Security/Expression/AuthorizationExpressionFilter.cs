@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 
 namespace No1.FaraBank.Api.Services.Security.Expression;
 
-public sealed partial class AuthorizationExpressionFilter(IServiceProvider serviceProvider, ILogger<AuthorizationExpressionFilter> logger) : IAsyncActionFilter
+public sealed partial class AuthorizationExpressionFilter(IAuthorizationExpressionEvaluatorContract authorizationExpressionEvaluator, ILogger<AuthorizationExpressionFilter> logger) : IAsyncActionFilter
 {
 	public async Task OnActionExecutionAsync(
 		ActionExecutingContext context,
@@ -34,35 +34,21 @@ public sealed partial class AuthorizationExpressionFilter(IServiceProvider servi
 			return;
 		}
 
-		var user = LoggedInUserService.ExtractUser(context.HttpContext.User);
-
 		var methodParams = methodInfo.GetParameters();
-		AuthorizationExpressionExecuter.Execute(
-			logger,
+		var allowed = authorizationExpressionEvaluator.Evaluate(
 			attribute.Expression,
-			context.ActionArguments.Keys.ToList(),
-			methodParams,
-			user,
 			context.ActionArguments,
-			serviceProvider
-			);
+			methodParams
+		);
 
-		string cacheKey = $"{methodInfo.DeclaringType?.FullName}.{methodInfo.Name}({string.Join(",", methodInfo.GetParameters().Select(x => x.ParameterType.Name + " " + x.Name))}";
-		var argKeys = context.ActionArguments.Keys.ToList();
-		var compiled = AuthorizationExpressionExecuter.Cache.GetOrAdd(cacheKey, TryThrow(() => Compile(attribute.Expression, methodInfo, argKeys, user), x => LogEvaluationFailed(attribute.Expression, x)));
-
-		try {
-			var allowed = ((bool?)Invoke(compiled, context, user)) ?? false;
-
-			if (!allowed) {
-				context.Result = new ForbidResult();
-				return;
-			}
-		} catch (Exception ex) {
-			LogEvaluationFailed(attribute.Expression, ex);
-			throw new InvalidOperationException($"Failed to evaluate authorization expression '{attribute.Expression}'.", ex);
+		if (!allowed) {
+			context.Result = new ForbidResult();
+			return;
 		}
 
 		await next();
 	}
+
+	[LoggerMessage(Level = LogLevel.Information, Message = $"Start filter {nameof(AuthorizationExpressionFilter)} for url {{url}}")]
+	private partial void LogStartExecuting(string url);
 }

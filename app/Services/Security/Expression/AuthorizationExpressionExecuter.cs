@@ -1,45 +1,66 @@
 using DynamicExpresso;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using No1.Commons.Exceptions;
 using No1.Commons.Utility;
-using No1.FaraBank.Api.Shared;
+using No1.FaraBank.Api.Contracts;
 using System.Collections.Concurrent;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
 namespace No1.FaraBank.Api.Services.Security.Expression;
 
-public static partial class AuthorizationExpressionExecuter
+public partial class AuthorizationExpressionEvaluatorService(
+	IServiceProvider serviceProvider,
+	ILogger<AuthorizationExpressionEvaluatorService> logger,
+	ILoggedInUserContract loggedInUserContract
+) : IAuthorizationExpressionEvaluatorContract
 {
-	private static readonly ConcurrentDictionary<string, CompiledExpression> Cache = new();
+	private readonly ConcurrentDictionary<string, CompiledExpression> cache = new();
 
-	public static bool Execute(ILogger logger, string expression, List<string> argKeys, ParameterInfo[] methodParams, LoggedInUser user, IDictionary<string, object?> arguments, IServiceProvider serviceProvider) {
+	bool IAuthorizationExpressionEvaluatorContract.Evaluate(
+		string expression,
+		IDictionary<string, object?>? arguments,
+		ParameterInfo[]? methodParams
+	) {
 		string cacheKey = expression.GetHashCode().ToString();
-		var compiled = Cache.GetOrAdd(cacheKey, TryThrow(() => Compile(expression, methodParams, argKeys, user), x => LogEvaluationFailed(logger, expression, x)));
+
+		var user = loggedInUserContract.GetLoggedInUser();
+		if (user == null) {
+			return false;
+		}
+
+		var compiled = cache.GetOrAdd(cacheKey, TryThrow(() => Compile(expression, user, arguments, methodParams), x => LogEvaluationFailed(logger, expression, x)));
 
 		try {
-			return (bool?)Invoke(compiled, arguments, serviceProvider, user) ?? false;
+			return (bool?)Invoke(compiled, user, serviceProvider, arguments) ?? false;
 		} catch (Exception ex) {
 			LogEvaluationFailed(logger, expression, ex);
 			throw new InvalidOperationException($"Failed to evaluate authorization expression '{expression}'.", ex);
 		}
 	}
 
+	[LoggerMessage(LogLevel.Warning, "Authorization expression `{expression}` evaluation failed.")]
+	internal static partial void LogEvaluationFailed(ILogger logger, string expression, Exception exception);
+
 	private static CompiledExpression Compile(
 		string expression,
-		ParameterInfo[] methodParams,
-		List<string> argKeys,
-		object currentUser
+		object currentUser,
+		IDictionary<string, object?>? arguments = null,
+		ParameterInfo[]? methodParams = null
 	) {
 		var interpreter = new Interpreter();
 		var bindings = new List<Binding>();
 		var dynParams = new List<Parameter>();
 
 		// Bind action arguments by their declared types.
-		foreach (var key in argKeys) {
-			var declaredType = methodParams.First(p => p.Name == key).ParameterType;
-			dynParams.Add(new Parameter(key, declaredType));
-			bindings.Add(new Binding(BindingKind.ActionArgument, key, declaredType));
+		if (methodParams.IsUsable() && arguments.IsUsable()) {
+			var argKeys = arguments.Keys.ToArray();
+			foreach (var key in argKeys) {
+				var declaredType = methodParams.First(p => p.Name == key).ParameterType;
+				dynParams.Add(new Parameter(key, declaredType));
+				bindings.Add(new Binding(BindingKind.ActionArgument, key, declaredType));
+			}
 		}
 
 		// Bind "User".
@@ -66,12 +87,17 @@ public static partial class AuthorizationExpressionExecuter
 		return new CompiledExpression(lambda, bindings);
 	}
 
-	private static object? Invoke(CompiledExpression compiled, IDictionary<string, object?> arguments, IServiceProvider serviceProvider, object currentUser) {
+	private static object? Invoke(
+		CompiledExpression compiled,
+		object currentUser,
+		IServiceProvider serviceProvider,
+		IDictionary<string, object?>? arguments
+	) {
 		var args = new object?[compiled.Bindings.Count];
 		for (int i = 0; i < compiled.Bindings.Count; i++) {
 			var binding = compiled.Bindings[i];
 			args[i] = binding.Kind switch {
-				BindingKind.ActionArgument => arguments[binding.Name],
+				BindingKind.ActionArgument => NullExpressionException.Valuable(arguments)[binding.Name],
 				BindingKind.User => currentUser,
 				BindingKind.Service => serviceProvider.GetService(binding.Type) ?? throw new InvalidOperationException($"Could not resolve service '{binding.Name}'"),
 				_ => throw new InvalidOperationException("Unknown binding kind."),
@@ -83,10 +109,4 @@ public static partial class AuthorizationExpressionExecuter
 
 	[GeneratedRegex(@"@([A-Za-z_][A-Za-z0-9_]*)", RegexOptions.Compiled)]
 	private static partial Regex ServiceTokenRegex();
-
-	[LoggerMessage(Level = LogLevel.Information, Message = $"Start filter {nameof(AuthorizationExpressionFilter)} for url {{url}}")]
-	private static partial void LogStartExecuting(ILogger logger, string url);
-
-	[LoggerMessage(LogLevel.Warning, "Authorization expression `{expression}` evaluation failed.")]
-	private static partial void LogEvaluationFailed(ILogger logger, string expression, Exception exception);
 }

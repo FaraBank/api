@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Security;
 using No1.FaraBank.Api.Services.Security.Expression;
@@ -19,8 +20,10 @@ public class FilePublicController(IFilePublicContract fileProvider) : Controller
 		return await fileProvider.PublicUploadAsync(input);
 	}
 
+	[AllowAnonymous]
 	[HttpGet("{globalId:guid}")]
 	public async Task<IActionResult?> Stream([FromRoute] Guid globalId) {
-		return await fileProvider.Stream(globalId);
+		var result = await fileProvider.Stream(globalId);
+		return File(result.FileStream, result.ContentType, null, result.LastModified, result.EntityTag, result.EnableRangeProcessing);
 	}
 }

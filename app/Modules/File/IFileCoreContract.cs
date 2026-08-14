@@ -8,5 +8,5 @@ public interface IFileCoreContract : IModelServiceContract<FileEntity>
 
 	Task<FileEntity?> GetByGlobalIdAndOwnerIdAsync(Guid fileGlobalId, Guid ownerGlobalId, CancellationToken cancellationToken = default);
 
-	Task<FileEntity?> GetByVersionGlobalID(Guid versionGlobalId);
+	Task<FileEntity?> GetByVersionGlobalID(Guid versionGlobalId, CancellationToken cancellationToken = default);
 }

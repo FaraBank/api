@@ -119,7 +119,7 @@ public class AuthorizationTests
 
 		// Assert
 		Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
-		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<AuthorizationExpressionFilter>(nameof(AuthorizationExpressionFilter.LogEvaluationFailed)));
+		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<AuthorizationExpressionEvaluatorService>(nameof(AuthorizationExpressionEvaluatorService.LogEvaluationFailed)));
 	}
 
 	[Fact]

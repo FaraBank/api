@@ -30,20 +30,21 @@ public partial class ClientVersionCheckFilter(
 		await next();
 	}
 
-	[LoggerMessage(LogLevel.Warning, "Unable to detect endpoints version from url {url}")]
-	internal partial void LogPathHasNotVersion(string url);
-
 	[LoggerMessage(LogLevel.Warning, "There is no version in database. Skip checking.")]
 	internal partial void LogNoVersionDefined();
 
-	[LoggerMessage(LogLevel.Warning, "Version checking is disabled by configution `ClientConfig.CheckForVersion: false`.")]
+	[LoggerMessage(LogLevel.Warning, "Unable to detect endpoints version from url {url}")]
+	internal partial void LogPathHasNotVersion(string url);
+
+	[LoggerMessage(LogLevel.Warning, "Version checking is disabled by configuration `ClientConfig.CheckForVersion: false`.")]
 	internal partial void LogDisabledVersionCheck();
 
 	[GeneratedRegex(@"/v(?<version>\d+)/.*")]
 	private static partial Regex VersionPathRegex();
 
 	private void CheckClientVersion(ActionExecutingContext context) {
-		var clientVersionKey = context.HttpContext.Request.Headers[ClientVersionHeaderKey].FirstOrDefault();
+		var clientVersionKey = context.HttpContext.Request.Headers[ClientVersionHeaderKey].FirstOrDefault() ?? context.HttpContext.Request.Query[ClientVersionHeaderKey].FirstOrDefault();
+
 		if (clientVersionKey.IsUseless()) {
 			throw new UnspecifiedClientException();
 		}

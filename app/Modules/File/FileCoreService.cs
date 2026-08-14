@@ -124,6 +124,10 @@ public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageCo
 		return await session.Query<FileEntity>().Where(x => x.GlobalID == fileGlobalId && x.OwnerGlobalID == ownerGlobalId).SingleOrDefaultAsync(cancellationToken);
 	}
 
+	async Task<FileEntity?> IFileCoreContract.GetByVersionGlobalID(Guid versionGlobalId, CancellationToken cancellationToken) {
+		return await session.Query<FileEntity>().Where(x => x.VersionGlobalID == versionGlobalId).SingleOrDefaultAsync(cancellationToken);
+	}
+
 	private async Task<FileEntity> CurrentUploadedFileID(FilePatternEntity pattern, Guid entityGlobalId, CancellationToken cancellationToken = default) {
 		var current = await session.Query<FileEntity>().Where(x => x.Pattern == pattern && x.EntityGlobalID == entityGlobalId).SingleOrDefaultAsync(cancellationToken);
 		return current;

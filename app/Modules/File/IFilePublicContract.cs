@@ -7,5 +7,5 @@ public interface IFilePublicContract : IModelServiceContract<FileEntity>
 {
 	Task<FilePublicPortable?> PublicUploadAsync(FileUploadPublicParams input, CancellationToken cancellationToken = default);
 
-	Task<(string ContentType, Stream Stream)?> Stream(Guid versionGlobalId);
+	Task<StreamFileOutput> Stream(Guid versionGlobalId);
 }

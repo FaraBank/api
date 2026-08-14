@@ -107,11 +107,6 @@
 			<_Parameter2>$(BuildHash)</_Parameter2>
 		</AssemblyAttribute>
 	</ItemGroup>
-	<ItemGroup>
-	  <Folder Include="Controllers\Version1\Examples\" />
-	  <Folder Include="Modules\FilePattern\Version1\" />
-	  <Folder Include="Modules\File\Version1\" />
-	</ItemGroup>
 	<Target Name="SetCommitHash" BeforeTargets="GetAssemblyAttributes">
 		<Exec Command="git -C &quot;$(MSBuildThisFileDirectory)..&quot; rev-parse --short HEAD" ConsoleToMSBuild="true" StandardOutputImportance="Low" IgnoreExitCode="true">
 			<Output TaskParameter="ExitCode" PropertyName="_GitExitCode" />

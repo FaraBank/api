@@ -35,8 +35,12 @@ public class FileVersionProtectedService(IFileVersionCoreContract fileVersionPro
 		return fileVersionProvider.DeleteAsync(filter, cancellationToken);
 	}
 
-	public Task<string> Url(Guid globalId, CancellationToken cancellationToken = default) {
-		return fileVersionProvider.Url(globalId, true, cancellationToken);
+	public Task<string> SignedUrl(Guid globalId, CancellationToken cancellationToken = default) {
+		return fileVersionProvider.SignedUrl(globalId, cancellationToken);
+	}
+
+	public Task<string> PermanentUrl(Guid globalId, CancellationToken cancellationToken = default) {
+		return fileVersionProvider.PermanentUrl(globalId, cancellationToken);
 	}
 
 	Task<string[]> IFileVersionProtectedContract.DeleteByIDs(string[] ids, CancellationToken cancellationToken) {

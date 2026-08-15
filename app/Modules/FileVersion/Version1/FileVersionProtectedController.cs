@@ -46,9 +46,9 @@ public class FileVersionProtectedController(IFileVersionProtectedContract versio
 		return await versionProvider.DeleteByIDs(ids, cancellationToken);
 	}
 
-	[HttpGet("{globalId:guid}/Url")]
+	[HttpGet("{globalId:guid}/SignedUrl")]
 	[AuthorizationPermission(Permissions.ProtectedFileVersionRead)]
-	public async Task<string> UrX([FromRoute] Guid globalId) {
-		return await versionProvider.Url(globalId);
+	public async Task<string> SignedUrl([FromRoute] Guid globalId) {
+		return await versionProvider.SignedUrl(globalId);
 	}
 }

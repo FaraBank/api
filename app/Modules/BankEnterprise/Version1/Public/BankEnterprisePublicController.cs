@@ -11,7 +11,7 @@ namespace No1.FaraBank.Api.Modules.BankEnterprise.Version1.Public;
 public class BankEnterprisePublicController(IBankEnterprisePublicContract bankEnterprisePublicProvider) : ControllerBase
 {
 	[HttpGet]
-	[AuthorizationPermission(Permissions.ProtectedBankEnterpriseRead)]
+	[AuthorizationPermission(Permissions.PublicBankEnterpriseRead)]
 	public async Task<IEnumerable<BankEnterprisePublicPortable>> Get(CancellationToken cancellationToken = default) {
 		return await bankEnterprisePublicProvider.ListAsync(cancellationToken);
 	}

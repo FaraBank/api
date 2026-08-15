@@ -15,24 +15,25 @@ public class FileVersionCoreService(NHibernate.ISession session, IClockContract 
 		return filter.DeleteResultAsync<FileVersionEntity>(session, cancellationToken);
 	}
 
-	async Task<string> IFileVersionCoreContract.Url(Guid globalId, bool permanent, CancellationToken cancellationToken) {
+	async Task<string> IFileVersionCoreContract.SignedUrl(Guid globalId, CancellationToken cancellationToken) {
 		var version = await ((IFileVersionCoreContract)this).GetByGlobalIdAsync(globalId, x => x, cancellationToken) ?? throw new StaticEntityNotFoundException<FileVersionEntity>(globalId);
-		if (permanent) {
-			return $"/v1/Public/Files/{globalId}";
-		} else {
-			var request = new GetPreSignedUrlRequest {
-				BucketName = storageConfig.BucketName,
-				Key = version.GlobalID.ToString(),
-				Verb = HttpVerb.GET,
-				Expires = clock.Now().Plus(storageConfig.DownloadUrlTimeout.ToDuration()).ToDateTimeUtc(),
-			};
+		var request = new GetPreSignedUrlRequest {
+			BucketName = storageConfig.BucketName,
+			Key = version.GlobalID.ToString(),
+			Verb = HttpVerb.GET,
+			Expires = clock.Now().Plus(storageConfig.DownloadUrlTimeout.ToDuration()).ToDateTimeUtc(),
+		};
 
-			var url = await s3.GetPreSignedURLAsync(request);
-			if (url.StartsWith("https://", StringComparison.InvariantCultureIgnoreCase) && storageConfig.PublicUrl.StartsWith("http://", StringComparison.InvariantCultureIgnoreCase)) {
-				url = url.Replace("https://", "http://", StringComparison.InvariantCultureIgnoreCase);
-			}
-
-			return url.Replace(storageConfig.ServiceUrl, storageConfig.PublicUrl);
+		var url = await s3.GetPreSignedURLAsync(request);
+		if (url.StartsWith("https://", StringComparison.InvariantCultureIgnoreCase) && storageConfig.PublicUrl.StartsWith("http://", StringComparison.InvariantCultureIgnoreCase)) {
+			url = url.Replace("https://", "http://", StringComparison.InvariantCultureIgnoreCase);
 		}
+
+		return url.Replace(storageConfig.ServiceUrl, storageConfig.PublicUrl);
+	}
+
+	async Task<string> IFileVersionCoreContract.PermanentUrl(Guid globalId, CancellationToken cancellationToken) {
+		var version = await ((IFileVersionCoreContract)this).GetByGlobalIdAsync(globalId, x => x, cancellationToken) ?? throw new StaticEntityNotFoundException<FileVersionEntity>(globalId);
+		return $"/v1/Public/Files/{version.GlobalID}";
 	}
 }

@@ -1,13 +1,11 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Controllers.Core;
-using No1.FaraBank.Api.Modules.BankAccount;
 using No1.FaraBank.Api.Security;
 using No1.FaraBank.Api.Services.Security.Expression;
 using No1.FaraBank.Api.Services.Security.Permission;
 
-namespace No1.FaraBank.Api.Controllers.Version1.Public;
+namespace No1.FaraBank.Api.Modules.BankAccount.Version1.Public;
 
 [ApiController]
 [Route($"{VersionedAudiencedEndpoint.Version1Public.Prefix}/BankAccounts")]

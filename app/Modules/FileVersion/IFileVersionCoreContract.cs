@@ -6,5 +6,7 @@ public interface IFileVersionCoreContract : IModelServiceContract<FileVersionEnt
 {
 	Task<int> DeleteAsync(FileVersionProtectedFilter filter, CancellationToken cancellationToken = default);
 
-	Task<string> Url(Guid globalId, bool permanent, CancellationToken cancellationToken = default);
+	Task<string> SignedUrl(Guid globalId, CancellationToken cancellationToken = default);
+
+	Task<string> PermanentUrl(Guid globalId, CancellationToken cancellationToken = default);
 }

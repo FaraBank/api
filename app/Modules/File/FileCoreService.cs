@@ -46,7 +46,7 @@ public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageCo
 		var entityType = NullExpressionException.Valuable(TypeUtility.ResolveType(pattern.EntityType));
 
 		var entity = await session.CreateCriteria(entityType).Add(NHibernate.Criterion.Restrictions.Eq(nameof(EntityBase.GlobalID), entityGlobalId)).UniqueResultAsync(cancellationToken)
-		?? throw new DynamicEntityNotFoundException(entityType, entityGlobalId);
+			?? throw new DynamicEntityNotFoundException(entityType, entityGlobalId);
 
 		if (ownerGlobalId.HasValue) {
 			if (entity is not IOwnedEntity ownedEntity) {
@@ -113,7 +113,7 @@ public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageCo
 		);
 
 		if (current.Pattern.AuthorizationExpression.IsUseless()) {
-			current.VersionPermanentUrl = await fileVersionCore.Url(version.GlobalID, true, cancellationToken);
+			current.VersionPermanentUrl = await fileVersionCore.PermanentUrl(version.GlobalID, cancellationToken);
 			await session.SaveOrUpdateAsync(current, cancellationToken);
 		}
 

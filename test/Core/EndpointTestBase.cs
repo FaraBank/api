@@ -47,7 +47,7 @@ public abstract class EndpointTestBase(IntegrationTestFactory factory)
 	}
 
 	protected async Task EnsureRoleHasPermission(HttpClient client, string role, Permissions permission) {
-		_ = await Session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Role == role && x.Permission == permission).FirstOrDefaultAsync() ?? await Session.SaveAsync(new AuthorizationRolePermissionEntity { Role = role, Permission = permission });
+		_ = await Session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Role == role && x.Permission == permission).FirstOrDefaultAsync() ?? await Session.SaveAsync(new AuthorizationRolePermissionEntity { Role = role, Permission = permission, });
 
 		await Session.FlushAsync();
 		await ClearAuthorizationCacheAsync(client);

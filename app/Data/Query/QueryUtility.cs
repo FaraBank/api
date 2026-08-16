@@ -146,16 +146,16 @@ public static class QueryUtility
 		}
 
 		BindingFlags flags =
-							BindingFlags.Public |
-							BindingFlags.Instance |
-							BindingFlags.Static |
-							BindingFlags.IgnoreCase |
-							BindingFlags.FlattenHierarchy;
+			BindingFlags.Public |
+			BindingFlags.Instance |
+			BindingFlags.Static |
+			BindingFlags.IgnoreCase |
+			BindingFlags.FlattenHierarchy;
 
 		PropertyInfo property = typeof(TEntity).GetProperty(parts[0], flags) ?? throw new ParameterException(parts[0], "Sort", "Property not found");
 
 		if (parts[1].IsUsable()) {
-			return Enum.TryParse<SortDirection>(parts[1], true, out SortDirection direction) ? $"{property.Name} {direction}" : throw new ParameterException(parts[1], "Sort", "Direction not found");
+			return Enum.TryParse(parts[1], true, out SortDirection direction) ? $"{property.Name} {direction}" : throw new ParameterException(parts[1], "Sort", "Direction not found");
 		}
 
 		return property.Name;

@@ -26,7 +26,7 @@ internal static class ProgramHealthExtensions
 	internal static void UseHealth(this WebApplication app) {
 		HealthConfig healthConfig = app.Configuration.GetNeededConfig<HealthConfig>();
 		if (healthConfig.Enabled) {
-			app.UseHealthChecks(healthConfig.Url, new HealthCheckOptions { Predicate = _ => true, ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse });
+			app.UseHealthChecks(healthConfig.Url, new HealthCheckOptions { Predicate = _ => true, ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse, });
 			app.MapHealthChecks(healthConfig.Url).Secure(healthConfig);
 		}
 	}

@@ -15,7 +15,7 @@ public class ParameterException<TParam>(TParam input, Expression<Func<TParam, ob
 	private static string GetPropertyPath<T>(Expression<Func<T, object>> expression) {
 		Expression? body = expression.Body;
 
-		if (body is UnaryExpression { NodeType: ExpressionType.Convert } unary) {
+		if (body is UnaryExpression { NodeType: ExpressionType.Convert, } unary) {
 			body = unary.Operand;
 		}
 

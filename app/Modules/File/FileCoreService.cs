@@ -80,7 +80,7 @@ public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageCo
 			throw new StaticEntityNotFoundException<FileEntity>(globalId.Value);
 		}
 
-		current ??= new FileEntity { Created = clock.Now(), EntityGlobalID = entityGlobalId, OwnerGlobalID = ownerGlobalId, Pattern = pattern };
+		current ??= new FileEntity { Created = clock.Now(), EntityGlobalID = entityGlobalId, OwnerGlobalID = ownerGlobalId, Pattern = pattern, };
 
 		current.DownloadsCount = 0;
 		current.FileName = Path.GetFileName(file.FileName);
@@ -108,7 +108,7 @@ public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageCo
 		await using Stream uploadedFileStream = file.OpenReadStream();
 
 		await s3.PutObjectAsync(
-			new PutObjectRequest { BucketName = storageConfig.BucketName, Key = version.GlobalID.ToString(), InputStream = uploadedFileStream, ContentType = file.ContentType },
+			new PutObjectRequest { BucketName = storageConfig.BucketName, Key = version.GlobalID.ToString(), InputStream = uploadedFileStream, ContentType = file.ContentType, },
 			cancellationToken
 		);
 

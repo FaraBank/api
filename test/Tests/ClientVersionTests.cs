@@ -127,7 +127,7 @@ public class ClientVersionTests : IAsyncLifetime
 	public async Task WhenDeprecardClientSpecifiedThenReturnUpgradeResponseHeader() {
 		// Arrange
 		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Warning}");
-		ClientEntity testClient = new() { Name = "Deprecard" };
+		ClientEntity testClient = new() { Name = "Deprecard", };
 		await session.SaveAsync(testClient);
 		ClientVersionEntity testVersion = new() {
 			Client = testClient,
@@ -168,7 +168,7 @@ public class ClientVersionTests : IAsyncLifetime
 	public async Task WhenExpiredClientSpecifiedThenReturnBadRequest() {
 		// Arrange
 		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Warning}");
-		ClientEntity testClient = new() { Name = "Deprecard" };
+		ClientEntity testClient = new() { Name = "Deprecard", };
 		await session.SaveAsync(testClient);
 		ClientVersionEntity testVersion = new() {
 			Client = testClient,

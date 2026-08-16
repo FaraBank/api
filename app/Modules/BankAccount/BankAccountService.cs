@@ -36,7 +36,7 @@ public class BankAccountService(ISession session, IClockContract clock) : ModelS
 			}
 		}
 
-		bankAccount ??= new BankAccountEntity { OwnerGlobalID = ownerId, Created = clock.Now("BankAccountCreate") };
+		bankAccount ??= new BankAccountEntity { OwnerGlobalID = ownerId, Created = clock.Now("BankAccountCreate"), };
 		bankAccount.Currency = input.Currency;
 		bankAccount.Updated = clock.Now("BankAccountUpdate");
 		bankAccount.CustomerID = input.CustomerID;

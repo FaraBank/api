@@ -28,7 +28,7 @@ public static class SecurityMappingExtensions
 		ConcurrentDictionary<(string, string), AuthorizationRolePermissionEntity> rolePermissions = new();
 
 		foreach (KeyValuePair<string, List<string>> permissionEntry in config.PermissionsRoles) {
-			Permissions permission = ParseUtility.ParseAsEnum<Permissions>(permissionEntry.Key) ?? throw new ConfigurationErrorsException($"Unable convert {permissionEntry.Key} to {nameof(Permissions)}.");
+			Permissions permission = permissionEntry.Key.ParseAsEnum<Permissions>() ?? throw new ConfigurationErrorsException($"Unable convert {permissionEntry.Key} to {nameof(Permissions)}.");
 			foreach (string roleEntry in permissionEntry.Value) {
 				_ = rolePermissions.GetOrAdd((roleEntry, permissionEntry.Key), _ => rolePermissionService.EnsureCreatedAsync(roleEntry, permission, cancellationToken).Result);
 			}

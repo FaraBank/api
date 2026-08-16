@@ -13,7 +13,7 @@ internal static class BankEnterpriseTestUtility
 	) {
 		BankEnterpriseEntity? entity = await session.Query<BankEnterpriseEntity>().Where(x => x.Name == name && x.BIC == bic).FirstOrDefaultAsync();
 		if (entity == null) {
-			entity = new BankEnterpriseEntity { Name = name, BIC = bic };
+			entity = new BankEnterpriseEntity { Name = name, BIC = bic, };
 			await session.SaveOrUpdateAsync(entity);
 		}
 

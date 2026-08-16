@@ -13,7 +13,7 @@ public class AuthorizationRolePermissionService(ISession session) : ModelService
 			return current;
 		}
 
-		current = new AuthorizationRolePermissionEntity { Role = role, Permission = permission };
+		current = new AuthorizationRolePermissionEntity { Role = role, Permission = permission, };
 		await session.SaveOrUpdateAsync(current, cancellationToken);
 
 		return current;

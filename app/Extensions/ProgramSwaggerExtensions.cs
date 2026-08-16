@@ -17,7 +17,7 @@ namespace No1.FaraBank.Api.Extensions;
 
 internal static partial class ProgramSwaggerExtensions
 {
-	private static readonly string[] OAuth2Scopes = ["openid", "profile", "email"];
+	private static readonly string[] OAuth2Scopes = ["openid", "profile", "email",];
 
 	internal static void EnableSwagger(this WebApplicationBuilder builder, OAuth2Config authConfig) {
 		Assembly thisAssembly = Assembly.GetExecutingAssembly();

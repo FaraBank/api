@@ -93,7 +93,7 @@ public class DeleteManyEndpointTests(IntegrationTestFactory factory) : EndpointT
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
 		Assert.NotNull(result);
-		Assert.Equal([entity1.ID.ToString(CultureInfo.InvariantCulture), entity2.ID.ToString(CultureInfo.InvariantCulture)], result);
+		Assert.Equal([entity1.ID.ToString(CultureInfo.InvariantCulture), entity2.ID.ToString(CultureInfo.InvariantCulture),], result);
 		Assert.Equal(0, await Session.Query<BankEnterpriseEntity>().CountAsync());
 	}
 

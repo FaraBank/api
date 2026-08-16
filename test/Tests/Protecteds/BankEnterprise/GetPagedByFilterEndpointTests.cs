@@ -78,7 +78,7 @@ public class GetPagedByFilterEndpointTests(IntegrationTestFactory factory) : End
 		BankEnterpriseEntity entity1 = await BankEnterpriseTestUtility.EnsureBankEnterpriseAsync(Session);
 		BankEnterpriseEntity entity2 = await BankEnterpriseTestUtility.EnsureBankEnterpriseAsync(Session, "BanX");
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		BankEnterpriseProtectedFilter filter = new() { ID = new ComparableFilter<long>(entity1.ID) };
+		BankEnterpriseProtectedFilter filter = new() { ID = new ComparableFilter<long>(entity1.ID), };
 		string queryString = QueryStringSerializer.Serialize(filter);
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/?" + queryString).WithTestName();
 		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
@@ -103,7 +103,7 @@ public class GetPagedByFilterEndpointTests(IntegrationTestFactory factory) : End
 		BankEnterpriseEntity entity1 = await BankEnterpriseTestUtility.EnsureBankEnterpriseAsync(Session);
 		BankEnterpriseEntity entity2 = await BankEnterpriseTestUtility.EnsureBankEnterpriseAsync(Session, "BanX");
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		BankEnterpriseProtectedFilter filter = new() { GlobalID = new ComparableFilter<Guid>(entity1.GlobalID) };
+		BankEnterpriseProtectedFilter filter = new() { GlobalID = new ComparableFilter<Guid>(entity1.GlobalID), };
 		string queryString = QueryStringSerializer.Serialize(filter);
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/?" + queryString).WithTestName();
 		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");

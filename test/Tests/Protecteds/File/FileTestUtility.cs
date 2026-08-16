@@ -14,8 +14,8 @@ internal static class FileTestUtility
 		FilePatternEntity filePattern = await FilePatternTestUtility.EnsureFilePatternAsync(session);
 		BankEnterpriseEntity bankEnterprise = await EnsureBankEnterprise(session);
 
-		FileEntity file = new() { EntityGlobalID = bankEnterprise.GlobalID, Pattern = filePattern };
-		FileVersionEntity version = new() { File = file, Extension = "jpg" };
+		FileEntity file = new() { EntityGlobalID = bankEnterprise.GlobalID, Pattern = filePattern, };
+		FileVersionEntity version = new() { File = file, Extension = "jpg", };
 		file.VersionGlobalID = version.GlobalID;
 
 		await session.SaveAsync(file);

@@ -101,8 +101,7 @@ public partial class TestController(ILogger<TestController> logger, IClockContra
 	[AllowAnonymous]
 	[HttpPost(nameof(ScopedList))]
 	public Task<SampleModel> ScopedList(
-		[ScopedParameterExpression(@"!User.Roles.Contains(""Manager"")", nameof(SampleModel.GlobalID), "User.GlobalID")] [ScopedParameterExpression(nameof(SampleModel.ID), "42")]
-		SampleModel model
+		[ScopedParameterExpression(@"!User.Roles.Contains(""Manager"")", nameof(SampleModel.GlobalID), "User.GlobalID")][ScopedParameterExpression(nameof(SampleModel.ID), "42")] SampleModel model
 	) {
 		return Task.FromResult(model);
 	}

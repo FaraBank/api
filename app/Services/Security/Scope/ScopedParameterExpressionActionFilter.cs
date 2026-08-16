@@ -172,7 +172,7 @@ public partial class ScopedParameterExpressionActionFilter(ILogger<ScopedParamet
 		// DynamicExpresso doesn't support '@' prefix identifiers; strip it before parsing.
 		string cleanedExpression = ServiceTokenRegex().Replace(expression, m => m.Groups[1].Value);
 
-		Lambda? lambda = interpreter.Parse(cleanedExpression, [.. dynParams]);
+		Lambda? lambda = interpreter.Parse(cleanedExpression, [.. dynParams,]);
 
 		return new CompiledExpression(lambda, bindings);
 	}

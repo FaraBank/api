@@ -33,11 +33,11 @@ internal static class TestUtility
 		session.Clear();
 		await ClearAsync(session);
 
-		ClientEntity swaggerClient = new() { Name = "Swagger" };
+		ClientEntity swaggerClient = new() { Name = "Swagger", };
 		await session.SaveAsync(swaggerClient);
-		ClientVersionEntity swaggerVersion = new() { Client = swaggerClient, VersionNumber = 1 };
+		ClientVersionEntity swaggerVersion = new() { Client = swaggerClient, VersionNumber = 1, };
 		await session.SaveAsync(swaggerVersion);
-		EndpointsVersionClientEntity swaggerEndpoint = new() { ClientVersion = swaggerVersion, Version = 1 };
+		EndpointsVersionClientEntity swaggerEndpoint = new() { ClientVersion = swaggerVersion, Version = 1, };
 		await session.SaveAsync(swaggerEndpoint);
 		await session.FlushAsync();
 	}

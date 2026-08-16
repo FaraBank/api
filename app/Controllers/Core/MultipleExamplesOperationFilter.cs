@@ -33,7 +33,7 @@ public sealed class MultipleExamplesOperationFilter(IServiceProvider serviceProv
 	}
 
 	private void AddRequestExamples(OpenApiOperation operation, MethodInfo methodInfo) {
-		Type[] providerTypes = [.. methodInfo.GetCustomAttributes<SwaggerRequestExampleAttribute>().Select(attribute => attribute.ExamplesProviderType)];
+		Type[] providerTypes = [.. methodInfo.GetCustomAttributes<SwaggerRequestExampleAttribute>().Select(attribute => attribute.ExamplesProviderType),];
 
 		if (providerTypes.Length == 0) {
 			return;
@@ -68,7 +68,7 @@ public sealed class MultipleExamplesOperationFilter(IServiceProvider serviceProv
 	}
 
 	private void AddResponseExamples(OpenApiOperation operation, MethodInfo methodInfo) {
-		Type[] providerTypes = [.. methodInfo.GetCustomAttributes<SwaggerResponseExampleAttribute>().Select(attribute => attribute.ExamplesProviderType)];
+		Type[] providerTypes = [.. methodInfo.GetCustomAttributes<SwaggerResponseExampleAttribute>().Select(attribute => attribute.ExamplesProviderType),];
 
 		if (providerTypes.Length == 0) {
 			return;

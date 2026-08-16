@@ -180,7 +180,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.DirectLink, "BankEnterpriseEntity", "Logo", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
-		FilePatternEntity current = new() { EntityType = typeof(BankEnterpriseEntity).Name, PropertyName = nameof(BankEnterpriseEntity.Logo), Key = "BankEnterpriseEntity.Logo", DownloadMode = UploadedFileDownloadMode.Proxy };
+		FilePatternEntity current = new() { EntityType = typeof(BankEnterpriseEntity).Name, PropertyName = nameof(BankEnterpriseEntity.Logo), Key = "BankEnterpriseEntity.Logo", DownloadMode = UploadedFileDownloadMode.Proxy, };
 		await Session.SaveAsync(current);
 		await Session.FlushAsync();
 

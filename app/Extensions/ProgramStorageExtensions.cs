@@ -26,9 +26,9 @@ public static class ProgramStorageExtensions
 		StorageConfig storageConfig = scope.ServiceProvider.GetRequiredService<StorageConfig>();
 
 		try {
-			await s3.HeadBucketAsync(new HeadBucketRequest { BucketName = storageConfig.BucketName });
+			await s3.HeadBucketAsync(new HeadBucketRequest { BucketName = storageConfig.BucketName, });
 		} catch (AmazonS3Exception ex) when (ex.StatusCode == HttpStatusCode.NotFound) {
-			await s3.PutBucketAsync(new PutBucketRequest { BucketName = storageConfig.BucketName });
+			await s3.PutBucketAsync(new PutBucketRequest { BucketName = storageConfig.BucketName, });
 		}
 	}
 }

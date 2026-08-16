@@ -455,7 +455,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 			return filePattern;
 		}
 
-		await Session.SaveOrUpdateAsync(Out(new FilePatternEntity { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType.Name, Extensions = Extensions, Key = key, PropertyName = propertyName, DownloadMode = UploadedFileDownloadMode.DirectLink }, out FilePatternEntity fp));
+		await Session.SaveOrUpdateAsync(Out(new FilePatternEntity { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType.Name, Extensions = Extensions, Key = key, PropertyName = propertyName, DownloadMode = UploadedFileDownloadMode.DirectLink, }, out FilePatternEntity fp));
 		return fp;
 	}
 
@@ -464,7 +464,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 			return entity;
 		}
 
-		await Session.SaveOrUpdateAsync(Out(out TransactionEntity e, new TransactionEntity { OwnerGlobalID = ownerGlobalId }));
+		await Session.SaveOrUpdateAsync(Out(out TransactionEntity e, new TransactionEntity { OwnerGlobalID = ownerGlobalId, }));
 		return e;
 	}
 

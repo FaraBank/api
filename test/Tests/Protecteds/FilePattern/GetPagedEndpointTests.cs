@@ -80,7 +80,7 @@ public class GetPagedEndpointTests(IntegrationTestFactory factory) : EndpointTes
 		FilePatternEntity entity1 = await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo1");
 		await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo2");
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		FilePatternProtectedFilter filter = new() { ID = new ComparableFilter<long>(entity1.ID) };
+		FilePatternProtectedFilter filter = new() { ID = new ComparableFilter<long>(entity1.ID), };
 		string queryString = QueryStringSerializer.Serialize(filter);
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/?" + queryString).WithTestName();
 		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
@@ -104,7 +104,7 @@ public class GetPagedEndpointTests(IntegrationTestFactory factory) : EndpointTes
 		FilePatternEntity entity1 = await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo1");
 		await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo2");
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		FilePatternProtectedFilter filter = new() { GlobalID = new ComparableFilter<Guid>(entity1.GlobalID) };
+		FilePatternProtectedFilter filter = new() { GlobalID = new ComparableFilter<Guid>(entity1.GlobalID), };
 		string queryString = QueryStringSerializer.Serialize(filter);
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/?" + queryString).WithTestName();
 		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
@@ -128,7 +128,7 @@ public class GetPagedEndpointTests(IntegrationTestFactory factory) : EndpointTes
 		FilePatternEntity entity1 = await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo1");
 		await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo2");
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		FilePatternProtectedFilter filter = new() { Key = new TextFilter(entity1.Key) };
+		FilePatternProtectedFilter filter = new() { Key = new TextFilter(entity1.Key), };
 		string queryString = QueryStringSerializer.Serialize(filter);
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/?" + queryString).WithTestName();
 		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");

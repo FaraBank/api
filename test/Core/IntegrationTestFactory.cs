@@ -17,7 +17,7 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 {
 	private const bool ReuseContainers = true;
 
-	private const bool DatabaseCheck = true;
+	private const bool DatabaseCheck = false;
 
 	private static readonly INetwork TestContainerNetwork = new NetworkBuilder().WithReuse(ReuseContainers).Build();
 

@@ -4,7 +4,7 @@ using No1.NHibernateNodaTime;
 using NodaTime;
 using System.ComponentModel;
 
-namespace No1.FaraBank.Api.Models.Core;
+namespace No1.FaraBank.Api.Modules;
 
 [TypeConverter(typeof(EntityTypeConverter))]
 public abstract class EntityBase

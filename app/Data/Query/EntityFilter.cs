@@ -1,5 +1,5 @@
 ﻿using FluentNHibernate.Conventions;
-using No1.FaraBank.Api.Models.Core;
+using No1.FaraBank.Api.Modules;
 
 namespace No1.FaraBank.Api.Data.Query;
 

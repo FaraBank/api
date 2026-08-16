@@ -1,6 +1,5 @@
 ﻿using No1.FaraBank.Api.Data.Attributes;
 using No1.FaraBank.Api.Enums;
-using No1.FaraBank.Api.Models.Core;
 
 namespace No1.FaraBank.Api.Modules.FilePattern;
 

@@ -1,6 +1,6 @@
 ﻿using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Exceptions.Core;
-using No1.FaraBank.Api.Models.Core;
+using No1.FaraBank.Api.Modules;
 using System.Net;
 
 namespace No1.FaraBank.Api.Exceptions;

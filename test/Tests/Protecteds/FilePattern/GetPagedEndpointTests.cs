@@ -11,7 +11,7 @@ using test.Core;
 namespace test.Tests.Protecteds.FilePattern;
 
 [Collection(nameof(IntegrationTestCollectionDefinition))]
-public class PagedEndpointTests(IntegrationTestFactory factory) : EndpointTestBase(factory), IAsyncLifetime
+public class GetPagedEndpointTests(IntegrationTestFactory factory) : EndpointTestBase(factory), IAsyncLifetime
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/FilePatterns";
 

@@ -1,5 +1,5 @@
 ﻿using Microsoft.OpenApi;
-using No1.FaraBank.Api.Models.Core;
+using No1.FaraBank.Api.Modules;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace No1.FaraBank.Api.Data.Query;

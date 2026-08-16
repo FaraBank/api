@@ -3,7 +3,7 @@ using No1.Commons.Utility;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Exceptions;
-using No1.FaraBank.Api.Models.Core;
+using No1.FaraBank.Api.Modules;
 
 namespace No1.FaraBank.Api.Services.Core;
 

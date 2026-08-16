@@ -13,7 +13,7 @@ using test.Core;
 namespace test.Tests.Protecteds.FilePattern;
 
 [Collection(nameof(IntegrationTestCollectionDefinition))]
-public class PersistEndpointTests(IntegrationTestFactory factory) : EndpointTestBase(factory), IAsyncLifetime
+public class PostPersistEndpointTests(IntegrationTestFactory factory) : EndpointTestBase(factory), IAsyncLifetime
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/FilePatterns";
 

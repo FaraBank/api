@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
 using No1.Commons.Utility;
 using No1.FaraBank.Api.Exceptions;
-using No1.FaraBank.Api.Models.Core;
+using No1.FaraBank.Api.Modules;
 
 namespace No1.FaraBank.Api.Data.Query;
 

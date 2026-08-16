@@ -1,5 +1,4 @@
 using No1.FaraBank.Api.Data.Attributes;
-using No1.FaraBank.Api.Models.Core;
 using No1.FaraBank.Api.Modules.ClientPlatform;
 using No1.FaraBank.Api.Modules.ClientVersion;
 

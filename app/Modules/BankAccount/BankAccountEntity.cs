@@ -1,6 +1,5 @@
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Enums;
-using No1.FaraBank.Api.Models.Core;
 using No1.FaraBank.Api.Modules.BankEnterprise;
 using NodaTime;
 

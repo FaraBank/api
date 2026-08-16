@@ -7,7 +7,6 @@ using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Exceptions;
-using No1.FaraBank.Api.Models.Core;
 using No1.FaraBank.Api.Modules.FilePattern;
 using No1.FaraBank.Api.Modules.FileVersion;
 using No1.FaraBank.Api.Services.Core;

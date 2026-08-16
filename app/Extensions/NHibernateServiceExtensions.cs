@@ -11,7 +11,6 @@ using NHibernate.Driver;
 using NHibernate.Envers.Configuration;
 using NHibernate.Envers.Configuration.Attributes;
 using NHibernate.Tool.hbm2ddl;
-using No1.FaraBank.Api.Data.Conventions;
 using No1.NHibernateNodaTime;
 
 /// <summary>

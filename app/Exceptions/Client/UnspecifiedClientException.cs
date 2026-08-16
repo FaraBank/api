@@ -4,6 +4,4 @@ using ClientVersionCheckFilter = No1.FaraBank.Api.Modules.Client.ClientVersionCh
 
 namespace No1.FaraBank.Api.Exceptions.Client;
 
-public class UnspecifiedClientException() : HttpExceptionBase(HttpStatusCode.BadRequest, $"Client version key is not specified in header `{ClientVersionCheckFilter.ClientVersionHeaderKey}`")
-{
-}
+public class UnspecifiedClientException() : HttpExceptionBase(HttpStatusCode.BadRequest, $"Client version key is not specified in header `{ClientVersionCheckFilter.ClientVersionHeaderKey}`");

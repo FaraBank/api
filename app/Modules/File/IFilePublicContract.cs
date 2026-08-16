@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using No1.FaraBank.Api.Contracts;
+﻿using No1.FaraBank.Api.Contracts;
 
 namespace No1.FaraBank.Api.Modules.File;
 

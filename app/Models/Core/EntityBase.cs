@@ -20,7 +20,7 @@ public abstract class EntityBase
 	public virtual bool SyncForced { get; set; } = false;
 
 	[StorageMethod(StorageMethods.Compact)]
-	public virtual Instant Created { get; set; } = SystemClock.Instance.GetCurrentInstant();
+	public virtual Instant Created { get; init; } = SystemClock.Instance.GetCurrentInstant();
 
 	[StorageMethod(StorageMethods.Compact)]
 	public virtual Instant Updated { get; set; } = SystemClock.Instance.GetCurrentInstant();

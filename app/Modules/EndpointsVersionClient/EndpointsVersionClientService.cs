@@ -2,6 +2,4 @@
 
 namespace No1.FaraBank.Api.Modules.EndpointsVersionClient;
 
-public class EndpointsVersionClientService(NHibernate.ISession session) : ModelServiceBase<EndpointsVersionClientEntity>(session), IEndpointsVersionClientContract
-{
-}
+public class EndpointsVersionClientService(NHibernate.ISession session) : ModelServiceBase<EndpointsVersionClientEntity>(session), IEndpointsVersionClientContract;

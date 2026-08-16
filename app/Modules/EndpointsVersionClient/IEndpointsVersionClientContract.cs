@@ -2,6 +2,4 @@
 
 namespace No1.FaraBank.Api.Modules.EndpointsVersionClient;
 
-public interface IEndpointsVersionClientContract : IModelServiceContract<EndpointsVersionClientEntity>
-{
-}
+public interface IEndpointsVersionClientContract : IModelServiceContract<EndpointsVersionClientEntity>;

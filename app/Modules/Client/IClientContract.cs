@@ -2,6 +2,4 @@
 
 namespace No1.FaraBank.Api.Modules.Client;
 
-public interface IClientContract : IModelServiceContract<ClientEntity>
-{
-}
+public interface IClientContract : IModelServiceContract<ClientEntity>;

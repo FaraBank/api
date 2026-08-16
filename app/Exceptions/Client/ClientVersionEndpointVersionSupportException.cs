@@ -4,6 +4,4 @@ using System.Net;
 
 namespace No1.FaraBank.Api.Exceptions.Client;
 
-public class ClientVersionEndpointVersionSupportException(ClientVersionProtected clientVersion, int endpointsVersion) : HttpExceptionBase(HttpStatusCode.UpgradeRequired, $"Client does not support this version. Please upgrade at {clientVersion.GetLink}.", $"Client version key: {clientVersion.VersionKey}, endpoints version: {endpointsVersion}")
-{
-}
+public class ClientVersionEndpointVersionSupportException(ClientVersionProtected clientVersion, int endpointsVersion) : HttpExceptionBase(HttpStatusCode.UpgradeRequired, $"Client does not support this version. Please upgrade at {clientVersion.GetLink}.", $"Client version key: {clientVersion.VersionKey}, endpoints version: {endpointsVersion}");

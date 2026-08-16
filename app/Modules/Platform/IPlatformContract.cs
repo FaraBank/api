@@ -2,6 +2,4 @@
 
 namespace No1.FaraBank.Api.Modules.Platform;
 
-public interface IPlatformContract : IModelServiceContract<PlatformEntity>
-{
-}
+public interface IPlatformContract : IModelServiceContract<PlatformEntity>;

@@ -1,6 +1,5 @@
 ﻿using NHibernate.Envers.Configuration.Attributes;
 using No1.FaraBank.Api.Data.Attributes;
-using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Models.Core;
 using No1.FaraBank.Api.Modules.FilePattern;
 using No1.FaraBank.Api.Modules.FileVersion;
@@ -18,10 +17,10 @@ public class FileEntity : EntityBase
 	public virtual string? VersionPermanentUrl { get; set; }
 
 	[UniqueIndex("Entity")]
-	public virtual FilePatternEntity Pattern { get; set; } = null!;
+	public virtual FilePatternEntity Pattern { get; init; } = null!;
 
 	[UniqueIndex("Entity")]
-	public virtual Guid EntityGlobalID { get; set; }
+	public virtual Guid EntityGlobalID { get; init; }
 
 	public virtual string FileName { get; set; } = string.Empty;
 
@@ -29,7 +28,7 @@ public class FileEntity : EntityBase
 
 	public virtual string Description { get; set; } = string.Empty;
 
-	public virtual Guid? OwnerGlobalID { get; set; }
+	public virtual Guid? OwnerGlobalID { get; init; }
 
 	public virtual Guid UploaderID { get; set; } = Guid.Empty;
 

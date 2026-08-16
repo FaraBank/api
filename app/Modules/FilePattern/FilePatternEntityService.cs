@@ -1,7 +1,6 @@
 ﻿using NHibernate;
 using NHibernate.Linq;
 using No1.Commons.Utility;
-using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Modules.File;

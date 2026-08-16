@@ -3,6 +3,4 @@ using System.Net;
 
 namespace No1.FaraBank.Api.Exceptions;
 
-public class LoggedInUserNeededException() : HttpExceptionBase(HttpStatusCode.Unauthorized)
-{
-}
+public class LoggedInUserNeededException() : HttpExceptionBase(HttpStatusCode.Unauthorized);

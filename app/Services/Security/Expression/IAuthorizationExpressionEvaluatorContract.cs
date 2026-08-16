@@ -1,6 +1,4 @@
-﻿using FluentNHibernate.Conventions.Helpers;
-using No1.FaraBank.Api.Autofac;
-using No1.FaraBank.Api.Shared;
+﻿using No1.FaraBank.Api.Autofac;
 using System.Reflection;
 
 namespace No1.FaraBank.Api.Services.Security.Expression;

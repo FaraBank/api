@@ -2,6 +2,4 @@
 
 namespace No1.FaraBank.Api.Modules.Platform;
 
-public class PlatformService(NHibernate.ISession session) : ModelServiceBase<PlatformEntity>(session), IPlatformContract
-{
-}
+public class PlatformService(NHibernate.ISession session) : ModelServiceBase<PlatformEntity>(session), IPlatformContract;

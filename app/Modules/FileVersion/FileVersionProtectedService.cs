@@ -1,11 +1,5 @@
-﻿using Amazon.S3;
-using Amazon.S3.Model;
-using No1.FaraBank.Api.Config;
-using No1.FaraBank.Api.Contracts;
-using No1.FaraBank.Api.Data.Query;
+﻿using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Data.Shared;
-using No1.FaraBank.Api.Exceptions;
-using NodaTime.Extensions;
 
 namespace No1.FaraBank.Api.Modules.FileVersion;
 

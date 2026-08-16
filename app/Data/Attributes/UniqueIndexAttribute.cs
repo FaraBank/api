@@ -4,8 +4,8 @@
 /// .
 /// </summary>
 /// <param name="names">comma separated name of indexes.</param>
-[AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
+[AttributeUsage(AttributeTargets.Property)]
 public class UniqueIndexAttribute(string? names = null) : Attribute
 {
-	public string? Names { get; set; } = names;
+	public string? Names { get; } = names;
 }

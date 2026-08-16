@@ -1,9 +1,6 @@
 ﻿using Amazon.S3;
 using Amazon.S3.Model;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Net.Http.Headers;
 using No1.FaraBank.Api.Config;
-using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Services.Core;
 using No1.FaraBank.Api.Services.Security.Expression;

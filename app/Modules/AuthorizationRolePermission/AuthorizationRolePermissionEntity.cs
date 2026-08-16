@@ -7,8 +7,8 @@ namespace No1.FaraBank.Api.Modules.AuthorizationRolePermission;
 public class AuthorizationRolePermissionEntity : EntityBase
 {
 	[UniqueIndex("RolePermission")]
-	public virtual string Role { get; set; } = null!;
+	public virtual string Role { get; init; } = null!;
 
 	[UniqueIndex("RolePermission")]
-	public virtual Permissions Permission { get; set; }
+	public virtual Permissions Permission { get; init; }
 }

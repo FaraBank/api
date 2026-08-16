@@ -10,7 +10,7 @@ public class ClientEntity : EntityBase
 	public virtual IEnumerable<ClientPlatformEntity> Platforms { get; set; } = [];
 
 	[UniqueIndex(nameof(Name))]
-	public virtual string Name { get; set; } = string.Empty;
+	public virtual string Name { get; init; } = string.Empty;
 
 	public virtual ClientVersionEntity? LatestVersion { get; set; }
 }

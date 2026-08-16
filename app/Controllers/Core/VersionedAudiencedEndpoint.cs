@@ -4,11 +4,9 @@ public abstract record VersionedAudiencedEndpoint(int Version, EndpointProtectio
 {
 	internal static readonly VersionedAudiencedEndpoint[] Versions = [Version1Protected.Instance, Version1Public.Instance,];
 
-	public string UrlPrefix => $"v{this.Version}/{this.Audience}";
+	public string UrlPrefix => $"v{Version}/{Audience}";
 
-	public string NamespaceKeyPeriodSurrounded => $".Version{this.Version}.";
-
-	public string Name => $"Version{this.Version}{this.Audience}";
+	public string Name => $"Version{Version}{Audience}";
 
 	public sealed record Version1Protected : VersionedAudiencedEndpoint
 	{

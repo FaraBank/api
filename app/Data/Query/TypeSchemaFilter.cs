@@ -10,10 +10,12 @@ public sealed class TypeSchemaFilter : ISchemaFilter
 			return;
 		}
 
-		if (schema is OpenApiSchema openApiSchema) {
-			openApiSchema.Type = JsonSchemaType.String;
-			openApiSchema.Format = null;
-			openApiSchema.Properties?.Clear();
+		if (schema is not OpenApiSchema openApiSchema) {
+			return;
 		}
+
+		openApiSchema.Type = JsonSchemaType.String;
+		openApiSchema.Format = null;
+		openApiSchema.Properties?.Clear();
 	}
 }

@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Http.Json;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using No1.asp.NET.Commons.Extensions;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
@@ -42,9 +41,9 @@ public class Program
 		// Atofac
 		builder.ConfigureAutofac();
 
-		builder.Services.AddOpenTelemetry().WithTracing(builder => builder
-				.AddAspNetCoreInstrumentation()
-				.AddHttpClientInstrumentation()
+		builder.Services.AddOpenTelemetry().WithTracing(b => b
+			.AddAspNetCoreInstrumentation()
+			.AddHttpClientInstrumentation()
 		);
 
 		var environment = builder.Environment;

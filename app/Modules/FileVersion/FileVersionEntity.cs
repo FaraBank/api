@@ -1,6 +1,5 @@
 ﻿using NHibernate.Envers.Configuration.Attributes;
 using No1.FaraBank.Api.Data.Attributes;
-using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Models.Core;
 using No1.FaraBank.Api.Modules.File;
 using No1.FaraBank.Api.Modules.FileVersionProperty;
@@ -11,13 +10,13 @@ namespace No1.FaraBank.Api.Modules.FileVersion;
 public class FileVersionEntity : EntityBase
 {
 	[NormalIndex]
-	public virtual FileEntity File { get; set; } = null!;
+	public virtual FileEntity File { get; init; } = null!;
 
-	public virtual string Extension { get; set; } = string.Empty;
+	public virtual string Extension { get; init; } = string.Empty;
 
-	public virtual string MimeType { get; set; } = string.Empty;
+	public virtual string MimeType { get; init; } = string.Empty;
 
-	public virtual long BytesCount { get; set; }
+	public virtual long BytesCount { get; init; }
 
 	public virtual string SHA512 { get; set; } = string.Empty;
 

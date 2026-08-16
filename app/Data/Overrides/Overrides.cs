@@ -1,6 +1,5 @@
 using FluentNHibernate.Automapping;
 using FluentNHibernate.Automapping.Alterations;
-using No1.FaraBank.Api.Models;
 using No1.FaraBank.Api.Modules.AuthorizationRolePermission;
 using No1.FaraBank.Api.Modules.BankAccount;
 using No1.FaraBank.Api.Modules.BankEnterprise;

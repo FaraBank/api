@@ -1,5 +1,4 @@
-﻿using No1.FaraBank.Api.Contracts;
-using No1.FaraBank.Api.Data.Query;
+﻿using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Data.Shared;
 
 namespace No1.FaraBank.Api.Modules.FilePattern;

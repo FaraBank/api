@@ -13,10 +13,12 @@ public sealed class EntitySchemaFilter : ISchemaFilter
 			return;
 		}
 
-		if (schema is OpenApiSchema openApiSchema) {
-			openApiSchema.Type = JsonSchemaType.Integer;
-			openApiSchema.Format = "int64";
-			openApiSchema.Properties?.Clear();
+		if (schema is not OpenApiSchema openApiSchema) {
+			return;
 		}
+
+		openApiSchema.Type = JsonSchemaType.Integer;
+		openApiSchema.Format = "int64";
+		openApiSchema.Properties?.Clear();
 	}
 }

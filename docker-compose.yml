@@ -39,7 +39,7 @@ services:
       - ./assets/tls/root-ca.pem:/usr/share/opensearch/config/root-ca.pem
       - ./assets/tls/client.pem:/usr/share/opensearch/config/client.pem
       - ./assets/tls/client-key.pem:/usr/share/opensearch/config/client-key.pem
-  
+
   sw-mt:
     image: chrislusf/seaweedfs:latest
     pull_policy: always
@@ -105,7 +105,7 @@ services:
       retries: 5
 
   pgeg:
-    image: ghcr.local/farabank/pgxdb:dev
+    image: ghcr.local/farabank/pgxdb:_
     build:
       context: ../Services/Postgres/Engine/
       dockerfile: Dockerfile
@@ -127,7 +127,7 @@ services:
       timeout: 5s
       retries: 5
   pgui:
-    image: ghcr.io/farabank/pgxui:dev
+    image: ghcr.io/farabank/pgxui:_
     container_name: fb__api__pg_ui
     restart: always
     ports:
@@ -169,7 +169,11 @@ services:
       pgdb:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080;echo -e 'GET /health/ready HTTP/1.1\r\nhost: http://localhost\r\nConnection: close\r\n\r\n' >&3;if [ $? -eq 0 ]; then echo 'Healthcheck Successful';exit 0;else echo 'Healthcheck Failed';exit 1;fi;",]
+      test:
+        [
+          "CMD-SHELL",
+          "exec 3<>/dev/tcp/127.0.0.1/8080;echo -e 'GET /health/ready HTTP/1.1\r\nhost: http://localhost\r\nConnection: close\r\n\r\n' >&3;if [ $? -eq 0 ]; then echo 'Healthcheck Successful';exit 0;else echo 'Healthcheck Failed';exit 1;fi;",
+        ]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -186,7 +190,7 @@ services:
       pgdb:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-k", "https://localhost:9200",]
+      test: ["CMD", "curl", "-k", "https://localhost:9200"]
       interval: 30s
       timeout: 10s
       retries: 12

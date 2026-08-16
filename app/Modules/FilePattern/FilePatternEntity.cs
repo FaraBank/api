@@ -1,5 +1,4 @@
-﻿using NHibernate.Envers.Configuration.Attributes;
-using No1.FaraBank.Api.Data.Attributes;
+﻿using No1.FaraBank.Api.Data.Attributes;
 using No1.FaraBank.Api.Enums;
 using No1.FaraBank.Api.Models.Core;
 

@@ -9,13 +9,13 @@ namespace No1.FaraBank.Api.Modules.ClientVersion;
 public class ClientVersionEntity : EntityBase
 {
 	[UniqueIndex($"{nameof(Client)}{nameof(VersionCode)},{nameof(Client)}{nameof(VersionNumber)}")]
-	public virtual ClientEntity Client { get; set; } = null!;
+	public virtual ClientEntity Client { get; init; } = null!;
 
 	[UniqueIndex($"{nameof(Client)}{nameof(VersionCode)}")]
-	public virtual string VersionCode { get; set; } = string.Empty;
+	public virtual string VersionCode { get; init; } = string.Empty;
 
 	[UniqueIndex($"{nameof(Client)}{nameof(VersionNumber)}")]
-	public virtual int VersionNumber { get; set; }
+	public virtual int VersionNumber { get; init; }
 
 	[UniqueIndex(nameof(VersionKey))]
 	[System.Diagnostics.CodeAnalysis.SuppressMessage("Blocker Code Smell", "S3237:\"value\" contextual keyword should be used", Justification = "_")]
@@ -27,13 +27,13 @@ public class ClientVersionEntity : EntityBase
 		}
 	}
 
-	public virtual string DownloadLink { get; set; } = string.Empty;
+	public virtual string DownloadLink { get; init; } = string.Empty;
 
 	public virtual Instant Released { get; set; } = SystemClock.Instance.GetCurrentInstant();
 
-	public virtual Instant? Deprecation { get; set; }
+	public virtual Instant? Deprecation { get; init; }
 
-	public virtual Instant? Expiration { get; set; }
+	public virtual Instant? Expiration { get; init; }
 
 	public virtual IEnumerable<EndpointsVersionClientEntity> SupportedEndpoints { get; set; } = [];
 

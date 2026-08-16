@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using No1.FaraBank.Api.Controllers.Core;
-using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Security;
 using No1.FaraBank.Api.Services.Security.Permission;
 

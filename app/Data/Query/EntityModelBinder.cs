@@ -29,8 +29,8 @@ public class EntityModelBinder(NHibernate.ISession session) : IModelBinder
 		var alias = entityType.Name;
 
 		var entity = longId.HasValue
-			? (session.Get(entityType, longId) ?? throw new DynamicEntityNotFoundException(entityType, longId.Value))
-			: (session.CreateQuery($"from {alias} as {alias} where {alias}.{nameof(EntityBase.GlobalID)} = ?").SetGuid(0, uuidId!.Value).UniqueResult() ?? throw new DynamicEntityNotFoundException(entityType, uuidId.Value));
+			? session.Get(entityType, longId) ?? throw new DynamicEntityNotFoundException(entityType, longId.Value)
+			: session.CreateQuery($"from {alias} as {alias} where {alias}.{nameof(EntityBase.GlobalID)} = ?").SetGuid(0, uuidId!.Value).UniqueResult() ?? throw new DynamicEntityNotFoundException(entityType, uuidId.Value);
 
 		bindingContext.Result = ModelBindingResult.Success(entity);
 		return Task.CompletedTask;

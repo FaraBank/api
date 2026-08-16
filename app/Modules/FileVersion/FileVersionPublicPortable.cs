@@ -1,6 +1,4 @@
-﻿using No1.FaraBank.Api.Modules.FileVersionProperty;
-
-namespace No1.FaraBank.Api.Modules.FileVersion;
+﻿namespace No1.FaraBank.Api.Modules.FileVersion;
 
 public record FileVersionPublicPortable(
 	Guid GlobalID,

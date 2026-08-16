@@ -12,27 +12,27 @@ namespace No1.FaraBank.Api.Extensions;
 internal static class ProgramHealthExtensions
 {
 	internal static void EnableHealth(this WebApplicationBuilder builder) {
-		var healthConfig = builder.Configuration.GetNeededConfig<HealthConfig>();
+		HealthConfig healthConfig = builder.Configuration.GetNeededConfig<HealthConfig>();
 		if (healthConfig.Enabled) {
-			var nhibernateConfig = builder.Configuration.GetNeededConfig<NHibernateExtendedConfig>();
-			var authConfig = builder.Configuration.GetNeededConfig<OAuth2Config>();
-			var health = builder.Services.AddHealthChecks();
+			NHibernateExtendedConfig nhibernateConfig = builder.Configuration.GetNeededConfig<NHibernateExtendedConfig>();
+			OAuth2Config authConfig = builder.Configuration.GetNeededConfig<OAuth2Config>();
+			IHealthChecksBuilder health = builder.Services.AddHealthChecks();
 			health.AddNpgSql(nhibernateConfig.ConnectionString, name: "PostgreSQL");
-			health.AddUrlGroup(new Uri(authConfig.HealthUrl), name: "KeyCloak");
+			health.AddUrlGroup(new Uri(authConfig.HealthUrl), "KeyCloak");
 			health.AddOpenSearch(builder);
 		}
 	}
 
 	internal static void UseHealth(this WebApplication app) {
-		var healthConfig = app.Configuration.GetNeededConfig<HealthConfig>();
+		HealthConfig healthConfig = app.Configuration.GetNeededConfig<HealthConfig>();
 		if (healthConfig.Enabled) {
-			app.UseHealthChecks(healthConfig.Url, new HealthCheckOptions() { Predicate = _ => true, ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse });
+			app.UseHealthChecks(healthConfig.Url, new HealthCheckOptions { Predicate = _ => true, ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse });
 			app.MapHealthChecks(healthConfig.Url).Secure(healthConfig);
 		}
 	}
 
 	private static void AddOpenSearch(this IHealthChecksBuilder health, WebApplicationBuilder builder) {
-		var openSearchConfig = builder.Configuration.GetNeededConfig<OpenSearchConfig>();
+		OpenSearchConfig openSearchConfig = builder.Configuration.GetNeededConfig<OpenSearchConfig>();
 		if (openSearchConfig.HealthUrl.IsUsable()) {
 			health.AddCheck<OpenSearchHealthCheck>("OpenSearch");
 		}

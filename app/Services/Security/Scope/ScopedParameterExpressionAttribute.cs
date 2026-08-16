@@ -13,15 +13,15 @@ public class ScopedParameterExpressionAttribute(string? conditionExpression, str
 	public string ProviderExpression { get; } = providerExpression ?? throw new ArgumentNullException(nameof(providerExpression));
 
 	/// <summary>
-	/// Gets optional dot-separated path to a property/field on the parameter object to update
-	/// (e.g. "OwnerId" or "Owner.Id"). If null/empty, the whole parameter value is replaced.
+	///     Gets optional dot-separated path to a property/field on the parameter object to update
+	///     (e.g. "OwnerId" or "Owner.Id"). If null/empty, the whole parameter value is replaced.
 	/// </summary>
 	public string? PropertyPath { get; } = propertyPath;
 
 	/// <summary>
-	/// Gets optional boolean expression. If specified and evaluates to false, the value change
-	/// is skipped. If not specified, the value change is always applied.
-	/// Has access to the same variables as Expression (action arguments, User, @Service tokens).
+	///     Gets optional boolean expression. If specified and evaluates to false, the value change
+	///     is skipped. If not specified, the value change is always applied.
+	///     Has access to the same variables as Expression (action arguments, User, @Service tokens).
 	/// </summary>
 	public string? ConditionExpression { get; } = conditionExpression;
 }

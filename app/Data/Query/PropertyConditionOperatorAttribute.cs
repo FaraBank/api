@@ -4,7 +4,7 @@ using System.Reflection;
 
 namespace No1.FaraBank.Api.Data.Query;
 
-[AttributeUsage(AttributeTargets.Field, AllowMultiple = false)]
+[AttributeUsage(AttributeTargets.Field)]
 internal class PropertyConditionOperatorAttribute(string conditionTemplate) : Attribute
 {
 	private static readonly ConcurrentDictionary<PropertyConditionOperators, string> Templates = new();
@@ -16,8 +16,8 @@ internal class PropertyConditionOperatorAttribute(string conditionTemplate) : At
 	}
 
 	private static string GetTemplate(PropertyConditionOperators op) {
-		var field = NullExpressionException.Valuable(typeof(PropertyConditionOperators).GetField(op.ToString()));
-		var attribute = NullExpressionException.Valuable(field.GetCustomAttribute<PropertyConditionOperatorAttribute>());
+		FieldInfo field = NullExpressionException.Valuable(typeof(PropertyConditionOperators).GetField(op.ToString()));
+		PropertyConditionOperatorAttribute attribute = NullExpressionException.Valuable(field.GetCustomAttribute<PropertyConditionOperatorAttribute>());
 		return attribute.ConditionTemplate;
 	}
 }

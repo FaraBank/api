@@ -32,7 +32,9 @@ public class FileProtectedController(IFileProtectedContract fileProvider) : Cont
 
 	[HttpGet("{globalId:guid}/Contents")]
 	[AuthorizationPermission(Permissions.ProtectedFileRead)]
-	public async Task<byte[]> Contents([FromRoute] Guid globalId, CancellationToken cancellationToken = default) => [];
+	public async Task<byte[]> Contents([FromRoute] Guid globalId, CancellationToken cancellationToken = default) {
+		return [];
+	}
 
 	[HttpGet("{globalId:guid}")]
 	[AuthorizationPermission(Permissions.ProtectedFileRead)]

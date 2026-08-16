@@ -20,11 +20,11 @@ public partial class PermissionRequirementHandler(IAuthorizationCache authorizat
 			return;
 		}
 
-		if ((await authorizationCache.GetRolesAsync(requirement.Permission)) is not string[] permissionRoles) {
-			this.LogPermissionNotFound(requirement.Permission);
+		if (await authorizationCache.GetRolesAsync(requirement.Permission) is not string[] permissionRoles) {
+			LogPermissionNotFound(requirement.Permission);
 			context.Fail();
 		} else {
-			var userRoles = LoggedInUserService.ExtractUser(context.User).Roles;
+			string[] userRoles = LoggedInUserService.ExtractUser(context.User).Roles;
 			bool matched = permissionRoles.ContainsAny(userRoles);
 			if (matched) {
 				context.Succeed(requirement);

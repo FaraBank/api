@@ -8,6 +8,7 @@ using No1.FaraBank.Api.Modules.ClientVersion;
 using Serilog;
 using Swashbuckle.AspNetCore.Filters;
 using System.Configuration;
+using System.Net;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using static No1.FaraBank.Api.Controllers.Core.VersionedAudiencedEndpoint;
@@ -19,22 +20,22 @@ internal static partial class ProgramSwaggerExtensions
 	private static readonly string[] OAuth2Scopes = ["openid", "profile", "email"];
 
 	internal static void EnableSwagger(this WebApplicationBuilder builder, OAuth2Config authConfig) {
-		var thisAssembly = Assembly.GetExecutingAssembly();
+		Assembly thisAssembly = Assembly.GetExecutingAssembly();
 
-		var buildInstant = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildInstant"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
-		var buildHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildHash"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
-		var commitHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("CommitHash"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
+		string buildInstant = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildInstant"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
+		string buildHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildHash"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
+		string commitHash = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("CommitHash"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
 
 		builder.Services.AddSwaggerExamplesFromAssemblyOf<Program>();
 		builder.Services.AddSwaggerGen(options => {
-			var desc = $"Built at [**{buildInstant} (UTC)**]. Build hash: [***{buildHash.Trim()}***], Commit hash: [***{commitHash.Trim()}***].";
+			string desc = $"Built at [**{buildInstant} (UTC)**]. Build hash: [***{buildHash.Trim()}***], Commit hash: [***{commitHash.Trim()}***].";
 			options.SwaggerDoc("_", new OpenApiInfo {
 				Title = "Default",
 				Version = "_",
 				Description = desc,
 			});
 
-			foreach (var version in Versions) {
+			foreach (VersionedAudiencedEndpoint version in Versions) {
 				options.SwaggerDoc(version.Name, new OpenApiInfo {
 					Title = $"FaraBank Version {version.Version} for {version.Audience}",
 					Version = version.UrlPrefix,
@@ -43,22 +44,22 @@ internal static partial class ProgramSwaggerExtensions
 			}
 
 			options.DocInclusionPredicate((docName, apiDesc) => {
-				var descriptor = NullExpressionException.Exec(() => apiDesc.ActionDescriptor as ControllerActionDescriptor);
+				ControllerActionDescriptor descriptor = NullExpressionException.Exec(() => apiDesc.ActionDescriptor as ControllerActionDescriptor);
 				string @namespace = descriptor.ControllerTypeInfo.Namespace!;
 				string controller = descriptor.ControllerTypeInfo.Name.StripEnd("Controller");
 
-				var version = Versions.FirstOrDefault(v => v.Name == docName);
+				VersionedAudiencedEndpoint? version = Versions.FirstOrDefault(v => v.Name == docName);
 
 				if (version.HasValue()) {
 					bool namespaceMatched = NamespaceVersionKeyMatch(@namespace, version);
-					var words = SplitPascalRegex().Split(controller);
+					string[] words = SplitPascalRegex().Split(controller);
 					bool controllerMatched = words.Any(x => string.Equals(x, version.Audience.ToString()));
 
 					return namespaceMatched && controllerMatched;
-				} else {
-					// Default. When there is no related version.
-					return !Versions.Any(v => NamespaceVersionKeyMatch(@namespace, v));
 				}
+
+				// Default. When there is no related version.
+				return !Versions.Any(v => NamespaceVersionKeyMatch(@namespace, v));
 			});
 
 			options.IncludeXmlComments(thisAssembly);
@@ -69,7 +70,7 @@ internal static partial class ProgramSwaggerExtensions
 			options.OperationFilter<AddResponseHeadersFilter>(); // [SwaggerResponseHeader]
 			options.OperationFilter<AppendAuthorizeToSummaryOperationFilter>();
 			options.OperationFilter<SecurityRequirementsOperationFilter>();
-			var securityScheme = new OpenApiSecurityScheme {
+			OpenApiSecurityScheme securityScheme = new() {
 				Type = SecuritySchemeType.OAuth2,
 				Flows = new OpenApiOAuthFlows {
 					AuthorizationCode = new OpenApiOAuthFlow {
@@ -97,7 +98,7 @@ internal static partial class ProgramSwaggerExtensions
 		app.Use(async (context, next) => {
 			if (context.Request.Path.StartsWithSegments("/swagger")) {
 				if (swaggerConfig.AllowedNetworks.IsUsable()) {
-					var remoteIp = context.Connection.RemoteIpAddress;
+					IPAddress? remoteIp = context.Connection.RemoteIpAddress;
 
 					if (remoteIp is null || !swaggerConfig.AllowedNetworks.Any(ip => ip.Contains(remoteIp))) {
 						context.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -122,8 +123,8 @@ internal static partial class ProgramSwaggerExtensions
 			options.OAuthRealm(authConfig.Realm);
 			options.OAuthAppName("SwaggerUI");
 			options.OAuthUsePkce();
-			options.SwaggerEndpoint($"/swagger/_/swagger.json", "Default");
-			foreach (var versionName in Versions.Select(v => v.Name)) {
+			options.SwaggerEndpoint("/swagger/_/swagger.json", "Default");
+			foreach (string versionName in Versions.Select(v => v.Name)) {
 				options.SwaggerEndpoint($"/swagger/{versionName}/swagger.json", versionName);
 			}
 		});

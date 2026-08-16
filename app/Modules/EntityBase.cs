@@ -11,17 +11,17 @@ public abstract class EntityBase
 {
 	public virtual long ID { get; set; }
 
-	[UniqueIndexAttribute]
+	[UniqueIndex]
 	public virtual Guid GlobalID { get; set; } = Guid.NewGuid();
 
-	[NormalIndexAttribute]
+	[NormalIndex]
 	public virtual int Version { get; set; }
 
 	public virtual bool SyncForced { get; set; } = false;
 
-	[StorageMethod(StorageMethods.Compact)]
+	[StorageMethod]
 	public virtual Instant Created { get; init; } = SystemClock.Instance.GetCurrentInstant();
 
-	[StorageMethod(StorageMethods.Compact)]
+	[StorageMethod]
 	public virtual Instant Updated { get; set; } = SystemClock.Instance.GetCurrentInstant();
 }

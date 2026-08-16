@@ -12,7 +12,6 @@ public class FileEntity : EntityBase
 	[NormalIndex]
 	public virtual Guid VersionGlobalID { get; set; }
 
-	[TextLengthAttribute(Length = 1024)]
 	public virtual string? VersionPermanentUrl { get; set; }
 
 	[UniqueIndex("Entity")]

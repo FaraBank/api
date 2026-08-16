@@ -23,27 +23,27 @@ public class ClientVersionTests : IAsyncLifetime
 {
 	private readonly HttpClient client;
 
-	private readonly JsonSerializerOptions jsonOptions;
-
 	private readonly IClientsVersionsCache clientsVersions;
+
+	private readonly JsonSerializerOptions jsonOptions;
 
 	private readonly ISession session;
 
 	public ClientVersionTests(IntegrationTestFactory factory) {
 		ArgumentNullException.ThrowIfNull(factory);
 		TestSerilogSink.LogEvents.Clear();
-		this.client = factory.WithWebHostBuilder(builder => {
+		client = factory.WithWebHostBuilder(builder => {
 			builder.UseEnvironment("test");
 
 			builder.UseSetting($"{nameof(ClientConfig)}:{nameof(ClientConfig.CheckForVersion)}", "true");
 		}).CreateClient();
-		this.jsonOptions = factory.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Mvc.JsonOptions>>().Value.JsonSerializerOptions;
-		this.clientsVersions = factory.Services.GetRequiredService<IClientsVersionsCache>();
-		this.session = factory.Services.GetRequiredService<ISession>();
+		jsonOptions = factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions;
+		clientsVersions = factory.Services.GetRequiredService<IClientsVersionsCache>();
+		session = factory.Services.GetRequiredService<ISession>();
 	}
 
 	public async Task InitializeAsync() {
-		await TestUtility.ResetAsync(session);
+		await ResetAsync(session);
 		clientsVersions.ClearCache();
 	}
 
@@ -54,12 +54,12 @@ public class ClientVersionTests : IAsyncLifetime
 	[Fact]
 	public async Task WhenClientDoesNotProvideClientVersionThenReturnBadRequest() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Trace}");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Trace}");
 
 		// Act
-		var response = await this.client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions);
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		ProblemDetails? result = JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions);
 
 		// Assert
 		Assert.NotNull(result);
@@ -70,7 +70,7 @@ public class ClientVersionTests : IAsyncLifetime
 	[Fact]
 	public async Task WhenThereIsNoClientInDatabaseThenSkipClientCheck() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Trace}");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Trace}");
 		await session.CreateQuery($"update  {nameof(ClientEntity)} set {nameof(ClientEntity.LatestVersion)} = null").ExecuteUpdateAsync();
 		await session.FlushAsync();
 		await session.DeleteAsync($"from {nameof(EndpointsVersionClientEntity)}");
@@ -79,10 +79,10 @@ public class ClientVersionTests : IAsyncLifetime
 		await session.FlushAsync();
 		await session.DeleteAsync($"from {nameof(ClientEntity)}");
 		await session.FlushAsync();
-		this.clientsVersions.ClearCache();
+		clientsVersions.ClearCache();
 
 		// Act
-		var response = await this.client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
 		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -92,13 +92,13 @@ public class ClientVersionTests : IAsyncLifetime
 	[Fact]
 	public async Task WhenInvalidClientSentThenReturnBadRequest() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Debug}");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Debug}");
 		request.Headers.Add(ClientVersionCheckFilter.ClientVersionHeaderKey, string.Join("-", Enumerable.Repeat("_", 129)));
 
 		// Act
-		var response = await this.client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions);
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		ProblemDetails? result = JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions);
 
 		// Assert
 		Assert.NotNull(result);
@@ -109,13 +109,13 @@ public class ClientVersionTests : IAsyncLifetime
 	[Fact]
 	public async Task WhenUndefinedClientVersionProvidedThenReturnBadRequest() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Information}");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Information}");
 		request.Headers.Add(ClientVersionCheckFilter.ClientVersionHeaderKey, "UndefinedClient");
 
 		// Act
-		var response = await this.client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions);
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		ProblemDetails? result = JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions);
 
 		// Assert
 		Assert.NotNull(result);
@@ -126,10 +126,10 @@ public class ClientVersionTests : IAsyncLifetime
 	[Fact]
 	public async Task WhenDeprecardClientSpecifiedThenReturnUpgradeResponseHeader() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Warning}");
-		var testClient = new ClientEntity() { Name = "Deprecard" };
-		await this.session.SaveAsync(testClient);
-		var testVersion = new ClientVersionEntity() {
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Warning}");
+		ClientEntity testClient = new() { Name = "Deprecard" };
+		await session.SaveAsync(testClient);
+		ClientVersionEntity testVersion = new() {
 			Client = testClient,
 			DownloadLink = "http://fb.ir/get/1",
 			Deprecation = SystemClock.Instance.GetCurrentInstant(),
@@ -137,8 +137,8 @@ public class ClientVersionTests : IAsyncLifetime
 			VersionCode = "One",
 			VersionNumber = 1,
 		};
-		await this.session.SaveAsync(testVersion);
-		var latestVersion = new ClientVersionEntity() {
+		await session.SaveAsync(testVersion);
+		ClientVersionEntity latestVersion = new() {
 			Client = testClient,
 			DownloadLink = "http://fb.ir/get/2",
 			Deprecation = null,
@@ -146,15 +146,15 @@ public class ClientVersionTests : IAsyncLifetime
 			VersionCode = "Two",
 			VersionNumber = 2,
 		};
-		await this.session.SaveAsync(latestVersion);
+		await session.SaveAsync(latestVersion);
 		testClient.LatestVersion = latestVersion;
-		await this.session.SaveOrUpdateAsync(testClient);
-		await this.session.FlushAsync();
-		this.clientsVersions.ClearCache();
+		await session.SaveOrUpdateAsync(testClient);
+		await session.FlushAsync();
+		clientsVersions.ClearCache();
 		request.Headers.Add(ClientVersionCheckFilter.ClientVersionHeaderKey, testVersion.VersionKey);
 
 		// Act
-		var response = await this.client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
 		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -167,10 +167,10 @@ public class ClientVersionTests : IAsyncLifetime
 	[Fact]
 	public async Task WhenExpiredClientSpecifiedThenReturnBadRequest() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Warning}");
-		var testClient = new ClientEntity() { Name = "Deprecard" };
-		await this.session.SaveAsync(testClient);
-		var testVersion = new ClientVersionEntity() {
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Warning}");
+		ClientEntity testClient = new() { Name = "Deprecard" };
+		await session.SaveAsync(testClient);
+		ClientVersionEntity testVersion = new() {
 			Client = testClient,
 			DownloadLink = "http://fb.ir/get/1",
 			Deprecation = SystemClock.Instance.GetCurrentInstant(),
@@ -178,8 +178,8 @@ public class ClientVersionTests : IAsyncLifetime
 			VersionCode = "One",
 			VersionNumber = 1,
 		};
-		await this.session.SaveAsync(testVersion);
-		var latestVersion = new ClientVersionEntity() {
+		await session.SaveAsync(testVersion);
+		ClientVersionEntity latestVersion = new() {
 			Client = testClient,
 			DownloadLink = "http://fb.ir/get/2",
 			Deprecation = null,
@@ -187,17 +187,17 @@ public class ClientVersionTests : IAsyncLifetime
 			VersionCode = "Two",
 			VersionNumber = 2,
 		};
-		await this.session.SaveAsync(latestVersion);
+		await session.SaveAsync(latestVersion);
 		testClient.LatestVersion = latestVersion;
-		await this.session.SaveOrUpdateAsync(testClient);
-		await this.session.FlushAsync();
-		this.clientsVersions.ClearCache();
+		await session.SaveOrUpdateAsync(testClient);
+		await session.FlushAsync();
+		clientsVersions.ClearCache();
 		request.Headers.Add(ClientVersionCheckFilter.ClientVersionHeaderKey, testVersion.VersionKey);
 
 		// Act
-		var response = await this.client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions);
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		ProblemDetails? result = JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions);
 
 		// Assert
 		Assert.NotNull(result);
@@ -208,15 +208,15 @@ public class ClientVersionTests : IAsyncLifetime
 	[Fact]
 	public async Task WhendSpecifiedClientDoesNotSupportRequestedEndpointsVersionThenReturnBadRequest() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/v1/Public/Current/Profile");
-		await this.session.DeleteAsync("from EndpointsVersionClientEntity");
-		await this.session.FlushAsync();
+		using HttpRequestMessage request = new(HttpMethod.Get, "/v1/Public/Current/Profile");
+		await session.DeleteAsync("from EndpointsVersionClientEntity");
+		await session.FlushAsync();
 		request.Headers.Add(ClientVersionCheckFilter.ClientVersionHeaderKey, "SWAGGER#1");
 
 		// Act
-		var response = await this.client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions);
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		ProblemDetails? result = JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions);
 
 		// Assert
 		Assert.NotNull(result);
@@ -227,13 +227,13 @@ public class ClientVersionTests : IAsyncLifetime
 	[Fact]
 	public async Task WhendSpecifiedClientRequestedEndpointsVersionThenReturnSuccess() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/v1/Public/Current/Profile");
+		using HttpRequestMessage request = new(HttpMethod.Get, "/v1/Public/Current/Profile");
 		request.Headers.Add(ClientVersionCheckFilter.ClientVersionHeaderKey, "SWAGGER#1");
 
 		// Act
-		var response = await this.client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions);
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		ProblemDetails? result = JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions);
 
 		// Assert
 		Assert.NotNull(result);

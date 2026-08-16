@@ -13,7 +13,7 @@ public partial class PermissionPolicyProvider(
 	private readonly ConcurrentDictionary<string, Lazy<Task<AuthorizationPolicy?>>> cache = new();
 
 	Task<AuthorizationPolicy?> IDynamicAuthorizationPolicyProvider.GetPolicyAsync(string policyName, CancellationToken cancellationToken) {
-		return this.cache.GetOrAdd(policyName, name => new Lazy<Task<AuthorizationPolicy?>>(() => CreatePolicyAsync(name))).Value;
+		return cache.GetOrAdd(policyName, name => new Lazy<Task<AuthorizationPolicy?>>(() => CreatePolicyAsync(name))).Value;
 	}
 
 	private static Task<AuthorizationPolicy?> CreatePolicyAsync(string policyName) {
@@ -21,11 +21,11 @@ public partial class PermissionPolicyProvider(
 			return Task.FromResult<AuthorizationPolicy?>(null);
 		}
 
-		var permission = Enum.Parse<Permissions>(policyName[AuthorizationPermissionAttribute.PolicyPrefix.Length..]);
+		Permissions permission = Enum.Parse<Permissions>(policyName[AuthorizationPermissionAttribute.PolicyPrefix.Length..]);
 
-		var policy = new AuthorizationPolicyBuilder()
-				.AddRequirements(new AuthorizationPermissionRequirement(permission))
-				.Build();
+		AuthorizationPolicy policy = new AuthorizationPolicyBuilder()
+			.AddRequirements(new AuthorizationPermissionRequirement(permission))
+			.Build();
 		return Task.FromResult<AuthorizationPolicy?>(policy);
 	}
 

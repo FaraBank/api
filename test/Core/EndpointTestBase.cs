@@ -1,5 +1,7 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using NHibernate;
 using NHibernate.Linq;
 using No1.Commons.Extensions;
 using No1.FaraBank.Api.LocalOnly;
@@ -12,9 +14,9 @@ namespace test.Core;
 
 public abstract class EndpointTestBase(IntegrationTestFactory factory)
 {
-	protected NHibernate.ISession Session { get; } = factory.Services.GetRequiredService<NHibernate.ISession>();
+	protected ISession Session { get; } = factory.Services.GetRequiredService<ISession>();
 
-	protected JsonSerializerOptions JsonOptions { get; } = factory.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Mvc.JsonOptions>>().Value.JsonSerializerOptions;
+	protected JsonSerializerOptions JsonOptions { get; } = factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions;
 
 	protected static void VerifyResponseStatusWithin(HttpResponseMessage response, string body, params HttpStatusCode[] statuses) {
 		ArgumentNullException.ThrowIfNull(response);
@@ -30,29 +32,28 @@ public abstract class EndpointTestBase(IntegrationTestFactory factory)
 
 	protected static async Task ClearAuthorizationCacheAsync(HttpClient client) {
 		ArgumentNullException.ThrowIfNull(client);
-		using var request = new HttpRequestMessage(HttpMethod.Post, $"/Test/X/{nameof(XController.ClearAuthorizationCache)}");
+		using HttpRequestMessage request = new(HttpMethod.Post, $"/Test/X/{nameof(XController.ClearAuthorizationCache)}");
 		await client.SendAsync(request);
 	}
 
 	protected async Task EnsureRoleHasNotPermission(HttpClient client, string role, Permissions permission) {
-		var deletables = await this.Session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Role == role && x.Permission == permission).FirstOrDefaultAsync();
+		AuthorizationRolePermissionEntity? deletables = await Session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Role == role && x.Permission == permission).FirstOrDefaultAsync();
 		if (deletables.HasValue()) {
-			await this.Session.DeleteAsync(deletables);
-			await this.Session.FlushAsync();
+			await Session.DeleteAsync(deletables);
+			await Session.FlushAsync();
 		}
 
 		await ClearAuthorizationCacheAsync(client);
 	}
 
 	protected async Task EnsureRoleHasPermission(HttpClient client, string role, Permissions permission) {
-		_ = (await this.Session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Role == role && x.Permission == permission).FirstOrDefaultAsync())
-			?? await this.Session.SaveAsync(new AuthorizationRolePermissionEntity() { Role = role, Permission = permission });
+		_ = await Session.Query<AuthorizationRolePermissionEntity>().Where(x => x.Role == role && x.Permission == permission).FirstOrDefaultAsync() ?? await Session.SaveAsync(new AuthorizationRolePermissionEntity { Role = role, Permission = permission });
 
-		await this.Session.FlushAsync();
+		await Session.FlushAsync();
 		await ClearAuthorizationCacheAsync(client);
 	}
 
 	protected T Deserialize<T>(HttpResponseMessage response, string body) where T : notnull {
-		return TryCatch(() => Exec(() => JsonSerializer.Deserialize<T>(body, this.JsonOptions)), x => throw new DeserializeException<T>(response.StatusCode, body, x));
+		return TryCatch(() => Exec(() => JsonSerializer.Deserialize<T>(body, JsonOptions)), x => throw new DeserializeException<T>(response.StatusCode, body, x));
 	}
 }

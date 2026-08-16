@@ -14,7 +14,7 @@ public class GlobalExceptionHandler(
 	async ValueTask<bool> IExceptionHandler.TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken) {
 		logger.LogError(exception, "Unhandled exception: {Message}", exception.Message);
 
-		var statusCode = exception switch {
+		int statusCode = exception switch {
 			BadHttpRequestException => StatusCodes.Status400BadRequest,
 			UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
 			HttpExceptionBase httpException => (int)httpException.Status,
@@ -23,15 +23,15 @@ public class GlobalExceptionHandler(
 
 		httpContext.Response.StatusCode = statusCode;
 
-		var problemDetails = new ProblemDetails {
+		ProblemDetails problemDetails = new() {
 			Status = statusCode,
 
 			// Title & details are left null → .NET will fill them with default
 			Type = $"https://httpstatuses.com/{statusCode}",
 		};
 
-		var configuration = NullExpressionException.Exec(() => httpContext.RequestServices).GetRequiredService<IConfiguration>();
-		var config = DevelopmentConfig.Get(configuration);
+		IConfiguration configuration = NullExpressionException.Exec(() => httpContext.RequestServices).GetRequiredService<IConfiguration>();
+		DevelopmentConfig config = DevelopmentConfig.Get(configuration);
 		if (config.PrintDetailsPublicly && !environment.IsProduction()) {
 			problemDetails.Extensions["stackTrace"] = exception.ToString()
 				.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries)
@@ -41,7 +41,7 @@ public class GlobalExceptionHandler(
 			problemDetails.Extensions["exceptionMessage"] = exception.Message;
 		}
 
-		var problemDetailsContext = new ProblemDetailsContext {
+		ProblemDetailsContext problemDetailsContext = new() {
 			HttpContext = httpContext,
 			ProblemDetails = problemDetails,
 			Exception = exception,

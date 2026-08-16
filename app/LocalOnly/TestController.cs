@@ -8,6 +8,7 @@ using No1.FaraBank.Api.Services.Security.Expression;
 using No1.FaraBank.Api.Services.Security.Permission;
 using No1.FaraBank.Api.Services.Security.Scope;
 using NodaTime;
+using System.Diagnostics.CodeAnalysis;
 
 namespace No1.FaraBank.Api.LocalOnly;
 
@@ -18,12 +19,16 @@ public partial class TestController(ILogger<TestController> logger, IClockContra
 {
 	[AllowAnonymous]
 	[HttpGet(nameof(ThrowException))]
-	[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S112:General or reserved exceptions should never be thrown", Justification = "Keep")]
-	public void ThrowException() => throw new Exception("Exception Message");
+	[SuppressMessage("Major Code Smell", "S112:General or reserved exceptions should never be thrown", Justification = "Keep")]
+	public void ThrowException() {
+		throw new Exception("Exception Message");
+	}
 
 	[AllowAnonymous]
 	[HttpPost(nameof(InvalidModel))]
-	public SampleModel InvalidModel(SampleModel input) => input;
+	public SampleModel InvalidModel(SampleModel input) {
+		return input;
+	}
 
 	[AllowAnonymous]
 	[HttpGet(nameof(Log))]
@@ -89,15 +94,18 @@ public partial class TestController(ILogger<TestController> logger, IClockContra
 
 	[AllowAnonymous]
 	[HttpGet(nameof(ScopedCreate))]
-	public Task<string> ScopedCreate([ScopedParameterExpression("User.GlobalID")] Guid ownerId, string title) => Task.FromResult($"{title}@{ownerId}");
+	public Task<string> ScopedCreate([ScopedParameterExpression("User.GlobalID")] Guid ownerId, string title) {
+		return Task.FromResult($"{title}@{ownerId}");
+	}
 
 	[AllowAnonymous]
 	[HttpPost(nameof(ScopedList))]
 	public Task<SampleModel> ScopedList(
-		[ScopedParameterExpression(@"!User.Roles.Contains(""Manager"")", nameof(SampleModel.GlobalID), "User.GlobalID")]
-		[ScopedParameterExpression(nameof(SampleModel.ID), "42")]
+		[ScopedParameterExpression(@"!User.Roles.Contains(""Manager"")", nameof(SampleModel.GlobalID), "User.GlobalID")] [ScopedParameterExpression(nameof(SampleModel.ID), "42")]
 		SampleModel model
-	) => Task.FromResult(model);
+	) {
+		return Task.FromResult(model);
+	}
 
 	[LoggerMessage(Level = LogLevel.Trace, Message = "LogTrace is being called at {instant} with message `{message}`")]
 	internal static partial void LogTrace(ILogger logger, Instant instant, string message);

@@ -5,25 +5,27 @@ using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Modules.File;
 using No1.FaraBank.Api.Services.Core;
+using System.Reflection;
+using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Modules.FilePattern;
 
-public class FilePatternEntityService(ISessionFactory sessionFactory, NHibernate.ISession session) : ModelServiceBase<FilePatternEntity>(session), IFilePatternEntityContract
+public class FilePatternEntityService(ISessionFactory sessionFactory, ISession session) : ModelServiceBase<FilePatternEntity>(session), IFilePatternEntityContract
 {
 	async Task<FilePatternEntity?> IFilePatternEntityContract.PersistAsync(FilePatternProtectedParam input, CancellationToken cancellationToken) {
-		var entityType = TypeUtility.ResolveType(input.EntityType) ?? throw new ParameterException<FilePatternProtectedParam>(input, x => x.EntityType, "Type can not be loaded.");
+		Type entityType = TypeUtility.ResolveType(input.EntityType) ?? throw new ParameterException<FilePatternProtectedParam>(input, x => x.EntityType, "Type can not be loaded.");
 		_ = sessionFactory.GetClassMetadata(entityType) ?? throw new ParameterException<FilePatternProtectedParam>(input, x => x.EntityType, "Type is not an entity.");
-		var property = entityType.GetProperty(input.PropertyName) ?? throw new ParameterException<FilePatternProtectedParam>(input, x => x.PropertyName, $"Property does not exist in type {entityType.Name}.");
+		PropertyInfo property = entityType.GetProperty(input.PropertyName) ?? throw new ParameterException<FilePatternProtectedParam>(input, x => x.PropertyName, $"Property does not exist in type {entityType.Name}.");
 		ParameterException<FilePatternProtectedParam>.ThrowIf(property.PropertyType != typeof(FileEntity), input, x => x.PropertyName, $"Property has type `{property.PropertyType.Name}` instead of `{typeof(FileEntity).Name}`");
 
-		var key = $"{entityType.Name}.{property.Name}";
+		string key = $"{entityType.Name}.{property.Name}";
 
-		if ((await session.Query<FilePatternEntity>().Where(x => x.Key == key && x.GlobalID != input.GlobalID).SingleOrDefaultAsync(cancellationToken)) is { } duplicate) {
+		if (await session.Query<FilePatternEntity>().Where(x => x.Key == key && x.GlobalID != input.GlobalID).SingleOrDefaultAsync(cancellationToken) is { } duplicate) {
 			throw new ParameterException<FilePatternProtectedParam>(input, x => x.EntityType, $"pattern `{duplicate.GlobalID}` already uses key `{key}`");
 		}
 
-		var pattern = input.GlobalID.HasValue
-			? (await this.GetByGlobalIdAsync(input.GlobalID.Value, x => x, cancellationToken)) ?? throw new StaticEntityNotFoundException<FilePatternEntity>(input.GlobalID.Value)
+		FilePatternEntity pattern = input.GlobalID.HasValue
+			? await GetByGlobalIdAsync(input.GlobalID.Value, x => x, cancellationToken) ?? throw new StaticEntityNotFoundException<FilePatternEntity>(input.GlobalID.Value)
 			: new FilePatternEntity();
 
 		pattern.EntityType = entityType.Name;
@@ -47,7 +49,7 @@ public class FilePatternEntityService(ISessionFactory sessionFactory, NHibernate
 	}
 
 	public override async Task<FilePatternEntity> DeleteAsync(FilePatternEntity entity, CancellationToken cancellationToken = default) {
-		var filesCount = await session.Query<FileEntity>().Where(x => x.Pattern == entity).CountAsync(cancellationToken);
+		int filesCount = await session.Query<FileEntity>().Where(x => x.Pattern == entity).CountAsync(cancellationToken);
 		if (filesCount > 0) {
 			throw new BadHttpRequestException($"Unable to delete FilePattern. It is being used for {filesCount} files");
 		}

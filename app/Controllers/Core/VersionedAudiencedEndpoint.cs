@@ -2,7 +2,7 @@
 
 public abstract record VersionedAudiencedEndpoint(int Version, EndpointProtectionModels Audience)
 {
-	internal static readonly VersionedAudiencedEndpoint[] Versions = [Version1Protected.Instance, Version1Public.Instance,];
+	internal static readonly VersionedAudiencedEndpoint[] Versions = [Version1Protected.Instance, Version1Public.Instance];
 
 	public string UrlPrefix => $"v{Version}/{Audience}";
 

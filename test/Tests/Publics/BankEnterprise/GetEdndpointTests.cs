@@ -16,20 +16,22 @@ public class GetEdndpointTests(IntegrationTestFactory factory) : EndpointTestBas
 	private const Permissions Permission = Permissions.PublicBankEnterpriseRead;
 
 	public async Task InitializeAsync() {
-		await TestUtility.ResetAsync(Session);
+		await ResetAsync(Session);
 	}
 
-	public Task DisposeAsync() => Task.CompletedTask;
+	public Task DisposeAsync() {
+		return Task.CompletedTask;
+	}
 
 	[Fact]
 	public async Task WhenNotAuthenticatedThenReturnUnauthorized() {
 		// Assert
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl).WithTestName();
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl).WithTestName();
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.Unauthorized);
@@ -38,15 +40,15 @@ public class GetEdndpointTests(IntegrationTestFactory factory) : EndpointTestBas
 	[Fact]
 	public async Task WhenAuthenticatedButWithoutProperPermissionThenReturnForbidden() {
 		// Assert
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasNotPermission(client, "Customer", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.Forbidden);
@@ -55,15 +57,15 @@ public class GetEdndpointTests(IntegrationTestFactory factory) : EndpointTestBas
 	[Fact]
 	public async Task WhenAuthenticatedWithProperPermissionThenExecuteEndpoint() {
 		// Assert
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Customer", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		VerifyResponseStatusExcept(response, body, HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden);
@@ -72,17 +74,17 @@ public class GetEdndpointTests(IntegrationTestFactory factory) : EndpointTestBas
 	[Fact]
 	public async Task WhenEntityFoundThenReturnSuccess() {
 		// Assert
-		var entity = await FileTestUtility.EnsureBankEnterprise(Session);
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		BankEnterpriseEntity entity = await FileTestUtility.EnsureBankEnterprise(Session);
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Customer", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = Deserialize<IEnumerable<BankEnterprisePublicPortable>>(response, body);
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		IEnumerable<BankEnterprisePublicPortable> result = Deserialize<IEnumerable<BankEnterprisePublicPortable>>(response, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);

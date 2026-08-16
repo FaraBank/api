@@ -9,30 +9,30 @@ public class ClientsVersionsCache(IClientVersionContract clientVersionProvider) 
 	private readonly Dictionary<string, ClientVersionProtected> cache = [];
 
 	int IClientsVersionsCache.CacheCount() {
-		return this.EnsureCache().Count;
+		return EnsureCache().Count;
 	}
 
 	void IClientsVersionsCache.ClearCache() {
-		this.cache.Clear();
+		cache.Clear();
 	}
 
 	ClientVersionProtected? IClientsVersionsCache.GetCached(string clientVersionKey) {
-		return this.EnsureCache().TryGetValue(clientVersionKey.ToUpper(), out var found) ? found : null;
+		return EnsureCache().TryGetValue(clientVersionKey.ToUpper(), out ClientVersionProtected? found) ? found : null;
 	}
 
 	private Dictionary<string, ClientVersionProtected> EnsureCache() {
-		if (this.cache.Count == 0) {
+		if (cache.Count == 0) {
 			lock (Lock) {
-				if (this.cache.Count == 0) {
-					var all = clientVersionProvider.AllAsync().Result;
-					foreach (var item in all) {
-						var cv = ClientVersionProtected.Create(item);
-						this.cache.Add(item.VersionKey.ToUpper(), cv);
+				if (cache.Count == 0) {
+					IEnumerable<ClientVersionEntity> all = clientVersionProvider.AllAsync().Result;
+					foreach (ClientVersionEntity item in all) {
+						ClientVersionProtected cv = ClientVersionProtected.Create(item);
+						cache.Add(item.VersionKey.ToUpper(), cv);
 					}
 				}
 			}
 		}
 
-		return this.cache;
+		return cache;
 	}
 }

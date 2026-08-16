@@ -1,4 +1,5 @@
 using Amazon.S3;
+using Amazon.S3.Model;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +16,7 @@ using No1.FaraBank.Api.Modules.FilePattern;
 using No1.FaraBank.Api.Modules.FileVersion;
 using No1.FaraBank.Api.Modules.Transaction;
 using No1.FaraBank.Api.Security;
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -23,8 +25,8 @@ using test.Core;
 namespace test.Tests.Publics;
 
 [Collection(nameof(IntegrationTestCollectionDefinition))]
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "_")]
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Assertions", "xUnit2024:Do not use boolean asserts for simple equality tests", Justification = "_")]
+[SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "_")]
+[SuppressMessage("Assertions", "xUnit2024:Do not use boolean asserts for simple equality tests", Justification = "_")]
 public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestBase(factory), IAsyncLifetime
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Public.Prefix}/Files";
@@ -33,12 +35,12 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 
 	private const string Extensions = "jpg|jpeg|png|gif|webp|svg|bmp|tiff|tif|ico|avif|heic|svg";
 
-	private readonly JsonSerializerOptions jsonOptions = factory.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Mvc.JsonOptions>>().Value.JsonSerializerOptions;
+	private readonly JsonSerializerOptions jsonOptions = factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions;
 
 	private readonly Guid ownerGlobalId = Guid.Parse("bcf62c5d-8cf2-4f9f-9d0e-4b27adfee035");
 
 	public async Task InitializeAsync() {
-		await TestUtility.ResetAsync(Session);
+		await ResetAsync(Session);
 	}
 
 	public Task DisposeAsync() {
@@ -48,12 +50,12 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 	[Fact]
 	public async Task WhenNotAuthenticatedThenReturnUnauthorized() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		request.Content = Generate(new FileUploadPublicParams(null, null, TestFile.SampleTextFile, Guid.NewGuid(), "TransactionEntity.Picture"));
 
 		// Act
-		var response = await client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
 		Assert.True(response.StatusCode == HttpStatusCode.Unauthorized);
@@ -62,16 +64,16 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 	[Fact]
 	public async Task WhenAuthenticatedButWithoutProperPermissionThenReturnForbidden() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
-		using var request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
 			it.Headers.Add("Authorization", $"Bearer {token}");
 			it.Content = Generate(new FileUploadPublicParams(null, null, TestFile.SampleTextFile, Guid.NewGuid(), "TransactionEntity.Picture"));
 		});
 		await EnsureRoleHasNotPermission(client, "Customer", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
 		Assert.True(response.StatusCode == HttpStatusCode.Forbidden);
@@ -80,16 +82,16 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 	[Fact]
 	public async Task WhenProvideOwnerGlobalIdEvenLoggedInUserIdThenReturnForbidden() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
-		using var request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
 			it.Headers.Add("Authorization", $"Bearer {token}");
 			it.Content = Generate(new FileUploadPublicParams(ownerGlobalId, null, TestFile.SampleTextFile, Guid.NewGuid(), "TransactionEntity.Picture"));
 		});
 		await EnsureRoleHasPermission(client, "Customer", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
 		Assert.True(response.StatusCode == HttpStatusCode.Forbidden);
@@ -98,17 +100,17 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 	[Fact]
 	public async Task WhenAuthenticatedWithProperPermissionThenExecuteEndpoint() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
-		using var request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
 			it.Headers.Add("Authorization", $"Bearer {token}");
 			it.Content = Generate(new FileUploadPublicParams(null, null, TestFile.SampleTextFile, Guid.NewGuid(), "TransactionEntity.Picture"));
 		});
 		await EnsureRoleHasPermission(client, "Customer", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		VerifyResponseStatusExcept(response, body, HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden);
@@ -117,18 +119,18 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 	[Fact]
 	public async Task WhenRequestedWithNonPresentPatternThenReturnBadRequest() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
-		using var request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
 			it.Headers.Add("Authorization", $"Bearer {token}");
 			it.Content = Generate(new FileUploadPublicParams(null, null, TestFile.SampleTextFile, Guid.NewGuid(), "TransactionEntity.Picture"));
 		});
 		await EnsureRoleHasPermission(client, "Customer", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -140,20 +142,20 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 	[Fact]
 	public async Task WhenRequestedWithNonPresentEntityGlobalIdThenReturnBadRequest() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
-		var filePattern = await EnsureFilePattern();
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		FilePatternEntity filePattern = await EnsureFilePattern();
 		Guid entityGlobalId = Guid.NewGuid();
-		using var request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
 			it.Headers.Add("Authorization", $"Bearer {token}");
 			it.Content = Generate(new FileUploadPublicParams(null, null, TestFile.SamplePNGFile.Value, entityGlobalId, filePattern.Key));
 		});
 		await EnsureRoleHasPermission(client, "Customer", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -165,20 +167,20 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 	[Fact]
 	public async Task WhenFileIsEmptyThenReturnBadRequest() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
-		var filePattern = await EnsureFilePattern();
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		FilePatternEntity filePattern = await EnsureFilePattern();
 		Guid entityGlobalId = Guid.NewGuid();
-		using var request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
 			it.Headers.Add("Authorization", $"Bearer {token}");
 			it.Content = Generate(new FileUploadPublicParams(null, null, TestFile.SampleEmptyFile, entityGlobalId, filePattern.Key));
 		});
 		await EnsureRoleHasPermission(client, "Customer", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -190,20 +192,20 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 	[Fact]
 	public async Task WhenFileExtensionIsNotSupportedThenReturnBadRequest() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
-		var filePattern = await EnsureFilePattern();
-		var transaction = await EnsureTransaction(this.ownerGlobalId);
-		using var request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		FilePatternEntity filePattern = await EnsureFilePattern();
+		TransactionEntity transaction = await EnsureTransaction(ownerGlobalId);
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
 			it.Headers.Add("Authorization", $"Bearer {token}");
 			it.Content = Generate(new FileUploadPublicParams(null, null, TestFile.SampleTextFile, transaction.GlobalID, filePattern.Key));
 		});
 		await EnsureRoleHasPermission(client, "Customer", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -215,20 +217,20 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 	[Fact]
 	public async Task WhenFileExtensionIsEmptyThenReturnBadRequest() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
-		var filePattern = await EnsureFilePattern();
-		var transaction = await EnsureTransaction(this.ownerGlobalId);
-		using var request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		FilePatternEntity filePattern = await EnsureFilePattern();
+		TransactionEntity transaction = await EnsureTransaction(ownerGlobalId);
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
 			it.Headers.Add("Authorization", $"Bearer {token}");
 			it.Content = Generate(new FileUploadPublicParams(null, null, TestFile.SampleExtlessFile, transaction.GlobalID, filePattern.Key));
 		});
 		await EnsureRoleHasPermission(client, "Customer", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -240,20 +242,20 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 	[Fact]
 	public async Task WhenEverythingIsOkThenReturnSuccess() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
-		var filePattern = await EnsureFilePattern();
-		var transaction = await EnsureTransaction(this.ownerGlobalId);
-		using var request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		FilePatternEntity filePattern = await EnsureFilePattern();
+		TransactionEntity transaction = await EnsureTransaction(ownerGlobalId);
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName().Init(it => {
 			it.Headers.Add("Authorization", $"Bearer {token}");
 			it.Content = Generate(new FileUploadPublicParams(null, null, TestFile.SamplePNGFile.Value, transaction.GlobalID, filePattern.Key));
 		});
 		await EnsureRoleHasPermission(client, "Customer", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FilePublicPortable>(body, this.jsonOptions)), x => throw new DeserializeException<FilePublicPortable>(response.StatusCode, body, x));
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		FilePublicPortable result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FilePublicPortable>(body, jsonOptions)), x => throw new DeserializeException<FilePublicPortable>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -261,10 +263,10 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		Assert.Equal(1, await Session.Query<FileEntity>().Where(x => x.GlobalID == result.GlobalID).CountAsync());
 		Assert.Equal(1, await Session.Query<FileVersionEntity>().Where(x => x.File.GlobalID == result.GlobalID).CountAsync());
 
-		var s3 = factory.Services.GetNeededService<IAmazonS3>();
-		var storageConfig = factory.Services.GetNeededService<StorageConfig>();
-		var fileResponse = await s3.GetObjectAsync(storageConfig.BucketName, result.VersionGlobalID.ToString());
-		using var fileReader = new StreamReader(fileResponse.ResponseStream);
+		IAmazonS3 s3 = factory.Services.GetNeededService<IAmazonS3>();
+		StorageConfig storageConfig = factory.Services.GetNeededService<StorageConfig>();
+		GetObjectResponse? fileResponse = await s3.GetObjectAsync(storageConfig.BucketName, result.VersionGlobalID.ToString());
+		using StreamReader fileReader = new(fileResponse.ResponseStream);
 		string fileContent = await fileReader.ReadToEndAsync();
 		Assert.Equal(20_526, fileContent.Length);
 	}
@@ -272,25 +274,25 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 	[Fact]
 	public async Task WhenNewFileUploadedThenCreateNewVersionAndReturnOk() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
-		var filePattern = await EnsureFilePattern();
-		var transaction = await EnsureTransaction(this.ownerGlobalId);
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		FilePatternEntity filePattern = await EnsureFilePattern();
+		TransactionEntity transaction = await EnsureTransaction(ownerGlobalId);
 		await EnsureRoleHasPermission(client, "Customer", Permission);
 
-		using var arrangeRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
+		using HttpRequestMessage arrangeRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		arrangeRequest.Headers.Add("Authorization", $"Bearer {token}");
 		arrangeRequest.Content = Generate(new FileUploadPublicParams(null, null, TestFile.SamplePNGFile.Value, transaction.GlobalID, filePattern.Key));
-		var uploaded = await GetResponseAsync<FilePublicPortable>(client, arrangeRequest, jsonOptions);
+		FilePublicPortable uploaded = await GetResponseAsync<FilePublicPortable>(client, arrangeRequest, jsonOptions);
 
-		using var actRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
+		using HttpRequestMessage actRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		actRequest.Headers.Add("Authorization", $"Bearer {token}");
 		actRequest.Content = Generate(new FileUploadPublicParams(null, /*New file is allowed when current file is provided.*/uploaded.GlobalID, TestFile.SampleSVGFile.Value, transaction.GlobalID, filePattern.Key));
 
 		// Act
-		var response = await client.SendAsync(actRequest);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FilePublicPortable>(body, this.jsonOptions)), x => throw new DeserializeException<FilePublicPortable>(response.StatusCode, body, x));
+		HttpResponseMessage response = await client.SendAsync(actRequest);
+		string body = await response.Content.ReadAsStringAsync();
+		FilePublicPortable result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FilePublicPortable>(body, jsonOptions)), x => throw new DeserializeException<FilePublicPortable>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -298,36 +300,36 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		Assert.Equal(1, await Session.Query<FileEntity>().Where(x => x.GlobalID == result.GlobalID).CountAsync());
 		Assert.Equal(2, await Session.Query<FileVersionEntity>().Where(x => x.File.GlobalID == result.GlobalID).CountAsync());
 
-		var s3 = factory.Services.GetNeededService<IAmazonS3>();
-		var storageConfig = factory.Services.GetNeededService<StorageConfig>();
-		var fileResponse = await s3.GetObjectAsync(storageConfig.BucketName, result.VersionGlobalID.ToString());
-		using var fileReader = new StreamReader(fileResponse.ResponseStream);
+		IAmazonS3 s3 = factory.Services.GetNeededService<IAmazonS3>();
+		StorageConfig storageConfig = factory.Services.GetNeededService<StorageConfig>();
+		GetObjectResponse? fileResponse = await s3.GetObjectAsync(storageConfig.BucketName, result.VersionGlobalID.ToString());
+		using StreamReader fileReader = new(fileResponse.ResponseStream);
 		string fileContent = await fileReader.ReadToEndAsync();
-		Assert.Equal(6_572, fileContent.Length);
+		Assert.Equal(6_739, fileContent.Length);
 	}
 
 	[Fact]
 	public async Task WhenEntityAlreadyHasFileUpdateEntity() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
-		var filePattern = await EnsureFilePattern();
-		var transaction = await EnsureTransaction(this.ownerGlobalId);
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		FilePatternEntity filePattern = await EnsureFilePattern();
+		TransactionEntity transaction = await EnsureTransaction(ownerGlobalId);
 		await EnsureRoleHasPermission(client, "Customer", Permission);
 
-		using var arrangeRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
+		using HttpRequestMessage arrangeRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		arrangeRequest.Headers.Add("Authorization", $"Bearer {token}");
 		arrangeRequest.Content = Generate(new FileUploadPublicParams(null, null, TestFile.SamplePNGFile.Value, transaction.GlobalID, filePattern.Key));
-		var uploaded = await GetResponseAsync<FilePublicPortable>(client, arrangeRequest, jsonOptions);
+		FilePublicPortable uploaded = await GetResponseAsync<FilePublicPortable>(client, arrangeRequest, jsonOptions);
 
-		using var actRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
+		using HttpRequestMessage actRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		actRequest.Headers.Add("Authorization", $"Bearer {token}");
 		actRequest.Content = Generate(new FileUploadPublicParams(null, /*New file is not allowed when current file is not provided.*/null, TestFile.SamplePNGFile.Value, transaction.GlobalID, filePattern.Key));
 
 		// Act
-		var response = await client.SendAsync(actRequest);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = Deserialize<FileProtectedPortable>(response, body);
+		HttpResponseMessage response = await client.SendAsync(actRequest);
+		string body = await response.Content.ReadAsStringAsync();
+		FileProtectedPortable result = Deserialize<FileProtectedPortable>(response, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -338,20 +340,20 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 	[Fact]
 	public async Task WhenEntityOwnedByOthersThenReturnForbidden() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
-		var filePattern = await EnsureFilePattern();
-		var transaction = await EnsureTransaction(Guid.NewGuid());
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		FilePatternEntity filePattern = await EnsureFilePattern();
+		TransactionEntity transaction = await EnsureTransaction(Guid.NewGuid());
 		await EnsureRoleHasPermission(client, "Customer", Permission);
 
-		using var actRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
+		using HttpRequestMessage actRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		actRequest.Headers.Add("Authorization", $"Bearer {token}");
 		actRequest.Content = Generate(new FileUploadPublicParams(null, null, TestFile.SamplePNGFile.Value, transaction.GlobalID, filePattern.Key));
 
 		// Act
-		var response = await client.SendAsync(actRequest);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		HttpResponseMessage response = await client.SendAsync(actRequest);
+		string body = await response.Content.ReadAsStringAsync();
+		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -363,20 +365,20 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 	[Fact]
 	public async Task WhenUploadingFileForUnownableEntityThenReturnForbidden() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
-		var filePattern = await EnsureFilePattern(entityType: typeof(BankEnterpriseEntity), propertyName: nameof(BankEnterpriseEntity.Logo));
-		var bankEnterprise = await EnsureBankEnterprise();
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		FilePatternEntity filePattern = await EnsureFilePattern(typeof(BankEnterpriseEntity), nameof(BankEnterpriseEntity.Logo));
+		BankEnterpriseEntity bankEnterprise = await EnsureBankEnterprise();
 		await EnsureRoleHasPermission(client, "Customer", Permission);
 
-		using var actRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
+		using HttpRequestMessage actRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		actRequest.Headers.Add("Authorization", $"Bearer {token}");
 		actRequest.Content = Generate(new FileUploadPublicParams(null, null, TestFile.SamplePNGFile.Value, bankEnterprise.GlobalID, filePattern.Key));
 
 		// Act
-		var response = await client.SendAsync(actRequest);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		HttpResponseMessage response = await client.SendAsync(actRequest);
+		string body = await response.Content.ReadAsStringAsync();
+		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -388,19 +390,19 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 	[Fact]
 	public async Task WhenFileIsBigThenReturnBadRequest() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		var filePattern = await EnsureFilePattern(maxSize: 100);
-		var transaction = await EnsureTransaction(this.ownerGlobalId);
+		FilePatternEntity filePattern = await EnsureFilePattern(maxSize: 100);
+		TransactionEntity transaction = await EnsureTransaction(ownerGlobalId);
 		request.Content = Generate(new FileUploadPublicParams(null, null, TestFile.SamplePNGFile.Value, transaction.GlobalID, filePattern.Key));
 		await EnsureRoleHasPermission(client, "Customer", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, this.jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
 
 		// Assert
 		Assert.NotNull(result);
@@ -421,9 +423,9 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 	}
 
 	private static async Task<T> GetResponseAsync<T>(HttpClient client, HttpRequestMessage request, JsonSerializerOptions jsonOptions)
-	where T : notnull {
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		where T : notnull {
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 		return TryCatch(() => Exec(() => JsonSerializer.Deserialize<T>(body, jsonOptions)), x => throw new DeserializeException<T>(response.StatusCode, body, x));
 	}
 
@@ -444,7 +446,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		propertyName ??= nameof(TransactionEntity.Picture);
 		string key = $"{entityType.Name}.{propertyName}";
 
-		if ((await this.Session.Query<FilePatternEntity>().Where(x => x.Key == key).SingleOrDefaultAsync()) is FilePatternEntity filePattern) {
+		if (await Session.Query<FilePatternEntity>().Where(x => x.Key == key).SingleOrDefaultAsync() is FilePatternEntity filePattern) {
 			if (filePattern.MaxLength != maxSize) {
 				filePattern.MaxLength = maxSize;
 				await Session.UpdateAsync(filePattern);
@@ -453,26 +455,26 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 			return filePattern;
 		}
 
-		await this.Session.SaveOrUpdateAsync(Out(new FilePatternEntity() { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType.Name, Extensions = Extensions, Key = key, PropertyName = propertyName, DownloadMode = UploadedFileDownloadMode.DirectLink }, out var fp));
+		await Session.SaveOrUpdateAsync(Out(new FilePatternEntity { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType.Name, Extensions = Extensions, Key = key, PropertyName = propertyName, DownloadMode = UploadedFileDownloadMode.DirectLink }, out FilePatternEntity fp));
 		return fp;
 	}
 
 	private async Task<TransactionEntity> EnsureTransaction(Guid ownerGlobalId) {
-		if ((await this.Session.Query<TransactionEntity>().Where(x => x.OwnerGlobalID == ownerGlobalId).SingleOrDefaultAsync()) is TransactionEntity entity) {
+		if (await Session.Query<TransactionEntity>().Where(x => x.OwnerGlobalID == ownerGlobalId).SingleOrDefaultAsync() is TransactionEntity entity) {
 			return entity;
 		}
 
-		await this.Session.SaveOrUpdateAsync(Out(out var e, new TransactionEntity() { OwnerGlobalID = ownerGlobalId }));
+		await Session.SaveOrUpdateAsync(Out(out TransactionEntity e, new TransactionEntity { OwnerGlobalID = ownerGlobalId }));
 		return e;
 	}
 
 	private async Task<BankEnterpriseEntity> EnsureBankEnterprise() {
-		if ((await this.Session.Query<BankEnterpriseEntity>().SingleOrDefaultAsync()) is BankEnterpriseEntity entity) {
+		if (await Session.Query<BankEnterpriseEntity>().SingleOrDefaultAsync() is BankEnterpriseEntity entity) {
 			return entity;
 		}
 
-		var e = new BankEnterpriseEntity();
-		await this.Session.SaveOrUpdateAsync(e);
+		BankEnterpriseEntity e = new();
+		await Session.SaveOrUpdateAsync(e);
 		return e;
 	}
 }

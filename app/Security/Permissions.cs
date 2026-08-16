@@ -1,6 +1,8 @@
-﻿namespace No1.FaraBank.Api.Security;
+﻿using System.Diagnostics.CodeAnalysis;
 
-[System.Diagnostics.CodeAnalysis.SuppressMessage("StyleCop.CSharp.DocumentationRules", "SA1602:Enumeration items should be documented", Justification = "_")]
+namespace No1.FaraBank.Api.Security;
+
+[SuppressMessage("StyleCop.CSharp.DocumentationRules", "SA1602:Enumeration items should be documented", Justification = "_")]
 public enum Permissions
 {
 	Default,

@@ -2,5 +2,5 @@
 
 public interface IOwnedEntity
 {
-	public Guid OwnerGlobalID { get; }
+	Guid OwnerGlobalID { get; }
 }

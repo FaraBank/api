@@ -5,5 +5,5 @@ namespace No1.FaraBank.Api.Modules.Platform;
 public class PlatformEntity : EntityBase
 {
 	[UniqueIndex(nameof(Name))]
-	public virtual string Name { get; set; } = string.Empty;
+	public virtual string Name { get; init; } = string.Empty;
 }

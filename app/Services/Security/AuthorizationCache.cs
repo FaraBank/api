@@ -10,14 +10,14 @@ public class AuthorizationCache(IServiceProvider serviceProvider) : IAuthorizati
 	private readonly ResettableLazy<Task<Dictionary<Permissions, string[]>>> lazyPermissionsRoles = new(() => serviceProvider.GetRequiredService<IAuthorizationRolePermissionContract>()!.PermissionsRolesAsync());
 
 	void IAuthorizationCache.ClearCache() {
-		this.lazyPermissionsRoles.Reset();
+		lazyPermissionsRoles.Reset();
 	}
 
 	async Task<string[]?> IAuthorizationCache.GetRolesAsync(Permissions permission) {
-		if ((await this.lazyPermissionsRoles.Value).TryGetValue(permission, out var roles)) {
+		if ((await lazyPermissionsRoles.Value).TryGetValue(permission, out string[]? roles)) {
 			return roles;
-		} else {
-			return null;
 		}
+
+		return null;
 	}
 }

@@ -15,16 +15,16 @@ public class LoggingTests
 	public LoggingTests(IntegrationTestFactory factory) {
 		ArgumentNullException.ThrowIfNull(factory);
 		TestSerilogSink.LogEvents.Clear();
-		this.client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 	}
 
 	[Fact]
 	public async Task WhenTraceMessageLogPostedThenLoggerSkips() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Trace}");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Trace}");
 
 		// Act
-		_ = await this.client.SendAsync(request);
+		_ = await client.SendAsync(request);
 
 		// Assert
 		Assert.False(TestSerilogSink.LogEvents.IsEmpty);
@@ -34,10 +34,10 @@ public class LoggingTests
 	[Fact]
 	public async Task WhenDebugMessageLogPostedThenLoggerSkips() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Debug}");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Debug}");
 
 		// Act
-		_ = await this.client.SendAsync(request);
+		_ = await client.SendAsync(request);
 
 		// Assert
 		Assert.False(TestSerilogSink.LogEvents.IsEmpty);
@@ -47,10 +47,10 @@ public class LoggingTests
 	[Fact]
 	public async Task WhenInformationMessageLogPostedThenLoggerPersist() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Information}");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Information}");
 
 		// Act
-		_ = await this.client.SendAsync(request);
+		_ = await client.SendAsync(request);
 
 		// Assert
 		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<TestController>(nameof(TestController.LogInformation)));
@@ -59,10 +59,10 @@ public class LoggingTests
 	[Fact]
 	public async Task WhenWarningMessageLogPostedThenLoggerPersist() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Warning}");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Warning}");
 
 		// Act
-		_ = await this.client.SendAsync(request);
+		_ = await client.SendAsync(request);
 
 		// Assert
 		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<TestController>(nameof(TestController.LogWarning)));
@@ -71,10 +71,10 @@ public class LoggingTests
 	[Fact]
 	public async Task WhenErrorMessageLogPostedThenLoggerPersist() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Error}");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Error}");
 
 		// Act
-		_ = await this.client.SendAsync(request);
+		_ = await client.SendAsync(request);
 
 		// Assert
 		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<TestController>(nameof(TestController.LogError)));
@@ -83,10 +83,10 @@ public class LoggingTests
 	[Fact]
 	public async Task WhenCriticalMessageLogPostedThenLoggerPersist() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Critical}");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Critical}");
 
 		// Act
-		_ = await this.client.SendAsync(request);
+		_ = await client.SendAsync(request);
 
 		// Assert
 		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<TestController>(nameof(TestController.LogCritical)));
@@ -95,10 +95,10 @@ public class LoggingTests
 	[Fact]
 	public async Task WhenAnEndpointGetCalledThenRequestWillBeLogged() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Information}");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Information}");
 
 		// Act
-		_ = await this.client.SendAsync(request);
+		_ = await client.SendAsync(request);
 
 		// Assert
 		Assert.Contains(TestSerilogSink.LogEvents, x => x.MessageTemplate.Text == "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000} ms");
@@ -107,10 +107,10 @@ public class LoggingTests
 	[Fact]
 	public async Task WhenAnEndpointThrowsExceptionThenExceptionWillBeLogged() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, "/LocalOnly/Test/" + nameof(TestController.ThrowException));
+		using HttpRequestMessage request = new(HttpMethod.Get, "/LocalOnly/Test/" + nameof(TestController.ThrowException));
 
 		// Act
-		_ = await this.client.SendAsync(request);
+		_ = await client.SendAsync(request);
 
 		// Assert
 		Assert.Contains(TestSerilogSink.LogEvents, x => x.Level == LogEventLevel.Error && x.Exception?.GetType() == typeof(Exception));

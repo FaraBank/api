@@ -15,12 +15,11 @@ public class ParameterException<TParam>(TParam input, Expression<Func<TParam, ob
 	private static string GetPropertyPath<T>(Expression<Func<T, object>> expression) {
 		Expression? body = expression.Body;
 
-		if (body is UnaryExpression unary &&
-			unary.NodeType == ExpressionType.Convert) {
+		if (body is UnaryExpression { NodeType: ExpressionType.Convert } unary) {
 			body = unary.Operand;
 		}
 
-		var members = new Stack<string>();
+		Stack<string> members = new();
 
 		while (body is MemberExpression member) {
 			members.Push(member.Member.Name);

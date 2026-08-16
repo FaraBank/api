@@ -6,25 +6,26 @@ using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Services.Core;
 using NodaTime.Extensions;
+using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Modules.FileVersion;
 
-public class FileVersionCoreService(NHibernate.ISession session, IClockContract clock, StorageConfig storageConfig, IAmazonS3 s3) : ModelServiceBase<FileVersionEntity>(session), IFileVersionCoreContract
+public class FileVersionCoreService(ISession session, IClockContract clock, StorageConfig storageConfig, IAmazonS3 s3) : ModelServiceBase<FileVersionEntity>(session), IFileVersionCoreContract
 {
 	Task<int> IFileVersionCoreContract.DeleteAsync(FileVersionProtectedFilter filter, CancellationToken cancellationToken) {
 		return filter.DeleteResultAsync<FileVersionEntity>(session, cancellationToken);
 	}
 
 	async Task<string> IFileVersionCoreContract.SignedUrl(Guid globalId, CancellationToken cancellationToken) {
-		var version = await ((IFileVersionCoreContract)this).GetByGlobalIdAsync(globalId, x => x, cancellationToken) ?? throw new StaticEntityNotFoundException<FileVersionEntity>(globalId);
-		var request = new GetPreSignedUrlRequest {
+		FileVersionEntity version = await ((IFileVersionCoreContract)this).GetByGlobalIdAsync(globalId, x => x, cancellationToken) ?? throw new StaticEntityNotFoundException<FileVersionEntity>(globalId);
+		GetPreSignedUrlRequest request = new() {
 			BucketName = storageConfig.BucketName,
 			Key = version.GlobalID.ToString(),
 			Verb = HttpVerb.GET,
 			Expires = clock.Now().Plus(storageConfig.DownloadUrlTimeout.ToDuration()).ToDateTimeUtc(),
 		};
 
-		var url = await s3.GetPreSignedURLAsync(request);
+		string? url = await s3.GetPreSignedURLAsync(request);
 		if (url.StartsWith("https://", StringComparison.InvariantCultureIgnoreCase) && storageConfig.PublicUrl.StartsWith("http://", StringComparison.InvariantCultureIgnoreCase)) {
 			url = url.Replace("https://", "http://", StringComparison.InvariantCultureIgnoreCase);
 		}
@@ -33,7 +34,7 @@ public class FileVersionCoreService(NHibernate.ISession session, IClockContract 
 	}
 
 	async Task<string> IFileVersionCoreContract.PermanentUrl(Guid globalId, CancellationToken cancellationToken) {
-		var version = await ((IFileVersionCoreContract)this).GetByGlobalIdAsync(globalId, x => x, cancellationToken) ?? throw new StaticEntityNotFoundException<FileVersionEntity>(globalId);
+		FileVersionEntity version = await ((IFileVersionCoreContract)this).GetByGlobalIdAsync(globalId, x => x, cancellationToken) ?? throw new StaticEntityNotFoundException<FileVersionEntity>(globalId);
 		return $"/v1/Public/Files/{version.GlobalID}";
 	}
 }

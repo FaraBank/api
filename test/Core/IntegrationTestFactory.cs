@@ -7,11 +7,12 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using No1.Commons.Utility;
 using No1.FaraBank.Api;
 using No1.FaraBank.Api.Config;
+using System.Diagnostics.CodeAnalysis;
 using Testcontainers.PostgreSql;
 
 namespace test.Core;
 
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "_")]
+[SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "_")]
 public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
 	private const bool ReuseContainers = true;
@@ -34,7 +35,7 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 #pragma warning restore CS0162 // Unreachable code detected
 		.Build();
 
-	[System.Diagnostics.CodeAnalysis.SuppressMessage("StyleCop.CSharp.ReadabilityRules", "SA1118:Parameter should not span multiple lines", Justification = "<>")]
+	[SuppressMessage("StyleCop.CSharp.ReadabilityRules", "SA1118:Parameter should not span multiple lines", Justification = "<>")]
 	private readonly IContainer kcContainer = new ContainerBuilder("ghcr.io/farabank/kcxkc:dev")
 		.WithReuse(ReuseContainers)
 		.WithNetwork(TestContainerNetwork)
@@ -49,7 +50,7 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		.WithCommand("server", "-s3")
 		.WithNetwork(TestContainerNetwork)
 		.WithNetworkAliases("sw")
-		.WithEnvironment(new Dictionary<string, string>() {
+		.WithEnvironment(new Dictionary<string, string> {
 			{ "AWS_ACCESS_KEY_ID", "FILE_S3_KEY" },
 			{ "AWS_SECRET_ACCESS_KEY", "SECRET33" },
 			{ "S3_BUCKET", "uploads" },
@@ -61,40 +62,42 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		.WithImagePullPolicy(PullPolicy.Always)
 		.Build();
 
-	[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1055:URI-like return values should not be strings", Justification = "_")]
-	public string KcUrl() => $"http://localhost:{this.kcContainer.GetMappedPublicPort(8080)}";
-
-	[System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1303:Do not pass literals as localized parameters", Justification = "_")]
+	[SuppressMessage("Globalization", "CA1303:Do not pass literals as localized parameters", Justification = "_")]
 	async Task IAsyncLifetime.InitializeAsync() {
 		await TestContainerNetwork.CreateAsync();
 
-		await this.dbContainer.StartAsync();
+		await dbContainer.StartAsync();
 
-		await this.kcContainer.StartAsync();
-		await this.swContainer.StartAsync();
+		await kcContainer.StartAsync();
+		await swContainer.StartAsync();
 	}
 
 	async Task IAsyncLifetime.DisposeAsync() {
-		await this.dbContainer.StopAsync();
-		await this.kcContainer.StopAsync();
-		await this.swContainer.StopAsync();
+		await dbContainer.StopAsync();
+		await kcContainer.StopAsync();
+		await swContainer.StopAsync();
+	}
+
+	[SuppressMessage("Design", "CA1055:URI-like return values should not be strings", Justification = "_")]
+	public string KcUrl() {
+		return $"http://localhost:{kcContainer.GetMappedPublicPort(8080)}";
 	}
 
 	protected override void ConfigureWebHost(IWebHostBuilder builder) {
 		ArgumentNullException.ThrowIfNull(builder);
 		builder.UseEnvironment("test");
 
-		Console.WriteLine($"PG is available at {this.dbContainer.GetConnectionString()}");
+		Console.WriteLine($"PG is available at {dbContainer.GetConnectionString()}");
 
 		builder.UseSetting($"{nameof(NHibernateExtendedConfig)}:{nameof(NHibernateExtendedConfig.ConnectionString)}", $"Server=localhost;Port={dbContainer.GetMappedPublicPort(5432)};Database=fb;uid=fb_dml_api;pwd=password");
 
-		var kcUrl = this.KcUrl();
+		string kcUrl = KcUrl();
 		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.PublicUrl)}", $"{kcUrl}/realms/fb");
 		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.PrivateUrl)}", $"{kcUrl}/realms/fb");
 		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.HealthUrl)}", $"{kcUrl}/health/ready");
 
-		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.ServiceUrl)}", $"http://localhost:{this.swContainer.GetMappedPublicPort(8333)}");
-		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.PublicUrl)}", $"http://localhost:{this.swContainer.GetMappedPublicPort(8333)}");
+		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.ServiceUrl)}", $"http://localhost:{swContainer.GetMappedPublicPort(8333)}");
+		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.PublicUrl)}", $"http://localhost:{swContainer.GetMappedPublicPort(8333)}");
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.AccessKey)}", "FILE_S3_KEY");
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.SecretKey)}", "SECRET33");
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.BucketName)}", "uploads");

@@ -1,6 +1,4 @@
-﻿namespace No1.FaraBank.Api.Controllers.Core;
-
-using Microsoft.AspNetCore.Mvc.Controllers;
+﻿using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.OpenApi;
 using No1.Commons.Exceptions;
 using Swashbuckle.AspNetCore.Filters;
@@ -8,6 +6,8 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+
+namespace No1.FaraBank.Api.Controllers.Core;
 
 public sealed class MultipleExamplesOperationFilter(IServiceProvider serviceProvider) : IOperationFilter
 {
@@ -114,11 +114,11 @@ public sealed class MultipleExamplesOperationFilter(IServiceProvider serviceProv
 
 	private object? CreateExample(Type providerType) {
 		object provider = serviceProvider.GetService(providerType) ?? throw new InvalidOperationException($"Example provider '{providerType.FullName}' is not registered.");
-		var exampleType = NullExpressionException.Exec(() => provider.GetType().GetInterfaces()
+		Type exampleType = NullExpressionException.Exec(() => provider.GetType().GetInterfaces()
 			.Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IExamplesProvider<>))
 			.Select(i => i.GetGenericArguments()[0]).FirstOrDefault());
 		const string getExamples = nameof(IExamplesProvider<>.GetExamples);
-		var method = typeof(IExamplesProvider<>).MakeGenericType(exampleType).GetMethod(getExamples);
+		MethodInfo? method = typeof(IExamplesProvider<>).MakeGenericType(exampleType).GetMethod(getExamples);
 
 		return method == null
 			? throw new InvalidOperationException($"Example provider '{providerType.FullName}' does not contain {getExamples}().")

@@ -10,7 +10,7 @@ public class TypeFilter : IPropertyFilter
 	}
 
 	public TypeFilter(Type type) {
-		this.TypeValue = type;
+		TypeValue = type;
 	}
 
 	[TypeConverter(typeof(TextTypeConverter))]
@@ -18,12 +18,8 @@ public class TypeFilter : IPropertyFilter
 
 	public TextFilter? TextValue { get; set; }
 
-	public static TypeFilter By<T>() {
-		return new TypeFilter(typeof(T));
-	}
-
 	IQueryPart? IPropertyFilter.BuildQuery(string propertyName) {
-		var queryParts = new List<IQueryPart>();
+		List<IQueryPart> queryParts = new();
 		if (TypeValue.HasValue()) {
 			queryParts.Add(new QuerySingleCondition(propertyName, PropertyConditionOperators.Equal, NullExpressionException.Valuable(TypeValue.AssemblyQualifiedName)));
 		}
@@ -36,8 +32,8 @@ public class TypeFilter : IPropertyFilter
 			return null;
 		}
 
-		var queryString = string.Join(" and ", queryParts.Select(x => x.Query));
-		var values = queryParts.SelectMany(x => x.Values).ToArray();
+		string queryString = string.Join(" and ", queryParts.Select(x => x.Query));
+		object[] values = queryParts.SelectMany(x => x.Values).ToArray();
 
 		return new ParameterizedValuedQuery(queryString, values);
 	}

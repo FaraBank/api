@@ -1,9 +1,9 @@
-﻿namespace test.Core;
-
-using Microsoft.AspNetCore.WebUtilities;
+﻿using Microsoft.AspNetCore.WebUtilities;
 using System.Collections;
 using System.ComponentModel;
 using System.Reflection;
+
+namespace test.Core;
 
 public static class QueryStringSerializer
 {
@@ -12,7 +12,7 @@ public static class QueryStringSerializer
 			return string.Empty;
 		}
 
-		var values = new List<KeyValuePair<string, string?>>();
+		List<KeyValuePair<string, string?>> values = new();
 		AddValues(values, null, obj);
 		return QueryHelpers.AddQueryString(string.Empty, values).TrimStart('?');
 	}
@@ -22,29 +22,29 @@ public static class QueryStringSerializer
 			return;
 		}
 
-		var type = Nullable.GetUnderlyingType(value.GetType()) ?? value.GetType();
-		var converter = TypeDescriptor.GetConverter(type);
+		Type type = Nullable.GetUnderlyingType(value.GetType()) ?? value.GetType();
+		TypeConverter converter = TypeDescriptor.GetConverter(type);
 
 		if (converter.CanConvertTo(typeof(string)) && converter.CanConvertFrom(typeof(string))) {
-			values.Add(new(prefix!, converter.ConvertToInvariantString(value)));
+			values.Add(new KeyValuePair<string, string?>(prefix!, converter.ConvertToInvariantString(value)));
 			return;
 		}
 
 		if (value is IEnumerable enumerable && value is not string) {
-			var index = 0;
-			foreach (var item in enumerable) {
+			int index = 0;
+			foreach (object? item in enumerable) {
 				AddValues(values, $"{prefix}[{index++}]", item);
 			}
 
 			return;
 		}
 
-		foreach (var property in type.GetProperties(BindingFlags.Instance | BindingFlags.Public)) {
+		foreach (PropertyInfo property in type.GetProperties(BindingFlags.Instance | BindingFlags.Public)) {
 			if (!property.CanRead) {
 				continue;
 			}
 
-			var propertyValue = property.GetValue(value);
+			object? propertyValue = property.GetValue(value);
 			if (propertyValue is null) {
 				continue;
 			}

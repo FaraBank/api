@@ -7,8 +7,6 @@ namespace No1.FaraBank.Api.Modules.BankAccount;
 
 public class BankAccountEntity : EntityBase, IOwnedEntity
 {
-	public virtual Guid OwnerGlobalID { get; set; }
-
 	public virtual Currency Currency { get; set; }
 
 	public virtual string? Name { get; set; }
@@ -28,4 +26,6 @@ public class BankAccountEntity : EntityBase, IOwnedEntity
 	public virtual Instant? BalanceLastUpdate { get; set; }
 
 	public virtual BankEnterpriseEntity? BankEnterprise { get; set; }
+
+	public virtual Guid OwnerGlobalID { get; init; }
 }

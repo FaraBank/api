@@ -1,9 +1,10 @@
 using Microsoft.AspNetCore.Http;
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
 namespace test.Core;
 
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1819:Properties should not return arrays", Justification = "_")]
+[SuppressMessage("Performance", "CA1819:Properties should not return arrays", Justification = "_")]
 public record TestFile(byte[] Content, string FileName, string MimeType) : IFormFile
 {
 	public static readonly TestFile SampleTextFile = new("Hello", "Sample.txt", "text/plain");
@@ -12,13 +13,13 @@ public record TestFile(byte[] Content, string FileName, string MimeType) : IForm
 
 	public static readonly TestFile SampleExtlessFile = new("Something", "Sample", "text/plain");
 
-	public static readonly Lazy<TestFile> SamplePNGFile = new(() => new(
+	public static readonly Lazy<TestFile> SamplePNGFile = new(() => new TestFile(
 		new StreamReader(typeof(TestFile).Assembly.GetManifestResourceStream("test.Res.farabank_logo.png")!).ReadToEnd(),
 		"farabank_logo.png",
 		"image/png"
 	));
 
-	public static readonly Lazy<TestFile> SampleSVGFile = new(() => new(
+	public static readonly Lazy<TestFile> SampleSVGFile = new(() => new TestFile(
 		new StreamReader(typeof(TestFile).Assembly.GetManifestResourceStream("test.Res.farabank_logo.svg")!).ReadToEnd(),
 		"farabank_logo.svg",
 		"image/svg"

@@ -1,12 +1,14 @@
-﻿using No1.FaraBank.Api.Modules.Client;
+﻿using NHibernate;
+using No1.FaraBank.Api.Modules.Client;
 using No1.FaraBank.Api.Modules.ClientVersion;
 using No1.FaraBank.Api.Modules.EndpointsVersionClient;
+using System.Runtime.CompilerServices;
 
 namespace test.Core;
 
 internal static class TestUtility
 {
-	public static HttpRequestMessage WithTestName(this HttpRequestMessage request, [System.Runtime.CompilerServices.CallerMemberName] string testName = "") {
+	public static HttpRequestMessage WithTestName(this HttpRequestMessage request, [CallerMemberName] string testName = "") {
 		request.Headers.Add("X-TEST", testName);
 		return request;
 	}
@@ -16,31 +18,31 @@ internal static class TestUtility
 	}
 
 	public static T Out<T>(T val, out T var)
-	where T : notnull {
+		where T : notnull {
 		var = val;
 		return val;
 	}
 
 	public static T Out<T>(out T var, T val)
-	where T : notnull {
+		where T : notnull {
 		var = val;
 		return val;
 	}
 
-	public static async Task ResetAsync(NHibernate.ISession session) {
+	public static async Task ResetAsync(ISession session) {
 		session.Clear();
 		await ClearAsync(session);
 
-		var swaggerClient = new ClientEntity() { Name = "Swagger" };
+		ClientEntity swaggerClient = new() { Name = "Swagger" };
 		await session.SaveAsync(swaggerClient);
-		var swaggerVersion = new ClientVersionEntity() { Client = swaggerClient, VersionNumber = 1, };
+		ClientVersionEntity swaggerVersion = new() { Client = swaggerClient, VersionNumber = 1 };
 		await session.SaveAsync(swaggerVersion);
-		var swaggerEndpoint = new EndpointsVersionClientEntity() { ClientVersion = swaggerVersion, Version = 1, };
+		EndpointsVersionClientEntity swaggerEndpoint = new() { ClientVersion = swaggerVersion, Version = 1 };
 		await session.SaveAsync(swaggerEndpoint);
 		await session.FlushAsync();
 	}
 
-	private static async Task ClearAsync(NHibernate.ISession session) {
+	private static async Task ClearAsync(ISession session) {
 		await session.DeleteAsync("from TransactionEntity");
 		await session.FlushAsync();
 		await session.DeleteAsync("from BankEnterpriseEntity");

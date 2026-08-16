@@ -6,5 +6,5 @@ namespace test.Core;
 [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "_")]
 internal sealed record TokenResponse(string access_token)
 {
-	public string AccessToken => this.access_token;
+	public string AccessToken => access_token;
 }

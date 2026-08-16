@@ -10,5 +10,7 @@ public class XController(IAuthorizationCache authorizationCache) : ControllerBas
 {
 	[AllowAnonymous]
 	[HttpPost(nameof(ClearAuthorizationCache))]
-	public void ClearAuthorizationCache() => authorizationCache.ClearCache();
+	public void ClearAuthorizationCache() {
+		authorizationCache.ClearCache();
+	}
 }

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using System.Reflection;
 
@@ -10,16 +11,16 @@ public sealed partial class AuthorizationExpressionFilter(IAuthorizationExpressi
 		ActionExecutingContext context,
 		ActionExecutionDelegate next
 	) {
-		LogStartExecuting(url: context.HttpContext.Request.Path);
+		LogStartExecuting(context.HttpContext.Request.Path);
 
-		var controllerActionDescriptor = context.ActionDescriptor as Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor;
-		var methodInfo = controllerActionDescriptor?.MethodInfo;
+		ControllerActionDescriptor? controllerActionDescriptor = context.ActionDescriptor as ControllerActionDescriptor;
+		MethodInfo? methodInfo = controllerActionDescriptor?.MethodInfo;
 		if (methodInfo == null) {
 			await next();
 			return;
 		}
 
-		var attribute = methodInfo.GetCustomAttribute<AuthorizationExpressionAttribute>() ?? context.Controller.GetType().GetCustomAttribute<AuthorizationExpressionAttribute>();
+		AuthorizationExpressionAttribute? attribute = methodInfo.GetCustomAttribute<AuthorizationExpressionAttribute>() ?? context.Controller.GetType().GetCustomAttribute<AuthorizationExpressionAttribute>();
 		if (attribute == null) {
 			await next();
 			return;
@@ -30,8 +31,8 @@ public sealed partial class AuthorizationExpressionFilter(IAuthorizationExpressi
 			return;
 		}
 
-		var methodParams = methodInfo.GetParameters();
-		var allowed = authorizationExpressionEvaluator.Evaluate(
+		ParameterInfo[] methodParams = methodInfo.GetParameters();
+		bool allowed = authorizationExpressionEvaluator.Evaluate(
 			attribute.Expression,
 			context.ActionArguments,
 			methodParams

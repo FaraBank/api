@@ -2,5 +2,7 @@
 
 public record PlatformProtectedPortable(string Name)
 {
-	internal static PlatformProtectedPortable Create(PlatformEntity entity) => new PlatformProtectedPortable(entity.Name);
+	internal static PlatformProtectedPortable Create(PlatformEntity entity) {
+		return new PlatformProtectedPortable(entity.Name);
+	}
 }

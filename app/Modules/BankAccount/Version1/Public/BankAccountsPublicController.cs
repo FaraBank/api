@@ -15,7 +15,9 @@ public class BankAccountsPublicController(IBankAccountContract bankAccountServic
 	[AuthorizationPermission(Permissions.PublicBankAccountRead)]
 	[AuthorizationExpression(@"User.Roles.Contains(""Manager"") || (User.Roles.Contains(""Customer"") && @IBankAccountContract.GetAccountOwnerGlobalIdAsync($id).Result != User.GlobalID)")]
 	[Route("{id:long}")]
-	public BankAccountOwnerPortable? Get([FromRoute] long id) => null;
+	public BankAccountOwnerPortable? Get([FromRoute] long id) {
+		return null;
+	}
 
 	[HttpPost]
 	[AuthorizationPermission(Permissions.PublicBankAccountWrite)]

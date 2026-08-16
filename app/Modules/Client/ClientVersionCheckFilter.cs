@@ -20,11 +20,11 @@ public partial class ClientVersionCheckFilter(
 
 	async Task IAsyncActionFilter.OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next) {
 		if (!clientConfig.CheckForVersion) {
-			this.LogDisabledVersionCheck();
+			LogDisabledVersionCheck();
 		} else if (clientsVersions.CacheCount() > 0) {
-			this.CheckClientVersion(context);
+			CheckClientVersion(context);
 		} else {
-			this.LogNoVersionDefined();
+			LogNoVersionDefined();
 		}
 
 		await next();
@@ -43,7 +43,7 @@ public partial class ClientVersionCheckFilter(
 	private static partial Regex VersionPathRegex();
 
 	private void CheckClientVersion(ActionExecutingContext context) {
-		var clientVersionKey = context.HttpContext.Request.Headers[ClientVersionHeaderKey].FirstOrDefault() ?? context.HttpContext.Request.Query[ClientVersionHeaderKey].FirstOrDefault();
+		string? clientVersionKey = context.HttpContext.Request.Headers[ClientVersionHeaderKey].FirstOrDefault() ?? context.HttpContext.Request.Query[ClientVersionHeaderKey].FirstOrDefault();
 
 		if (clientVersionKey.IsUseless()) {
 			throw new UnspecifiedClientException();
@@ -65,8 +65,8 @@ public partial class ClientVersionCheckFilter(
 			throw new ExpiredClientVersionException(clientVersion);
 		}
 
-		var path = NullExpressionException.Exec(() => context.HttpContext.Request.Path.Value);
-		var versionMatch = VersionPathRegex().Match(path);
+		string path = NullExpressionException.Exec(() => context.HttpContext.Request.Path.Value);
+		Match versionMatch = VersionPathRegex().Match(path);
 		if (versionMatch.Success) {
 			int endpointsVersion = int.Parse(versionMatch.Groups["version"].Value);
 
@@ -74,7 +74,7 @@ public partial class ClientVersionCheckFilter(
 				throw new ClientVersionEndpointVersionSupportException(clientVersion, endpointsVersion);
 			}
 		} else {
-			this.LogPathHasNotVersion(path);
+			LogPathHasNotVersion(path);
 		}
 	}
 }

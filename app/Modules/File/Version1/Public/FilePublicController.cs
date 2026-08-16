@@ -23,7 +23,7 @@ public class FilePublicController(IFilePublicContract fileProvider) : Controller
 	[AllowAnonymous]
 	[HttpGet("{globalId:guid}")]
 	public async Task<IActionResult?> Stream([FromRoute] Guid globalId) {
-		var result = await fileProvider.Stream(globalId);
+		StreamFileOutput result = await fileProvider.Stream(globalId);
 		return File(result.FileStream, result.ContentType, null, result.LastModified, result.EntityTag, result.EnableRangeProcessing);
 	}
 }

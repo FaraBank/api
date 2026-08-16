@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -22,16 +23,16 @@ public class ScopeTests
 		ArgumentNullException.ThrowIfNull(factory);
 		this.factory = factory;
 		TestSerilogSink.LogEvents.Clear();
-		this.client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 	}
 
 	[Fact]
 	public async Task WhenUnauthenticatedRequestThenReturnForbiddenEvenIfEndpointAllowedAnonymous() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.ScopedCreate)}?ownerId={Guid.Empty}&title=val");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.ScopedCreate)}?ownerId={Guid.Empty}&title=val");
 
 		// Act
-		var response = await this.client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
 		Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -40,13 +41,13 @@ public class ScopeTests
 	[Fact]
 	public async Task WhenScopeAppliedOnParameterThenParameterWillBeChanged() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.ScopedCreate)}?ownerId={Guid.Empty}&title=the");
-		var token = await KeyCloakUtility.Token(this.factory, "cm@fb.ir", "password");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.ScopedCreate)}?ownerId={Guid.Empty}&title=the");
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
-		var response = await this.client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -56,20 +57,19 @@ public class ScopeTests
 	[Fact]
 	public async Task WhenScopeAppliedOnParameterPartiallyThenParameterWillBeChangePartially() {
 		// Arrange
-		var sampleModel = new SampleModel(0, Guid.Empty, "Text", LogLevel.Trace);
-		using var request = new HttpRequestMessage(HttpMethod.Post, $"/LocalOnly/Test/{nameof(TestController.ScopedList)}") {
-			Content = JsonContent.Create(sampleModel),
-		};
+		SampleModel sampleModel = new(0, Guid.Empty, "Text", LogLevel.Trace);
+		using HttpRequestMessage request = new(HttpMethod.Post, $"/LocalOnly/Test/{nameof(TestController.ScopedList)}");
+		request.Content = JsonContent.Create(sampleModel);
 
 		// login with customer that enables GlobalID change.
-		var token = await KeyCloakUtility.Token(this.factory, "cm@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		var jsonOptions = this.factory.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Mvc.JsonOptions>>().Value.JsonSerializerOptions;
+		JsonSerializerOptions jsonOptions = factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions;
 
 		// Act
-		var response = await this.client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<SampleModel>(body, jsonOptions);
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		SampleModel? result = JsonSerializer.Deserialize<SampleModel>(body, jsonOptions);
 
 		// Assert
 		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -84,20 +84,19 @@ public class ScopeTests
 	[Fact]
 	public async Task WhenScopeAppliedOnParameterConditionallyWithFalseResultThenParameterWontChange() {
 		// Arrange
-		var sampleModel = new SampleModel(0, Guid.Empty, "Text", LogLevel.Trace);
-		using var request = new HttpRequestMessage(HttpMethod.Post, $"/LocalOnly/Test/{nameof(TestController.ScopedList)}") {
-			Content = JsonContent.Create(sampleModel),
-		};
+		SampleModel sampleModel = new(0, Guid.Empty, "Text", LogLevel.Trace);
+		using HttpRequestMessage request = new(HttpMethod.Post, $"/LocalOnly/Test/{nameof(TestController.ScopedList)}");
+		request.Content = JsonContent.Create(sampleModel);
 
 		// login with manager that disables GlobalID change.
-		var token = await KeyCloakUtility.Token(this.factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		var jsonOptions = this.factory.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Mvc.JsonOptions>>().Value.JsonSerializerOptions;
+		JsonSerializerOptions jsonOptions = factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions;
 
 		// Act
-		var response = await this.client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<SampleModel>(body, jsonOptions);
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		SampleModel? result = JsonSerializer.Deserialize<SampleModel>(body, jsonOptions);
 
 		// Assert
 		Assert.Equal(HttpStatusCode.OK, response.StatusCode);

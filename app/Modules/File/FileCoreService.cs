@@ -1,5 +1,6 @@
 ﻿using Amazon.S3;
 using Amazon.S3.Model;
+using NHibernate.Criterion;
 using NHibernate.Linq;
 using No1.Commons.Exceptions;
 using No1.Commons.Utility;
@@ -10,10 +11,11 @@ using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Modules.FilePattern;
 using No1.FaraBank.Api.Modules.FileVersion;
 using No1.FaraBank.Api.Services.Core;
+using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Modules.File;
 
-public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageConfig storageConfig, IAmazonS3 s3, IFilePatternEntityContract patternProvider, ILoggedInUserContract loggedInUserProvider, NHibernate.ISession session, IClockContract clock) : ModelServiceBase<FileEntity>(session), IFileCoreContract
+public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageConfig storageConfig, IAmazonS3 s3, IFilePatternEntityContract patternProvider, ILoggedInUserContract loggedInUserProvider, ISession session, IClockContract clock) : ModelServiceBase<FileEntity>(session), IFileCoreContract
 {
 	async Task<FileEntity> IFileCoreContract.UploadAsync(
 		Guid? ownerGlobalId,
@@ -23,7 +25,7 @@ public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageCo
 		IFormFile file,
 		CancellationToken cancellationToken
 	) {
-		var pattern = await patternProvider.GetByKeyAsync(patternKey, cancellationToken) ?? throw new StaticEntityNotFoundException<FilePatternEntity>(x => x.Key, patternKey);
+		FilePatternEntity pattern = await patternProvider.GetByKeyAsync(patternKey, cancellationToken) ?? throw new StaticEntityNotFoundException<FilePatternEntity>(x => x.Key, patternKey);
 
 		if (file.Length <= 0) {
 			throw new EmptyFileUploadedException();
@@ -42,10 +44,9 @@ public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageCo
 			throw new UnsupportedFileException(extension, pattern.Extensions);
 		}
 
-		var entityType = NullExpressionException.Valuable(TypeUtility.ResolveType(pattern.EntityType));
+		Type entityType = NullExpressionException.Valuable(TypeUtility.ResolveType(pattern.EntityType));
 
-		var entity = await session.CreateCriteria(entityType).Add(NHibernate.Criterion.Restrictions.Eq(nameof(EntityBase.GlobalID), entityGlobalId)).UniqueResultAsync(cancellationToken)
-			?? throw new DynamicEntityNotFoundException(entityType, entityGlobalId);
+		object? entity = await session.CreateCriteria(entityType).Add(Restrictions.Eq(nameof(EntityBase.GlobalID), entityGlobalId)).UniqueResultAsync(cancellationToken) ?? throw new DynamicEntityNotFoundException(entityType, entityGlobalId);
 
 		if (ownerGlobalId.HasValue) {
 			if (entity is not IOwnedEntity ownedEntity) {
@@ -59,27 +60,27 @@ public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageCo
 			throw new UnownableEntityNeededException(entityType);
 		}
 
-		var current = await this.CurrentUploadedFileID(pattern, entityGlobalId, cancellationToken);
+		FileEntity? current = await CurrentUploadedFileID(pattern, entityGlobalId, cancellationToken);
 		if (current.HasValue()) {
 			if (ownerGlobalId.HasValue && current.OwnerGlobalID != ownerGlobalId.Value) {
 				throw new UnmatchedFileOwnerException(current.GlobalID, current.OwnerGlobalID, ownerGlobalId.Value);
 			}
 		} else {
-			var filter = new FileProtectedFilter() {
+			FileProtectedFilter filter = new() {
 				GlobalID = globalId.HasValue ? new ComparableFilter<Guid>(globalId.Value) : null,
 				OwnerGlobalID = ownerGlobalId.HasValue ? new ComparableFilter<Guid>(ownerGlobalId.Value) : null,
 				EntityGlobalID = new ComparableFilter<Guid>(entityGlobalId),
 				Pattern = new EntityFilter<FilePatternEntity>(pattern),
 			};
 
-			current = await filter.UniqueResultAsync<FileEntity>(session, cancellationToken: cancellationToken);
+			current = await filter.UniqueResultAsync<FileEntity>(session, cancellationToken);
 		}
 
 		if (globalId.HasValue && entity == null) {
 			throw new StaticEntityNotFoundException<FileEntity>(globalId.Value);
 		}
 
-		current ??= new FileEntity() { Created = clock.Now(), EntityGlobalID = entityGlobalId, OwnerGlobalID = ownerGlobalId, Pattern = pattern, };
+		current ??= new FileEntity { Created = clock.Now(), EntityGlobalID = entityGlobalId, OwnerGlobalID = ownerGlobalId, Pattern = pattern };
 
 		current.DownloadsCount = 0;
 		current.FileName = Path.GetFileName(file.FileName);
@@ -88,7 +89,7 @@ public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageCo
 		current.Updated = clock.Now();
 		current.UploaderID = loggedInUserProvider.GetLoggedInUser()?.GlobalID ?? throw new LoggedInUserNeededException();
 
-		var version = new FileVersionEntity {
+		FileVersionEntity version = new() {
 			File = current,
 			BytesCount = file.Length,
 			Extension = extension,
@@ -104,10 +105,10 @@ public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageCo
 		await session.SaveOrUpdateAsync(version, cancellationToken);
 		await session.UpdateAsync(entity, cancellationToken);
 
-		await using var uploadedFileStream = file.OpenReadStream();
+		await using Stream uploadedFileStream = file.OpenReadStream();
 
 		await s3.PutObjectAsync(
-			new PutObjectRequest { BucketName = storageConfig.BucketName, Key = version.GlobalID.ToString(), InputStream = uploadedFileStream, ContentType = file.ContentType, },
+			new PutObjectRequest { BucketName = storageConfig.BucketName, Key = version.GlobalID.ToString(), InputStream = uploadedFileStream, ContentType = file.ContentType },
 			cancellationToken
 		);
 
@@ -128,7 +129,7 @@ public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageCo
 	}
 
 	private async Task<FileEntity> CurrentUploadedFileID(FilePatternEntity pattern, Guid entityGlobalId, CancellationToken cancellationToken = default) {
-		var current = await session.Query<FileEntity>().Where(x => x.Pattern == pattern && x.EntityGlobalID == entityGlobalId).SingleOrDefaultAsync(cancellationToken);
+		FileEntity? current = await session.Query<FileEntity>().Where(x => x.Pattern == pattern && x.EntityGlobalID == entityGlobalId).SingleOrDefaultAsync(cancellationToken);
 		return current;
 	}
 }

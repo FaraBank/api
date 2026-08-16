@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Logging;
 using No1.Commons.Extensions;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.LocalOnly;
@@ -16,7 +17,7 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory)
 	[Fact]
 	public async Task WhenRequestAnEndpointThatThrowsExceptionThenExpectDetailsOnNonProductionAndFormattedJson() {
 		// Create a customized client for this test only
-		var client = factory.WithWebHostBuilder(builder => {
+		HttpClient client = factory.WithWebHostBuilder(builder => {
 			builder.UseEnvironment("test");
 
 			// Override specific configuration keys for this test
@@ -25,11 +26,11 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory)
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
-		using var request = new HttpRequestMessage(HttpMethod.Get, "/LocalOnly/Test/ThrowException");
+		using HttpRequestMessage request = new(HttpMethod.Get, "/LocalOnly/Test/ThrowException");
 
-		var response = await client.SendAsync(request);
-		var json = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json)!;
+		HttpResponseMessage response = await client.SendAsync(request);
+		string json = await response.Content.ReadAsStringAsync();
+		Dictionary<string, JsonElement>? result = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json)!;
 
 		Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
 		Assert.NotEmpty(json);
@@ -49,7 +50,7 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory)
 	[Fact]
 	public async Task WhenRequestAnEndpointThatThrowsExceptionThenExpectNoDetailsOnProductionAndSingleLineJson() {
 		// Create a customized client for this test only
-		var client = factory.WithWebHostBuilder(builder => {
+		HttpClient client = factory.WithWebHostBuilder(builder => {
 			builder.UseEnvironment("test");
 
 			// Override specific configuration keys for this test
@@ -58,11 +59,11 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory)
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
-		using var request = new HttpRequestMessage(HttpMethod.Get, "/LocalOnly/Test/ThrowException");
+		using HttpRequestMessage request = new(HttpMethod.Get, "/LocalOnly/Test/ThrowException");
 
-		var response = await client.SendAsync(request);
-		var json = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json)!;
+		HttpResponseMessage response = await client.SendAsync(request);
+		string json = await response.Content.ReadAsStringAsync();
+		Dictionary<string, JsonElement>? result = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json)!;
 
 		Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
 		Assert.NotEmpty(json);
@@ -81,7 +82,7 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory)
 	[Fact]
 	public async Task WhenRequestWithInvalidDataAndTrueFormatReponseJsonThenReturn400AndFormattedJsonProblemDetails() {
 		// Create a customized client for this test only
-		var client = factory.WithWebHostBuilder(builder => {
+		HttpClient client = factory.WithWebHostBuilder(builder => {
 			builder.UseEnvironment("test");
 
 			// Override specific configuration keys for this test
@@ -90,13 +91,13 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory)
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
-		using var request = new HttpRequestMessage(HttpMethod.Post, "/LocalOnly/Test/InvalidModel") {
-			Content = JsonContent.Create(new SampleModel(10, Guid.Empty, string.Empty, Microsoft.Extensions.Logging.LogLevel.Information)),
+		using HttpRequestMessage request = new(HttpMethod.Post, "/LocalOnly/Test/InvalidModel") {
+			Content = JsonContent.Create(new SampleModel(10, Guid.Empty, string.Empty, LogLevel.Information)),
 		};
 
-		var response = await client.SendAsync(request);
-		var json = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json)!;
+		HttpResponseMessage response = await client.SendAsync(request);
+		string json = await response.Content.ReadAsStringAsync();
+		Dictionary<string, JsonElement>? result = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json)!;
 
 		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 		Assert.NotEmpty(json);
@@ -117,7 +118,7 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory)
 	[Fact]
 	public async Task WhenRequestWithInvalidModelAndFalseFormatReponseJsonThenExpect400AndSingleLineJsonOutput() {
 		// Create a customized client for this test only
-		var client = factory.WithWebHostBuilder(builder => {
+		HttpClient client = factory.WithWebHostBuilder(builder => {
 			builder.UseEnvironment("test");
 
 			// Override specific configuration keys for this test
@@ -126,13 +127,13 @@ public class ExceptionHandlingTests(IntegrationTestFactory factory)
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
-		using var request = new HttpRequestMessage(HttpMethod.Post, "/LocalOnly/Test/InvalidModel") {
+		using HttpRequestMessage request = new(HttpMethod.Post, "/LocalOnly/Test/InvalidModel") {
 			Content = new StringContent("{'ID': '10', GlobalID: '', Text: 12)}", MediaTypeHeaderValue.Parse("text/json")),
 		};
 
-		var response = await client.SendAsync(request);
-		var json = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json)!;
+		HttpResponseMessage response = await client.SendAsync(request);
+		string json = await response.Content.ReadAsStringAsync();
+		Dictionary<string, JsonElement>? result = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json)!;
 
 		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 		Assert.NotEmpty(json);

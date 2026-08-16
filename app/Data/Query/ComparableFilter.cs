@@ -10,17 +10,17 @@ public class ComparableFilter<T> : IPropertyFilter
 
 	public ComparableFilter(T? exact, CompareWithValueOperators onProvidedValue = CompareWithValueOperators.Equal) {
 		if (exact.HasValue()) {
-			this.Exact = new ExactValue<T>(exact, onProvidedValue, null);
+			Exact = new ExactValue<T>(exact, onProvidedValue);
 		}
 	}
 
 	public ComparableFilter(CompareWithoutValueOperators onEmptyValue) {
-		this.Exact = new ExactValue<T>(default, CompareWithValueOperators.Equal, onEmptyValue);
+		Exact = new ExactValue<T>(default, CompareWithValueOperators.Equal, onEmptyValue);
 	}
 
 	public ComparableFilter(BorderValue<T>? min, BorderValue<T>? max) {
-		this.Min = min;
-		this.Max = max;
+		Min = min;
+		Max = max;
 	}
 
 	public ExactValue<T>? Exact { get; set; }
@@ -34,7 +34,7 @@ public class ComparableFilter<T> : IPropertyFilter
 	public IList<T> None { get; } = [];
 
 	IQueryPart? IPropertyFilter.BuildQuery(string propertyName) {
-		var queryParts = new List<IQueryPart>();
+		List<IQueryPart> queryParts = new();
 		if (Any.IsUsable()) {
 			queryParts.Add(new QuerySingleCondition(propertyName, PropertyConditionOperators.In, Any.Select(x => (object)x)));
 		}
@@ -48,21 +48,21 @@ public class ComparableFilter<T> : IPropertyFilter
 		}
 
 		if (Min.HasValue()) {
-			var op = Min.Included ? PropertyConditionOperators.GreatorThanOrEqual : PropertyConditionOperators.GreatorThan;
-			queryParts.Add(new QuerySingleCondition(propertyName, op, [Min]));
+			PropertyConditionOperators op = Min.Included ? PropertyConditionOperators.GreatorThanOrEqual : PropertyConditionOperators.GreatorThan;
+			queryParts.Add(new QuerySingleCondition(propertyName, op, Min));
 		}
 
 		if (Max.HasValue()) {
-			var op = Max.Included ? PropertyConditionOperators.LessThanOrEquel : PropertyConditionOperators.LessThan;
-			queryParts.Add(new QuerySingleCondition(propertyName, op, [Max]));
+			PropertyConditionOperators op = Max.Included ? PropertyConditionOperators.LessThanOrEquel : PropertyConditionOperators.LessThan;
+			queryParts.Add(new QuerySingleCondition(propertyName, op, Max));
 		}
 
 		if (queryParts.IsEmpty()) {
 			return null;
 		}
 
-		var queryString = string.Join(" and ", queryParts.Select(x => x.Query));
-		var values = queryParts.SelectMany(x => x.Values).ToArray();
+		string queryString = string.Join(" and ", queryParts.Select(x => x.Query));
+		object[] values = queryParts.SelectMany(x => x.Values).ToArray();
 
 		return new ParameterizedValuedQuery(queryString, values);
 	}

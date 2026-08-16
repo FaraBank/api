@@ -18,8 +18,8 @@ public class GetPagedEndpointTests(IntegrationTestFactory factory) : EndpointTes
 	private const Permissions Permission = Permissions.ProtectedFilePatternRead;
 
 	public async Task InitializeAsync() {
-		this.Session.Clear();
-		await TestUtility.ResetAsync(Session);
+		Session.Clear();
+		await ResetAsync(Session);
 	}
 
 	public Task DisposeAsync() {
@@ -29,12 +29,12 @@ public class GetPagedEndpointTests(IntegrationTestFactory factory) : EndpointTes
 	[Fact]
 	public async Task WhenNotAuthenticatedThenReturnUnauthorized() {
 		// Assert
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl).WithTestName();
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl).WithTestName();
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.Unauthorized);
@@ -43,15 +43,15 @@ public class GetPagedEndpointTests(IntegrationTestFactory factory) : EndpointTes
 	[Fact]
 	public async Task WhenAuthenticatedButWithoutProperPermissionThenReturnForbidden() {
 		// Assert
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasNotPermission(client, "Manager", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.Forbidden);
@@ -60,15 +60,15 @@ public class GetPagedEndpointTests(IntegrationTestFactory factory) : EndpointTes
 	[Fact]
 	public async Task WhenAuthenticatedWithProperPermissionThenExecuteEndpoint() {
 		// Assert
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		VerifyResponseStatusExcept(response, body, HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden);
@@ -77,20 +77,20 @@ public class GetPagedEndpointTests(IntegrationTestFactory factory) : EndpointTes
 	[Fact]
 	public async Task WhenFilterByIdThenOnlyReturnMatchedItems() {
 		// Assert
-		var entity1 = await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo1");
+		FilePatternEntity entity1 = await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo1");
 		await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo2");
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		var filter = new FilePatternProtectedFilter() { ID = new ComparableFilter<long>(entity1.ID) };
-		var queryString = QueryStringSerializer.Serialize(filter);
-		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/?" + queryString).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		FilePatternProtectedFilter filter = new() { ID = new ComparableFilter<long>(entity1.ID) };
+		string queryString = QueryStringSerializer.Serialize(filter);
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/?" + queryString).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<PagedOutput<FilePatternProtectedPortable>>(body, this.JsonOptions)), x => throw new DeserializeException<PagedOutput<FilePatternProtectedPortable>>(response.StatusCode, body, x));
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		PagedOutput<FilePatternProtectedPortable> result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<PagedOutput<FilePatternProtectedPortable>>(body, JsonOptions)), x => throw new DeserializeException<PagedOutput<FilePatternProtectedPortable>>(response.StatusCode, body, x));
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
@@ -101,20 +101,20 @@ public class GetPagedEndpointTests(IntegrationTestFactory factory) : EndpointTes
 	[Fact]
 	public async Task WhenFilterByGlobalIdThenOnlyReturnMatchedItems() {
 		// Assert
-		var entity1 = await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo1");
+		FilePatternEntity entity1 = await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo1");
 		await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo2");
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		var filter = new FilePatternProtectedFilter() { GlobalID = new ComparableFilter<Guid>(entity1.GlobalID) };
-		var queryString = QueryStringSerializer.Serialize(filter);
-		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/?" + queryString).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		FilePatternProtectedFilter filter = new() { GlobalID = new ComparableFilter<Guid>(entity1.GlobalID) };
+		string queryString = QueryStringSerializer.Serialize(filter);
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/?" + queryString).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<PagedOutput<FilePatternProtectedPortable>>(body, this.JsonOptions)), x => throw new DeserializeException<PagedOutput<FilePatternProtectedPortable>>(response.StatusCode, body, x));
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		PagedOutput<FilePatternProtectedPortable> result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<PagedOutput<FilePatternProtectedPortable>>(body, JsonOptions)), x => throw new DeserializeException<PagedOutput<FilePatternProtectedPortable>>(response.StatusCode, body, x));
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
@@ -125,20 +125,20 @@ public class GetPagedEndpointTests(IntegrationTestFactory factory) : EndpointTes
 	[Fact]
 	public async Task WhenFilterByKeyThenOnlyReturnMatchedItems() {
 		// Assert
-		var entity1 = await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo1");
+		FilePatternEntity entity1 = await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo1");
 		await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo2");
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		var filter = new FilePatternProtectedFilter() { Key = new TextFilter(entity1.Key) };
-		var queryString = QueryStringSerializer.Serialize(filter);
-		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/?" + queryString).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		FilePatternProtectedFilter filter = new() { Key = new TextFilter(entity1.Key) };
+		string queryString = QueryStringSerializer.Serialize(filter);
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/?" + queryString).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<PagedOutput<FilePatternProtectedPortable>>(body, this.JsonOptions)), x => throw new DeserializeException<PagedOutput<FilePatternProtectedPortable>>(response.StatusCode, body, x));
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		PagedOutput<FilePatternProtectedPortable> result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<PagedOutput<FilePatternProtectedPortable>>(body, JsonOptions)), x => throw new DeserializeException<PagedOutput<FilePatternProtectedPortable>>(response.StatusCode, body, x));
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);

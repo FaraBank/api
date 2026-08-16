@@ -1,12 +1,13 @@
 ﻿using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Data.Shared;
+using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Modules.FilePattern;
 
-public class FilePatternProtectedService(IFilePatternEntityContract filePatternProvider, NHibernate.ISession session) : IFilePatternProtectedContract
+public class FilePatternProtectedService(IFilePatternEntityContract filePatternProvider, ISession session) : IFilePatternProtectedContract
 {
 	async Task<FilePatternProtectedPortable?> IFilePatternProtectedContract.PersistAsync(FilePatternProtectedParam input, CancellationToken cancellationToken) {
-		return (await filePatternProvider.PersistAsync(input, cancellationToken)) is { } entity ? FilePatternProtectedPortable.Create(entity) : null;
+		return await filePatternProvider.PersistAsync(input, cancellationToken) is { } entity ? FilePatternProtectedPortable.Create(entity) : null;
 	}
 
 	Task<PagedOutput<FilePatternProtectedPortable>> IFilePatternProtectedContract.PagedAsync(FilePatternProtectedFilter filter, PagedInput sortPagination, CancellationToken cancellationToken) {

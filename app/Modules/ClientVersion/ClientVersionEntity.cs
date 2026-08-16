@@ -2,6 +2,7 @@ using No1.FaraBank.Api.Data.Attributes;
 using No1.FaraBank.Api.Modules.Client;
 using No1.FaraBank.Api.Modules.EndpointsVersionClient;
 using NodaTime;
+using System.Diagnostics.CodeAnalysis;
 
 namespace No1.FaraBank.Api.Modules.ClientVersion;
 
@@ -17,11 +18,11 @@ public class ClientVersionEntity : EntityBase
 	public virtual int VersionNumber { get; init; }
 
 	[UniqueIndex(nameof(VersionKey))]
-	[System.Diagnostics.CodeAnalysis.SuppressMessage("Blocker Code Smell", "S3237:\"value\" contextual keyword should be used", Justification = "_")]
-	[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S108:Nested blocks of code should not be left empty", Justification = "_")]
+	[SuppressMessage("Blocker Code Smell", "S3237:\"value\" contextual keyword should be used", Justification = "_")]
+	[SuppressMessage("Major Code Smell", "S108:Nested blocks of code should not be left empty", Justification = "_")]
 	public virtual string VersionKey {
-		get => this.Client.Name + "#" + this.VersionNumber;
-		protected internal set {
+		get => Client.Name + "#" + VersionNumber;
+		protected internal init {
 			// Method intentionally left empty.
 		}
 	}

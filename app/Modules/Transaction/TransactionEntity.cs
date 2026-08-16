@@ -7,7 +7,7 @@ namespace No1.FaraBank.Api.Modules.Transaction;
 [Audited]
 public class TransactionEntity : EntityBase, IOwnedEntity
 {
-	public virtual Guid OwnerGlobalID { get; set; }
-
 	public virtual FileEntity? Picture { get; set; }
+
+	public virtual Guid OwnerGlobalID { get; init; }
 }

@@ -14,5 +14,5 @@ public interface IModelServiceContract<TEntity> : IContract
 
 	Task<TOutput> DeleteByGlobalIdAsync<TOutput>(Guid globalId, Func<TEntity, TOutput> converter, CancellationToken cancellationToken = default);
 
-	Task<string[]> DeleteByIDs(string[] ids, CancellationToken cancellationToken = default);
+	Task<string[]> DeleteByIDsAsync(string[] ids, CancellationToken cancellationToken = default);
 }

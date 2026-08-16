@@ -38,6 +38,6 @@ public class FileVersionProtectedService(IFileVersionCoreContract fileVersionPro
 	}
 
 	Task<string[]> IFileVersionProtectedContract.DeleteByIDs(string[] ids, CancellationToken cancellationToken) {
-		return fileVersionProvider.DeleteByIDs(ids, cancellationToken);
+		return fileVersionProvider.DeleteByIDsAsync(ids, cancellationToken);
 	}
 }

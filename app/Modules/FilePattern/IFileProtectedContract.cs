@@ -9,7 +9,7 @@ public interface IFileProtectedContract
 
 	Task<FileProtectedPortable> DeleteByIdAsync(long id, CancellationToken cancellationToken);
 
-	Task<string[]> DeleteByIDs(string[] ids, CancellationToken cancellationToken);
+	Task<string[]> DeleteByIDsAsync(string[] ids, CancellationToken cancellationToken);
 
 	Task<FileProtectedPortable?> GetByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken);
 

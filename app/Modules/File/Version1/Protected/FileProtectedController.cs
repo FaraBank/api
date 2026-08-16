@@ -55,6 +55,6 @@ public class FileProtectedController(IFileProtectedContract fileProvider) : Cont
 	[HttpDelete]
 	[AuthorizationPermission(Permissions.ProtectedFileWrite)]
 	public async Task<string[]> DeleteMany([FromQuery] string[] ids, CancellationToken cancellationToken = default) {
-		return await fileProvider.DeleteByIDs(ids, cancellationToken);
+		return await fileProvider.DeleteByIDsAsync(ids, cancellationToken);
 	}
 }

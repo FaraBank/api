@@ -34,6 +34,6 @@ public class FilePatternProtectedService(IFilePatternEntityContract filePatternP
 	}
 
 	Task<string[]> IFilePatternProtectedContract.DeleteByIDs(string[] ids, CancellationToken cancellationToken) {
-		return filePatternProvider.DeleteByIDs(ids, cancellationToken);
+		return filePatternProvider.DeleteByIDsAsync(ids, cancellationToken);
 	}
 }

@@ -26,7 +26,7 @@ public class BankEnterpriseProtectedService(IBankEnterpriseCoreContract bankEnte
 	}
 
 	Task<string[]> IBankEnterpriseProtectedContract.DeleteByIDs(string[] ids, CancellationToken cancellationToken) {
-		return bankEnterpriseProvider.DeleteByIDs(ids, cancellationToken);
+		return bankEnterpriseProvider.DeleteByIDsAsync(ids, cancellationToken);
 	}
 
 	async Task<BankEnterpriseProtectedPortable> IBankEnterpriseProtectedContract.PersistAsync(BankEnterpriseProtectedParam input, CancellationToken cancellationToken) {

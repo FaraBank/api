@@ -47,7 +47,7 @@ public abstract class ModelServiceBase<TEntity>(NHibernate.ISession session) : I
 	public async Task<bool> AnyAsync(CancellationToken cancellationToken = default) =>
 		(await session.Query<TEntity>().Select(x => (long?)x.ID).Take(1).FirstOrDefaultAsync(cancellationToken: cancellationToken)).HasValue;
 
-	public async Task<string[]> DeleteByIDs(string[] ids, CancellationToken cancellationToken = default) {
+	public async Task<string[]> DeleteByIDsAsync(string[] ids, CancellationToken cancellationToken = default) {
 		if (ids.IsUseless()) {
 			throw new BadHttpRequestException("No ID specified");
 		}

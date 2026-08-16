@@ -276,7 +276,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		GetObjectResponse? fileResponse = await s3.GetObjectAsync(storageConfig.BucketName, result.VersionGlobalID.ToString());
 		using StreamReader fileReader = new(fileResponse.ResponseStream);
 		string fileContent = await fileReader.ReadToEndAsync();
-		Assert.Equal(6_739, fileContent.Length);
+		Assert.Equal(TestFile.SampleSVGFile.Value.Content.Length, fileContent.Length);
 	}
 
 	[Fact]

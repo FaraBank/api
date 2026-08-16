@@ -13,5 +13,7 @@ public record OAuth2Config(
 	IEnumerable<string> Audiences
 ) : IConfig
 {
-	public static OAuth2Config Get(IConfiguration configuration) => configuration.GetSection(nameof(OAuth2Config)).Get<OAuth2Config>()!;
+	public static OAuth2Config Get(IConfiguration configuration) {
+		return configuration.GetSection(nameof(OAuth2Config)).Get<OAuth2Config>()!;
+	}
 }

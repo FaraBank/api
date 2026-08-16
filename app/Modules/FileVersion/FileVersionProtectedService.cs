@@ -1,0 +1,44 @@
+﻿using No1.FaraBank.Api.Data.Query;
+using No1.FaraBank.Api.Data.Shared;
+using ISession = NHibernate.ISession;
+
+namespace No1.FaraBank.Api.Modules.FileVersion;
+
+public class FileVersionProtectedService(IFileVersionCoreContract fileVersionProvider, ISession session) : IFileVersionProtectedContract
+{
+	Task<PagedOutput<FileVersionProtectedPortable>> IFileVersionProtectedContract.PagedAsync(FileVersionProtectedFilter filter, PagedInput sortPagination, CancellationToken cancellationToken) {
+		return filter.PagedResultAsync<FileVersionEntity, FileVersionProtectedPortable>(session, sortPagination, FileVersionProtectedPortable.Create, cancellationToken);
+	}
+
+	Task<FileVersionProtectedPortable?> IFileVersionProtectedContract.GetByIdAsync(long id, CancellationToken cancellationToken) {
+		return fileVersionProvider.GetByIdAsync(id, FileVersionProtectedPortable.Create, cancellationToken);
+	}
+
+	Task<FileVersionProtectedPortable?> IFileVersionProtectedContract.GetByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken) {
+		return fileVersionProvider.GetByGlobalIdAsync(globalId, FileVersionProtectedPortable.Create, cancellationToken);
+	}
+
+	Task<FileVersionProtectedPortable> IFileVersionProtectedContract.DeleteByIdAsync(long id, CancellationToken cancellationToken) {
+		return fileVersionProvider.DeleteByIdAsync(id, FileVersionProtectedPortable.Create, cancellationToken);
+	}
+
+	Task<FileVersionProtectedPortable> IFileVersionProtectedContract.DeleteByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken) {
+		return fileVersionProvider.DeleteByGlobalIdAsync(globalId, FileVersionProtectedPortable.Create, cancellationToken);
+	}
+
+	Task<int> IFileVersionProtectedContract.DeleteAsync(FileVersionProtectedFilter filter, CancellationToken cancellationToken) {
+		return fileVersionProvider.DeleteAsync(filter, cancellationToken);
+	}
+
+	public Task<string> SignedUrl(Guid globalId, CancellationToken cancellationToken = default) {
+		return fileVersionProvider.SignedUrl(globalId, cancellationToken);
+	}
+
+	public Task<string> PermanentUrl(Guid globalId, CancellationToken cancellationToken = default) {
+		return fileVersionProvider.PermanentUrl(globalId, cancellationToken);
+	}
+
+	Task<string[]> IFileVersionProtectedContract.DeleteByIDs(string[] ids, CancellationToken cancellationToken) {
+		return fileVersionProvider.DeleteByIDsAsync(ids, cancellationToken);
+	}
+}

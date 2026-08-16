@@ -1,11 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using No1.FaraBank.Api.Autofac;
-using No1.FaraBank.Api.Contracts.Security;
+using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Exceptions;
 using System.Collections.Concurrent;
 
-namespace No1.FaraBank.Api.Security;
+namespace No1.FaraBank.Api.Services.Security;
 
 public partial class DynamicPolicyProvider(
 	IOptions<AuthorizationOptions> options,
@@ -16,14 +16,14 @@ public partial class DynamicPolicyProvider(
 	private readonly ConcurrentDictionary<string, Lazy<Task<AuthorizationPolicy?>>> cache = new();
 
 	public override Task<AuthorizationPolicy?> GetPolicyAsync(string policyName) {
-		return this.cache.GetOrAdd(policyName, name => new Lazy<Task<AuthorizationPolicy?>>(() => this.CreatePolicyAsync(name))).Value;
+		return cache.GetOrAdd(policyName, name => new Lazy<Task<AuthorizationPolicy?>>(() => CreatePolicyAsync(name))).Value;
 	}
 
 	private async Task<AuthorizationPolicy?> CreatePolicyAsync(string policyName) {
-		foreach (var item in dynamicAuthorizationPolicyProviders) {
-			this.LogProcessing(policyName, item);
-			var policy = await item.GetPolicyAsync(policyName, default);
-			this.LogProcesed(policyName, item, policy);
+		foreach (IDynamicAuthorizationPolicyProvider item in dynamicAuthorizationPolicyProviders) {
+			LogProcessing(policyName, item);
+			AuthorizationPolicy? policy = await item.GetPolicyAsync(policyName);
+			LogProcesed(policyName, item, policy);
 			if (policy.HasValue()) {
 				return policy;
 			}

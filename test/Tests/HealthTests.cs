@@ -12,12 +12,12 @@ public class HealthTests(IntegrationTestFactory factory)
 	[Fact]
 	public async Task WhenCalledTokenlessThenReturnUnauthorized() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, HealthUrl);
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new(HttpMethod.Get, HealthUrl);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -27,13 +27,13 @@ public class HealthTests(IntegrationTestFactory factory)
 	[Fact]
 	public async Task WhenCalledByCustomerThenReturnForbidden() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, HealthUrl);
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new(HttpMethod.Get, HealthUrl);
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
-		var response = await client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
 		Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -42,13 +42,13 @@ public class HealthTests(IntegrationTestFactory factory)
 	[Fact]
 	public async Task WhenCalledByManagerThenReturnSuccess() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, HealthUrl);
-		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new(HttpMethod.Get, HealthUrl);
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
-		var response = await client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
 		Assert.Equal(HttpStatusCode.OK, response.StatusCode);

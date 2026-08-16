@@ -2,7 +2,7 @@
 
 namespace No1.FaraBank.Api.Security.Requirements;
 
-public sealed class AuthorizationPermissionRequirement(string permission) : IAuthorizationRequirement
+public sealed class AuthorizationPermissionRequirement(Permissions permission) : IAuthorizationRequirement
 {
-	public string Permission { get; } = permission;
+	public Permissions Permission { get; } = permission;
 }

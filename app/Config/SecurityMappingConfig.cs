@@ -6,5 +6,7 @@ public class SecurityMappingConfig : IConfig
 {
 	public Dictionary<string, List<string>> PermissionsRoles { get; set; } = [];
 
-	internal bool IsEmpty() => this.PermissionsRoles.IsUseless();
+	internal bool IsEmpty() {
+		return PermissionsRoles.IsUseless();
+	}
 }

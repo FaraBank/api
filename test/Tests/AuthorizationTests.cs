@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Logging;
 using No1.FaraBank.Api.LocalOnly;
 using No1.FaraBank.Api.Services.Security.Expression;
 using No1.FaraBank.Api.Services.Security.Permission;
@@ -19,17 +20,17 @@ public class AuthorizationTests
 	public AuthorizationTests(IntegrationTestFactory factory) {
 		ArgumentNullException.ThrowIfNull(factory);
 		this.factory = factory;
-		this.client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		TestSerilogSink.LogEvents.Clear();
 	}
 
 	[Fact]
 	public async Task WhenNotAuthenticatedThenReturnUnauthorized() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.NotExistedPermissionNeeded)}");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.NotExistedPermissionNeeded)}");
 
 		// Act
-		var response = await this.client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
 		Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -38,12 +39,12 @@ public class AuthorizationTests
 	[Fact]
 	public async Task WhenAuthenticatedButPermissionDoesNotExistsThenReturnForbiddenAndLogPermissionAbsence() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.NotExistedPermissionNeeded)}");
-		var token = await KeyCloakUtility.Token(this.factory, "cm@fb.ir", "password");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.NotExistedPermissionNeeded)}");
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
-		var response = await this.client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
 		Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -53,12 +54,12 @@ public class AuthorizationTests
 	[Fact]
 	public async Task WhenAuthenticatedButHasNotRequiredPermissionThenReturnForbidden() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.ProtectedPermissionNeeded)}");
-		var token = await KeyCloakUtility.Token(this.factory, "cm@fb.ir", "password");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.ProtectedPermissionNeeded)}");
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
-		var response = await this.client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
 		Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -68,12 +69,12 @@ public class AuthorizationTests
 	[Fact]
 	public async Task WhenAuthenticatedAndHasRequiredPermissionThenReturnSuccess() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.ProtectedPermissionNeeded)}");
-		var token = await KeyCloakUtility.Token(this.factory, "mg@fb.ir", "password");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.ProtectedPermissionNeeded)}");
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
-		var response = await this.client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
 		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -82,12 +83,12 @@ public class AuthorizationTests
 	[Fact]
 	public async Task WhenAuthenticatedAndHasRequiredPermissionButAuthorizationExpressionFailsThenReturnForbidden() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.EvenIdNeeded)}?id=1");
-		var token = await KeyCloakUtility.Token(this.factory, "mg@fb.ir", "password");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.EvenIdNeeded)}?id=1");
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
-		var response = await this.client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
 		Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -96,12 +97,12 @@ public class AuthorizationTests
 	[Fact]
 	public async Task WhenAuthenticatedAndHasRequiredPermissionAndAlsoAuthorizationExpressionSucceedsThenReturnSuccess() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.EvenIdNeeded)}?id=2");
-		var token = await KeyCloakUtility.Token(this.factory, "mg@fb.ir", "password");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.EvenIdNeeded)}?id=2");
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
-		var response = await this.client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
 		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -110,28 +111,28 @@ public class AuthorizationTests
 	[Fact]
 	public async Task WhenAuthorizationExpressionNotRecognizedThenLog() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.InvalidAuthzExpression)}?id=2");
-		var token = await KeyCloakUtility.Token(this.factory, "mg@fb.ir", "password");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.InvalidAuthzExpression)}?id=2");
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
-		var response = await this.client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
 		Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
-		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<AuthorizationExpressionFilter>(nameof(AuthorizationExpressionFilter.LogEvaluationFailed)));
+		Assert.Contains(TestSerilogSink.LogEvents, x => x.Match<AuthorizationExpressionEvaluatorService>(nameof(AuthorizationExpressionEvaluatorService.LogEvaluationFailed)));
 	}
 
 	[Fact]
 	public async Task WhenAuthorizationExpressionIsFromBodyThenProcessIt() {
 		// Arrange
-		var token = await KeyCloakUtility.Token(this.factory, "mg@fb.ir", "password");
-		using var request = new HttpRequestMessage(HttpMethod.Post, $"/LocalOnly/Test/{nameof(TestController.AuthzOnComplexParam)}");
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		using HttpRequestMessage request = new(HttpMethod.Post, $"/LocalOnly/Test/{nameof(TestController.AuthzOnComplexParam)}");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		request.Content = JsonContent.Create(new SampleModel(10, Guid.NewGuid(), "Text", Microsoft.Extensions.Logging.LogLevel.Trace));
+		request.Content = JsonContent.Create(new SampleModel(10, Guid.NewGuid(), "Text", LogLevel.Trace));
 
 		// Act
-		var response = await this.client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
 		Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);

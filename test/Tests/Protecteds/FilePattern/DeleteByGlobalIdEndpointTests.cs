@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Hosting;
 using NHibernate.Linq;
 using No1.FaraBank.Api.Controllers.Core;
-using No1.FaraBank.Api.Models;
-using No1.FaraBank.Api.Portables;
+using No1.FaraBank.Api.Modules.File;
+using No1.FaraBank.Api.Modules.FilePattern;
 using No1.FaraBank.Api.Security;
 using System.Net;
 using test.Core;
@@ -15,11 +15,11 @@ public class DeleteByGlobalIdEndpointTests(IntegrationTestFactory factory) : End
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/FilePatterns";
 
-	private const string Permission = Permissions.FilePatternWrite;
+	private const Permissions Permission = Permissions.ProtectedFilePatternWrite;
 
 	public async Task InitializeAsync() {
-		this.Session.Clear();
-		await FilePatternTestUtility.DeleteAsync(Session);
+		Session.Clear();
+		await ResetAsync(Session);
 	}
 
 	public Task DisposeAsync() {
@@ -29,12 +29,12 @@ public class DeleteByGlobalIdEndpointTests(IntegrationTestFactory factory) : End
 	[Fact]
 	public async Task WhenNotAuthenticatedThenReturnUnauthorized() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/" + Guid.NewGuid()).WithTestName();
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/" + Guid.NewGuid()).WithTestName();
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.Unauthorized);
@@ -42,14 +42,14 @@ public class DeleteByGlobalIdEndpointTests(IntegrationTestFactory factory) : End
 
 	[Fact]
 	public async Task WhenAuthenticatedButWithoutProperPermissionThenReturnForbidden() {
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/" + System.Guid.NewGuid()).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/" + Guid.NewGuid()).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasNotPermission(client, "Manager", Permission);
 
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.Forbidden);
@@ -58,15 +58,15 @@ public class DeleteByGlobalIdEndpointTests(IntegrationTestFactory factory) : End
 	[Fact]
 	public async Task WhenAuthenticatedWithProperPermissionThenExecuteEndpoint() {
 		// Assert
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/" + System.Guid.NewGuid()).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/" + Guid.NewGuid()).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		VerifyResponseStatusExcept(response, body, HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden);
@@ -75,18 +75,18 @@ public class DeleteByGlobalIdEndpointTests(IntegrationTestFactory factory) : End
 	[Fact]
 	public async Task WhenDeletingUnusedFilePatternThenDeleteAndReturnSuccess() {
 		// Arrange
-		var entity1 = await FilePatternTestUtility.EnsureFilePatternAsync(Session);
-		var entity2 = await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo2");
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/" + entity1.GlobalID).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		FilePatternEntity entity1 = await FilePatternTestUtility.EnsureFilePatternAsync(Session);
+		FilePatternEntity entity2 = await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo2");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/" + entity1.GlobalID).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = Deserialize<FilePatternProtectedPortable>(response, body);
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		FilePatternProtectedPortable result = Deserialize<FilePatternProtectedPortable>(response, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
@@ -99,16 +99,16 @@ public class DeleteByGlobalIdEndpointTests(IntegrationTestFactory factory) : End
 	[Fact]
 	public async Task WhenDeletingUsedFilePatternThenReturnBadRequest() {
 		// Arrange
-		var file = await FileTestUtility.EnsureFileAsync(Session);
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/" + file.Pattern.GlobalID).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		FileEntity file = await FileTestUtility.EnsureFileAsync(Session);
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/" + file.Pattern.GlobalID).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.BadRequest);

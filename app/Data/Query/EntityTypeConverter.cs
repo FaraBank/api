@@ -1,7 +1,7 @@
-﻿namespace No1.FaraBank.Api.Data.Query;
-
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Globalization;
+
+namespace No1.FaraBank.Api.Data.Query;
 
 public sealed class EntityTypeConverter : TypeConverter
 {
@@ -10,7 +10,7 @@ public sealed class EntityTypeConverter : TypeConverter
 	}
 
 	public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value) {
-		if (value is string s && long.TryParse(s, out var id)) {
+		if (value is string s && long.TryParse(s, out long id)) {
 			// The actual entity loading is still done by your ModelBinder.
 			return id;
 		}

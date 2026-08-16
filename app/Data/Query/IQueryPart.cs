@@ -2,7 +2,7 @@
 
 public interface IQueryPart
 {
-	public string Query { get; }
+	string Query { get; }
 
-	public object[] Values { get; }
+	object[] Values { get; }
 }

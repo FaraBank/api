@@ -3,25 +3,25 @@
 namespace No1.FaraBank.Api.Data.Query;
 
 public class EnumFilter<TEnum> : IPropertyFilter
-where TEnum : Enum
+	where TEnum : Enum
 {
 	public EnumFilter() {
 	}
 
 	public EnumFilter(TEnum exact, CompareWithValueOperators onProvidedValue = CompareWithValueOperators.Equal)
 		: this() {
-		this.Exact = new ExactValue<TEnum>(exact, onProvidedValue, null);
+		Exact = new ExactValue<TEnum>(exact, onProvidedValue);
 	}
 
 	public EnumFilter(CompareWithoutValueOperators onEmptyValue)
 		: this() {
-		this.Exact = new ExactValue<TEnum>(default, CompareWithValueOperators.Equal, onEmptyValue);
+		Exact = new ExactValue<TEnum>(default, CompareWithValueOperators.Equal, onEmptyValue);
 	}
 
 	public EnumFilter(BorderValue<TEnum>? min, BorderValue<TEnum>? max)
 		: this() {
-		this.Min = min;
-		this.Max = max;
+		Min = min;
+		Max = max;
 	}
 
 	public BorderValue<TEnum>? Min { get; set; }
@@ -35,7 +35,7 @@ where TEnum : Enum
 	public IList<TEnum> None { get; } = [];
 
 	IQueryPart? IPropertyFilter.BuildQuery(string propertyName) {
-		var queryParts = new List<IQueryPart>();
+		List<IQueryPart> queryParts = new();
 		if (Any.IsUsable()) {
 			queryParts.Add(new QuerySingleCondition(propertyName, PropertyConditionOperators.In, Any.Select(x => (object)x)));
 		}
@@ -49,21 +49,21 @@ where TEnum : Enum
 		}
 
 		if (Min.HasValue()) {
-			var op = Min.Included ? PropertyConditionOperators.GreatorThanOrEqual : PropertyConditionOperators.GreatorThan;
-			queryParts.Add(new QuerySingleCondition(propertyName, op, [Min]));
+			PropertyConditionOperators op = Min.Included ? PropertyConditionOperators.GreatorThanOrEqual : PropertyConditionOperators.GreatorThan;
+			queryParts.Add(new QuerySingleCondition(propertyName, op, Min));
 		}
 
 		if (Max.HasValue()) {
-			var op = Max.Included ? PropertyConditionOperators.LessThanOrEquel : PropertyConditionOperators.LessThan;
-			queryParts.Add(new QuerySingleCondition(propertyName, op, [Max]));
+			PropertyConditionOperators op = Max.Included ? PropertyConditionOperators.LessThanOrEquel : PropertyConditionOperators.LessThan;
+			queryParts.Add(new QuerySingleCondition(propertyName, op, Max));
 		}
 
 		if (queryParts.IsEmpty()) {
 			return null;
 		}
 
-		var queryString = string.Join(" and ", queryParts.Select(x => x.Query));
-		var values = queryParts.SelectMany(x => x.Values).ToArray();
+		string queryString = string.Join(" and ", queryParts.Select(x => x.Query));
+		object[] values = queryParts.SelectMany(x => x.Values).ToArray();
 
 		return new ParameterizedValuedQuery(queryString, values);
 	}

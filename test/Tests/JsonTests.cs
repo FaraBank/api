@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using No1.FaraBank.Api.LocalOnly;
+using System.Net;
 using test.Core;
 
 namespace test.Tests;
@@ -13,11 +14,11 @@ public class JsonTests(IntegrationTestFactory factory)
 	[Fact]
 	public async Task WhenEndpointCalledWithValidTextualEnumValueThenReturnsValidTextualEnumValue() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Trace}");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level={LogLevel.Trace}");
 
 		// Act
-		var response = await this.client.SendAsync(request);
-		var content = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string content = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		Assert.Contains("\"logLevel\": \"Trace\"", content, StringComparison.InvariantCultureIgnoreCase);
@@ -26,23 +27,23 @@ public class JsonTests(IntegrationTestFactory factory)
 	[Fact]
 	public async Task WhenEndpointCalledWithInvalidTextualEnumValueThenReturnsInputValidationError() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level=Invalid");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level=Invalid");
 
 		// Act
-		var response = await this.client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
-		Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 	}
 
 	[Fact]
 	public async Task WhenEndpointCalledWithValidNumericalEnumValueThenReturnsValidTextualEnumValue() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level=2");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level=2");
 
 		// Act
-		var response = await this.client.SendAsync(request);
-		var content = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string content = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		Assert.Contains("\"logLevel\": \"Information\"", content, StringComparison.InvariantCultureIgnoreCase);
@@ -51,12 +52,12 @@ public class JsonTests(IntegrationTestFactory factory)
 	[Fact]
 	public async Task WhenEndpointCalledWithInvalidNumericalEnumValueThenReturnsInputValidationError() {
 		// Arrange
-		using var request = new HttpRequestMessage(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level=10");
+		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.Log)}/?level=10");
 
 		// Act
-		var response = await this.client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		// Assert
-		Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+		Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 	}
 }

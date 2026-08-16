@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Binders;
-using No1.FaraBank.Api.Models.Core;
+using No1.FaraBank.Api.Modules;
 using NodaTime;
 
 namespace No1.FaraBank.Api.Data.Query;

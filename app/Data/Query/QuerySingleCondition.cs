@@ -2,5 +2,5 @@
 
 internal record QuerySingleCondition(string PropertyName, PropertyConditionOperators Operator, params object[] Values) : IQueryPart
 {
-	string IQueryPart.Query { get => PropertyConditionOperatorAttribute.GetQuery(Operator).Replace("{property}", PropertyName); }
+	string IQueryPart.Query => PropertyConditionOperatorAttribute.GetQuery(Operator).Replace("{property}", PropertyName);
 }

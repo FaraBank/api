@@ -1,5 +1,5 @@
 ﻿using Microsoft.OpenApi;
-using No1.FaraBank.Api.Models.Core;
+using No1.FaraBank.Api.Modules;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace No1.FaraBank.Api.Data.Query;
@@ -13,10 +13,12 @@ public sealed class EntitySchemaFilter : ISchemaFilter
 			return;
 		}
 
-		if (schema is OpenApiSchema openApiSchema) {
-			openApiSchema.Type = JsonSchemaType.Integer;
-			openApiSchema.Format = "int64";
-			openApiSchema.Properties?.Clear();
+		if (schema is not OpenApiSchema openApiSchema) {
+			return;
 		}
+
+		openApiSchema.Type = JsonSchemaType.Integer;
+		openApiSchema.Format = "int64";
+		openApiSchema.Properties?.Clear();
 	}
 }

@@ -1,7 +1,43 @@
-﻿namespace No1.FaraBank.Api.Security;
+﻿using System.Diagnostics.CodeAnalysis;
 
-public static class Permissions
+namespace No1.FaraBank.Api.Security;
+
+[SuppressMessage("StyleCop.CSharp.DocumentationRules", "SA1602:Enumeration items should be documented", Justification = "_")]
+public enum Permissions
 {
-	public const string FilePatternRead = "Protected.FilePattern.Read";
-	public const string FilePatternWrite = "Protected.FilePattern.Write";
+	Default,
+
+	ProtectedFilePatternRead,
+
+	ProtectedFilePatternWrite,
+
+	ProtectedFileRead,
+
+	ProtectedFileWrite,
+
+	ProtectedFileUpload,
+
+	ProtectedBankEnterpriseRead,
+
+	ProtectedBankEnterpriseWrite,
+
+	ProtectedBankAccountRead,
+
+	ProtectedBankAccountWrite,
+
+	PublicBankAccountRead,
+
+	PublicBankAccountWrite,
+
+	PublicFileUpload,
+
+	PublicResourceRead,
+
+	ProtectedHealthRead,
+
+	ProtectedFileVersionRead,
+
+	ProtectedFileVersionWrite,
+
+	PublicBankEnterpriseRead,
 }

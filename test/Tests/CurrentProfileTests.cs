@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using No1.FaraBank.Api.Shared;
@@ -14,16 +15,16 @@ public class CurrentProfileTests(IntegrationTestFactory factory)
 	[Fact]
 	public async Task WhenAuthenticatedWithValidTokenThenReturnDetails() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, "/v1/Public/Current/Profile");
-		var token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new(HttpMethod.Get, "/v1/Public/Current/Profile");
+		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		var jsonOptions = factory.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Mvc.JsonOptions>>().Value.JsonSerializerOptions;
+		JsonSerializerOptions jsonOptions = factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions;
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = JsonSerializer.Deserialize<LoggedInUser>(body, jsonOptions);
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		LoggedInUser? result = JsonSerializer.Deserialize<LoggedInUser>(body, jsonOptions);
 
 		// Assert
 		Assert.NotNull(result);
@@ -36,12 +37,12 @@ public class CurrentProfileTests(IntegrationTestFactory factory)
 	[Fact]
 	public async Task WhenAnonymousRequestThenReturnNoContent() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, "/v1/Public/Current/Profile");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new(HttpMethod.Get, "/v1/Public/Current/Profile");
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);

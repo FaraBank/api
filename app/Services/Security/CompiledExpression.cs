@@ -1,6 +1,5 @@
-﻿namespace No1.FaraBank.Api.Services.Security;
+﻿using DynamicExpresso;
 
-using DynamicExpresso;
-using System.Collections.Generic;
+namespace No1.FaraBank.Api.Services.Security;
 
 public sealed record CompiledExpression(Lambda Lambda, List<Binding> Bindings);

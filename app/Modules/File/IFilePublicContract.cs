@@ -1,0 +1,10 @@
+﻿using No1.FaraBank.Api.Contracts;
+
+namespace No1.FaraBank.Api.Modules.File;
+
+public interface IFilePublicContract : IModelServiceContract<FileEntity>
+{
+	Task<FilePublicPortable?> PublicUploadAsync(FileUploadPublicParams input, CancellationToken cancellationToken = default);
+
+	Task<StreamFileOutput> Stream(Guid versionGlobalId);
+}

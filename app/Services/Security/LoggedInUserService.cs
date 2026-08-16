@@ -10,29 +10,29 @@ public class LoggedInUserService(IHttpContextAccessor httpContextAccessor) : ILo
 	private LoggedInUser? loggedInUser;
 
 	public static LoggedInUser ExtractUser(ClaimsPrincipal user) {
-		var id = Guid.Parse(NullExpressionException.Exec(() => (user.FindFirst("sub")?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value)));
-		var email = user.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress")?.Value;
-		var name = user.FindFirst("name")?.Value;
-		var roles = user.Claims.Where(x => x.Type == "http://schemas.microsoft.com/ws/2008/06/identity/claims/role").Select(x => x.Value).ToArray();
+		Guid id = Guid.Parse(NullExpressionException.Exec(() => user.FindFirst("sub")?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value));
+		string? email = user.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress")?.Value;
+		string? name = user.FindFirst("name")?.Value;
+		string[] roles = user.Claims.Where(x => x.Type == "http://schemas.microsoft.com/ws/2008/06/identity/claims/role").Select(x => x.Value).ToArray();
 		return new LoggedInUser(id, name, email, null, roles);
 	}
 
 	LoggedInUser? ILoggedInUserContract.GetLoggedInUser() {
-		if (this.loggedInUser.HasValue()) {
-			return this.loggedInUser;
+		if (loggedInUser.HasValue()) {
+			return loggedInUser;
 		}
 
-		var user = httpContextAccessor.HttpContext?.User;
+		ClaimsPrincipal? user = httpContextAccessor.HttpContext?.User;
 		if (user == null) {
 			return null;
 		}
 
-		var isAuthenticated = user.Identity?.IsAuthenticated ?? false;
+		bool isAuthenticated = user.Identity?.IsAuthenticated ?? false;
 		if (!isAuthenticated) {
 			return null;
 		}
 
-		this.loggedInUser = ExtractUser(user);
-		return this.loggedInUser;
+		loggedInUser = ExtractUser(user);
+		return loggedInUser;
 	}
 }

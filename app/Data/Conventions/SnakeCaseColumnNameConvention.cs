@@ -1,10 +1,9 @@
-﻿using JetBrains.Annotations;
-using No1.FaraBank.Api.Repos.Conventions; // Install-Package Humanizer.Core
+﻿using FluentNHibernate.Conventions;
+using FluentNHibernate.Conventions.Instances;
+using JetBrains.Annotations;
+using No1.FaraBank.Api.Repos.Conventions;
 
 namespace No1.FaraBank.Api.Data.Conventions;
-
-using FluentNHibernate.Conventions;
-using FluentNHibernate.Conventions.Instances;
 
 [UsedImplicitly]
 public class SnakeCaseColumnNameConvention : IPropertyConvention

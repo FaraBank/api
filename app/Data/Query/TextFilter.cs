@@ -9,15 +9,15 @@ public class TextFilter : IPropertyFilter
 	}
 
 	public TextFilter(string text, CompareWithTextOperators @operator = CompareWithTextOperators.Exactly) {
-		this.Text = text;
-		this.OnValuable = @operator;
+		Text = text;
+		OnValuable = @operator;
 	}
 
 	public TextFilter(CompareWithoutValueOperators @operator) {
-		this.OnNull = @operator;
+		OnNull = @operator;
 	}
 
-	public string? Text { get; set; } = null;
+	public string? Text { get; set; }
 
 	public CompareWithTextOperators OnValuable { get; set; }
 
@@ -28,7 +28,7 @@ public class TextFilter : IPropertyFilter
 	public IEnumerable<string> None { get; } = [];
 
 	IQueryPart? IPropertyFilter.BuildQuery(string propertyName) {
-		var queryParts = new List<IQueryPart>();
+		List<IQueryPart> queryParts = new();
 		if (Any.IsUsable()) {
 			queryParts.Add(new QuerySingleCondition(propertyName, PropertyConditionOperators.In, Any));
 		}
@@ -77,8 +77,8 @@ public class TextFilter : IPropertyFilter
 			return null;
 		}
 
-		var queryString = string.Join(" and ", queryParts.Select(x => x.Query));
-		var values = queryParts.SelectMany(x => x.Values).ToArray();
+		string queryString = string.Join(" and ", queryParts.Select(x => x.Query));
+		object[] values = queryParts.SelectMany(x => x.Values).ToArray();
 
 		return new ParameterizedValuedQuery(queryString, values);
 	}

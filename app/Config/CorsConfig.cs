@@ -20,37 +20,37 @@ public class CorsConfig : IConfig
 	public string[] ExposedHeaders { get; set; } = [];
 
 	public static CorsConfig Get(IConfiguration configuration) {
-		var cfg = new CorsConfig();
+		CorsConfig cfg = new();
 		configuration.GetSection(nameof(CorsConfig)).Bind(cfg);
 		return cfg;
 	}
 
 	public void Config(CorsPolicyBuilder policy) {
-		policy.SetPreflightMaxAge(this.PreflightMaxAge);
+		policy.SetPreflightMaxAge(PreflightMaxAge);
 
-		if (this.Origins.IsUsable()) {
-			policy.WithOrigins(this.Origins);
+		if (Origins.IsUsable()) {
+			policy.WithOrigins(Origins);
 		}
 
-		if (this.Methods.IsUsable()) {
-			policy.WithMethods(this.Methods);
+		if (Methods.IsUsable()) {
+			policy.WithMethods(Methods);
 		}
 
-		if (this.Headers.IsUsable()) {
-			policy.WithHeaders(this.Headers);
+		if (Headers.IsUsable()) {
+			policy.WithHeaders(Headers);
 		}
 
-		if (this.ExposedHeaders.IsUsable()) {
-			policy.WithExposedHeaders(this.ExposedHeaders);
+		if (ExposedHeaders.IsUsable()) {
+			policy.WithExposedHeaders(ExposedHeaders);
 		}
 
-		if (this.Credentials) {
+		if (Credentials) {
 			policy.AllowCredentials();
 		} else {
 			policy.DisallowCredentials();
 		}
 
-		if (this.WildcardSubdomains) {
+		if (WildcardSubdomains) {
 			policy.SetIsOriginAllowedToAllowWildcardSubdomains();
 		}
 	}

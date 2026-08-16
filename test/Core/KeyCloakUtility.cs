@@ -2,7 +2,7 @@
 
 namespace test.Core;
 
-internal static partial class KeyCloakUtility
+internal static class KeyCloakUtility
 {
 	private static readonly HttpClient HttpClient = new();
 
@@ -11,7 +11,7 @@ internal static partial class KeyCloakUtility
 	}
 
 	internal static async Task<string> Token(string kcUrl, string realm, string clientId, string clientSecret, string user, string pass) {
-		using var content = new FormUrlEncodedContent(new Dictionary<string, string> {
+		using FormUrlEncodedContent content = new(new Dictionary<string, string> {
 			["grant_type"] = "password",
 			["client_id"] = clientId,
 			["client_secret"] = string.Empty,
@@ -19,14 +19,14 @@ internal static partial class KeyCloakUtility
 			["password"] = pass,
 		});
 
-		var response = await HttpClient.PostAsync(
+		HttpResponseMessage response = await HttpClient.PostAsync(
 			new Uri($"{kcUrl.TrimEnd('/')}/realms/{realm}/protocol/openid-connect/token"),
 			content
 		);
 
 		response.EnsureSuccessStatusCode();
 
-		var json = await response.Content.ReadFromJsonAsync<TokenResponse>();
+		TokenResponse? json = await response.Content.ReadFromJsonAsync<TokenResponse>();
 
 		return json!.AccessToken;
 	}

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Hosting;
 using No1.FaraBank.Api.Controllers.Core;
-using No1.FaraBank.Api.Portables;
+using No1.FaraBank.Api.Modules.FilePattern;
 using No1.FaraBank.Api.Security;
 using System.Net;
 using System.Text.Json;
@@ -13,11 +13,11 @@ public class GetByGlobalIdEndpointTests(IntegrationTestFactory factory) : Endpoi
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Protected.Prefix}/FilePatterns";
 
-	private const string Permission = Permissions.FilePatternRead;
+	private const Permissions Permission = Permissions.ProtectedFilePatternRead;
 
 	public async Task InitializeAsync() {
-		this.Session.Clear();
-		await FilePatternTestUtility.DeleteAsync(Session);
+		Session.Clear();
+		await ResetAsync(Session);
 	}
 
 	public Task DisposeAsync() {
@@ -27,12 +27,12 @@ public class GetByGlobalIdEndpointTests(IntegrationTestFactory factory) : Endpoi
 	[Fact]
 	public async Task WhenNotAuthenticatedThenReturnUnauthorized() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/" + System.Guid.NewGuid()).WithTestName();
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/" + Guid.NewGuid()).WithTestName();
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.Unauthorized);
@@ -41,15 +41,15 @@ public class GetByGlobalIdEndpointTests(IntegrationTestFactory factory) : Endpoi
 	[Fact]
 	public async Task WhenAuthenticatedButWithoutProperPermissionThenReturnForbidden() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/" + System.Guid.NewGuid()).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/" + Guid.NewGuid()).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasNotPermission(client, "Manager", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.Forbidden);
@@ -58,15 +58,15 @@ public class GetByGlobalIdEndpointTests(IntegrationTestFactory factory) : Endpoi
 	[Fact]
 	public async Task WhenAuthenticatedWithProperPermissionThenExecuteEndpoint() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/" + System.Guid.NewGuid()).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/" + Guid.NewGuid()).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		VerifyResponseStatusExcept(response, body, HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden);
@@ -75,15 +75,15 @@ public class GetByGlobalIdEndpointTests(IntegrationTestFactory factory) : Endpoi
 	[Fact]
 	public async Task WhenEntityNotFoundThenReturnNotFound() {
 		// Arrange
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/" + System.Guid.NewGuid()).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/" + Guid.NewGuid()).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.NoContent);
@@ -92,17 +92,17 @@ public class GetByGlobalIdEndpointTests(IntegrationTestFactory factory) : Endpoi
 	[Fact]
 	public async Task WhenEntityFoundThenReturnSuccess() {
 		// Arrange
-		var entity = await FilePatternTestUtility.EnsureFilePatternAsync(Session);
-		var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
-		using var request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/" + entity.GlobalID).WithTestName();
-		var token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		FilePatternEntity entity = await FilePatternTestUtility.EnsureFilePatternAsync(Session);
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/" + entity.GlobalID).WithTestName();
+		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act
-		var response = await client.SendAsync(request);
-		var body = await response.Content.ReadAsStringAsync();
-		var result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FilePatternProtectedPortable>(body, this.JsonOptions)), x => throw new DeserializeException<FilePatternProtectedPortable>(response.StatusCode, body, x));
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+		FilePatternProtectedPortable result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FilePatternProtectedPortable>(body, JsonOptions)), x => throw new DeserializeException<FilePatternProtectedPortable>(response.StatusCode, body, x));
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);

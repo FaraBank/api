@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using No1.FaraBank.Api.Contracts.Security;
+using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Security.Requirements;
 using No1.FaraBank.Api.Services.Security.Permission;
 using System.Collections.Concurrent;
@@ -13,7 +13,7 @@ public partial class PermissionPolicyProvider(
 	private readonly ConcurrentDictionary<string, Lazy<Task<AuthorizationPolicy?>>> cache = new();
 
 	Task<AuthorizationPolicy?> IDynamicAuthorizationPolicyProvider.GetPolicyAsync(string policyName, CancellationToken cancellationToken) {
-		return this.cache.GetOrAdd(policyName, name => new Lazy<Task<AuthorizationPolicy?>>(() => CreatePolicyAsync(name))).Value;
+		return cache.GetOrAdd(policyName, name => new Lazy<Task<AuthorizationPolicy?>>(() => CreatePolicyAsync(name))).Value;
 	}
 
 	private static Task<AuthorizationPolicy?> CreatePolicyAsync(string policyName) {
@@ -21,9 +21,11 @@ public partial class PermissionPolicyProvider(
 			return Task.FromResult<AuthorizationPolicy?>(null);
 		}
 
-		var policy = new AuthorizationPolicyBuilder()
-				.AddRequirements(new AuthorizationPermissionRequirement(policyName[AuthorizationPermissionAttribute.PolicyPrefix.Length..]))
-				.Build();
+		Permissions permission = Enum.Parse<Permissions>(policyName[AuthorizationPermissionAttribute.PolicyPrefix.Length..]);
+
+		AuthorizationPolicy policy = new AuthorizationPolicyBuilder()
+			.AddRequirements(new AuthorizationPermissionRequirement(permission))
+			.Build();
 		return Task.FromResult<AuthorizationPolicy?>(policy);
 	}
 

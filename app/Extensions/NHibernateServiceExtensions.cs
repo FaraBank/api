@@ -1,8 +1,4 @@
-﻿using No1.FaraBank.Api.Config;
-
-namespace No1.FaraBank.Api.Extensions;
-
-using FluentNHibernate.Automapping;
+﻿using FluentNHibernate.Automapping;
 using FluentNHibernate.Cfg;
 using NHibernate;
 using NHibernate.Cfg;
@@ -11,35 +7,37 @@ using NHibernate.Driver;
 using NHibernate.Envers.Configuration;
 using NHibernate.Envers.Configuration.Attributes;
 using NHibernate.Tool.hbm2ddl;
-using No1.FaraBank.Api.Data.Conventions;
+using No1.FaraBank.Api.Config;
 using No1.NHibernateNodaTime;
 
+namespace No1.FaraBank.Api.Extensions;
+
 /// <summary>
-/// Adds nhibernate to application.
+///     Adds nhibernate to application.
 /// </summary>
 public static class NHibernateServiceExtensions
 {
 	public static IServiceCollection AddNHibernate(this IServiceCollection services, IConfiguration configuration) {
-		var databaseSettings = NHibernateExtendedConfig.Get(configuration);
+		NHibernateExtendedConfig databaseSettings = NHibernateExtendedConfig.Get(configuration);
 		services.AddSingleton(databaseSettings);
 
-		var nhibernateConfig = NHibernateConfiguration(databaseSettings);
+		Configuration nhibernateConfig = NHibernateConfiguration(databaseSettings);
 
 		// Optionally print generated DDL to the application output without executing it.
 		// Enable by setting configuration key "NHibernate:PrintSchema" = true (e.g., in appsettings.Development.json)
 		if (databaseSettings.PrintSchema) {
 			try {
-				var schemaExport = new SchemaExport(nhibernateConfig);
+				SchemaExport schemaExport = new(nhibernateConfig);
 				schemaExport.SetDelimiter(";");
 
 				// script: write SQL to stdout, export: don't execute against DB, justDrop: false
-				schemaExport.Execute(useStdOut: true, execute: false, justDrop: false);
+				schemaExport.Execute(true, false, false);
 			} catch (Exception ex) {
 				Console.WriteLine($"Failed to generate schema DDL: {ex}");
 			}
 		}
 
-		var sessionFactory = nhibernateConfig.BuildSessionFactory();
+		ISessionFactory? sessionFactory = nhibernateConfig.BuildSessionFactory();
 		services.AddSingleton(sessionFactory);
 		services.AddScoped(provider => provider.GetRequiredService<ISessionFactory>().OpenSession());
 
@@ -51,15 +49,15 @@ public static class NHibernateServiceExtensions
 	}
 
 	private static Configuration NHibernateConfiguration(NHibernateExtendedConfig databaseConfig) {
-		var nhCfg = new Configuration();
+		Configuration nhCfg = new();
 
 		// Base configuration
 		nhCfg.DataBaseIntegration(db => {
 			db.ConnectionString = databaseConfig.ConnectionString;
 			db.Dialect<PostgreSQL83Dialect>();
 			db.Driver<NpgsqlDriver>();
-			db.LogFormattedSql = true;
-			db.LogSqlInConsole = true;
+			db.LogFormattedSql = databaseConfig.LogFormattedSql;
+			db.LogSqlInConsole = databaseConfig.LogSqlInConsole;
 		});
 
 		FluentConfiguration fluentConfig = Fluently
@@ -67,7 +65,7 @@ public static class NHibernateServiceExtensions
 			.Mappings(m => AutoMapModel(m, databaseConfig.MappingsExportFolder));
 
 		// Build configuration first so Fluent mappings are applied, then integrate Envers
-		var builtCfg = fluentConfig.BuildConfiguration();
+		Configuration? builtCfg = fluentConfig.BuildConfiguration();
 
 		if (databaseConfig.EnableAudit) {
 			// Integrate Envers after mappings are available so audit mappings are generated
@@ -83,21 +81,14 @@ public static class NHibernateServiceExtensions
 	}
 
 	private static void AutoMapModel(MappingConfiguration m, string? mappingsExportFolder = null) {
-		var autoPersistenceModel = AutoMap
-			.AssemblyOf<Program>()
-			.Where(t => t.Name.EndsWith("Entity"))
-			.UseOverridesFromAssemblyOf<Program>()
-			.Conventions.Add<GuidTypeConvention>()
-			.Conventions.Add<TableNameConvention>()
-			.Conventions.Add<SnakeCaseColumnNameConvention>()
-			.Conventions.Add<SnakeCaseForeignKeyConvention>()
-			.Conventions.Add<SnakeCaseIdConvention>()
-			.Conventions.Add<UniqueConvention>()
-			.Conventions.Add<IndexConvention>()
-			.Conventions.Add<NullabilityConvention>()
-			.Conventions.EnableNodaTime()
-		;
-		var autoMappingsContainer = m.AutoMappings.Add(autoPersistenceModel);
+		AutoPersistenceModel autoPersistenceModel = AutoMap
+				.AssemblyOf<Program>()
+				.Where(t => t.Name.EndsWith("Entity"))
+				.UseOverridesFromAssemblyOf<Program>()
+				.Conventions.AddFromAssemblyOf<NHibernateExtendedConfig>()
+				.Conventions.EnableNodaTime()
+			;
+		AutoMappingsContainer? autoMappingsContainer = m.AutoMappings.Add(autoPersistenceModel);
 		if (!string.IsNullOrWhiteSpace(mappingsExportFolder)) {
 			Directory.CreateDirectory(mappingsExportFolder);
 			autoMappingsContainer.ExportTo(mappingsExportFolder);

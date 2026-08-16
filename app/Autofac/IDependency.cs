@@ -1,5 +1,3 @@
 ﻿namespace No1.FaraBank.Api.Autofac;
 
-public interface IDependency
-{
-}
+public interface IDependency;

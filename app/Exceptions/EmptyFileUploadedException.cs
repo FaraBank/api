@@ -3,6 +3,4 @@ using System.Net;
 
 namespace No1.FaraBank.Api.Exceptions;
 
-public class EmptyFileUploadedException() : HttpExceptionBase(HttpStatusCode.BadRequest)
-{
-}
+public class EmptyFileUploadedException() : HttpExceptionBase(HttpStatusCode.BadRequest);

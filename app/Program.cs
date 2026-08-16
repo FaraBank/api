@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Http.Json;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using No1.asp.NET.Commons.Extensions;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
@@ -8,15 +7,16 @@ using No1.FaraBank.Api.Exceptions.Core;
 using No1.FaraBank.Api.Extensions;
 using No1.FaraBank.Api.LocalOnly;
 using No1.FaraBank.Api.Logging;
-using No1.FaraBank.Api.Services.Client;
 using No1.FaraBank.Api.Services.Security.Scope;
 using No1.OpenSearchCommons;
 using OpenTelemetry.Trace;
 using Serilog;
+using Serilog.Debugging;
 using System.ComponentModel;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using ClientVersionCheckFilter = No1.FaraBank.Api.Modules.Client.ClientVersionCheckFilter;
 
 namespace No1.FaraBank.Api;
 
@@ -28,10 +28,10 @@ public class Program
 	public static async Task Main(string[] args) {
 		TypeDescriptor.AddAttributes(typeof(Type), new TypeConverterAttribute(typeof(TextTypeConverter)));
 
-		var builder = WebApplication.CreateBuilder(args);
+		WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 		ConfigurationManager configuration = builder.Configuration;
 
-		Serilog.Debugging.SelfLog.Enable(msg => Console.WriteLine("SERILOG ERROR: " + msg));
+		SelfLog.Enable(msg => Console.WriteLine("SERILOG ERROR: " + msg));
 		Log.Logger = new LoggerConfiguration()
 			.ReadFrom.Configuration(configuration)
 			.Enrich.FromLogContext()
@@ -42,21 +42,21 @@ public class Program
 		// Atofac
 		builder.ConfigureAutofac();
 
-		builder.Services.AddOpenTelemetry().WithTracing(builder => builder
-				.AddAspNetCoreInstrumentation()
-				.AddHttpClientInstrumentation()
+		builder.Services.AddOpenTelemetry().WithTracing(b => b
+			.AddAspNetCoreInstrumentation()
+			.AddHttpClientInstrumentation()
 		);
 
-		var environment = builder.Environment;
-		var thisAssembly = Assembly.GetExecutingAssembly();
-		var buildInstant = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildInstant"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
+		IWebHostEnvironment environment = builder.Environment;
+		Assembly thisAssembly = Assembly.GetExecutingAssembly();
+		string buildInstant = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildInstant"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
 		Console.WriteLine($"Starting in {environment.EnvironmentName} environment. Built at: {buildInstant} UTC");
 		Log.Logger.Information("Starting in {Environment} environment. Built at: {BuildInstant} UTC", environment.EnvironmentName, buildInstant);
 
-		var devConfig = configuration.GetNeededConfig<DevelopmentConfig>();
-		var authConfig = configuration.GetNeededConfig<OAuth2Config>();
-		var swaggerConfig = configuration.GetNeededConfig<SwaggerConfig>();
-		var securityMappingConfig = configuration.GetNeededConfig<SecurityMappingConfig>();
+		DevelopmentConfig devConfig = configuration.GetNeededConfig<DevelopmentConfig>();
+		OAuth2Config authConfig = configuration.GetNeededConfig<OAuth2Config>();
+		SwaggerConfig swaggerConfig = configuration.GetNeededConfig<SwaggerConfig>();
+		SecurityMappingConfig securityMappingConfig = configuration.GetNeededConfig<SecurityMappingConfig>();
 
 		builder.EnableStorage();
 
@@ -96,7 +96,7 @@ public class Program
 
 		builder.Services.AddAuthorization();
 
-		var app = builder.Build();
+		WebApplication app = builder.Build();
 
 		// CORS must run before authentication/authorization so preflight requests
 		// are handled without requiring an authenticated user.

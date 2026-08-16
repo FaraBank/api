@@ -10,14 +10,14 @@ public class NullabilityConvention : IPropertyConvention, IReferenceConvention
 	private static readonly NullabilityInfoContext NullabilityContext = new();
 
 	public static bool IsNullable(PropertyInfo property) {
-		var info = NullabilityContext.Create(property);
+		NullabilityInfo info = NullabilityContext.Create(property);
 
 		return info.WriteState == NullabilityState.Nullable;
 	}
 
 	void IConvention<IPropertyInspector, IPropertyInstance>.Apply(IPropertyInstance instance) {
-		var property = (PropertyInfo)instance.Property.MemberInfo;
-		var nullable = NullabilityContext.Create(property).WriteState == NullabilityState.Nullable;
+		PropertyInfo? property = (PropertyInfo)instance.Property.MemberInfo;
+		bool nullable = NullabilityContext.Create(property).WriteState == NullabilityState.Nullable;
 
 		if (!nullable) {
 			instance.Not.Nullable();
@@ -25,8 +25,8 @@ public class NullabilityConvention : IPropertyConvention, IReferenceConvention
 	}
 
 	void IConvention<IManyToOneInspector, IManyToOneInstance>.Apply(IManyToOneInstance instance) {
-		var property = (PropertyInfo)instance.Property.MemberInfo;
-		var nullable = NullabilityContext.Create(property).WriteState == NullabilityState.Nullable;
+		PropertyInfo? property = (PropertyInfo)instance.Property.MemberInfo;
+		bool nullable = NullabilityContext.Create(property).WriteState == NullabilityState.Nullable;
 
 		if (!nullable) {
 			instance.Not.Nullable();

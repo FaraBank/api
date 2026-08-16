@@ -1,8 +1,18 @@
 using FluentNHibernate.Automapping;
 using FluentNHibernate.Automapping.Alterations;
-using No1.FaraBank.Api.Models;
-using No1.FaraBank.Api.Models.Client;
-using No1.FaraBank.Api.Models.Security;
+using No1.FaraBank.Api.Modules.AuthorizationRolePermission;
+using No1.FaraBank.Api.Modules.BankAccount;
+using No1.FaraBank.Api.Modules.BankEnterprise;
+using No1.FaraBank.Api.Modules.Client;
+using No1.FaraBank.Api.Modules.ClientPlatform;
+using No1.FaraBank.Api.Modules.ClientVersion;
+using No1.FaraBank.Api.Modules.EndpointsVersionClient;
+using No1.FaraBank.Api.Modules.File;
+using No1.FaraBank.Api.Modules.FilePattern;
+using No1.FaraBank.Api.Modules.FileVersion;
+using No1.FaraBank.Api.Modules.FileVersionProperty;
+using No1.FaraBank.Api.Modules.Platform;
+using No1.FaraBank.Api.Modules.Transaction;
 using No1.FaraBank.Api.Repos.Conventions;
 using No1.NHibernateNodaTime;
 
@@ -23,6 +33,10 @@ public class Overrides :
 	IAutoMappingOverride<FileVersionEntity>,
 	IAutoMappingOverride<AuthorizationRolePermissionEntity>
 {
+	void IAutoMappingOverride<AuthorizationRolePermissionEntity>.Override(AutoMapping<AuthorizationRolePermissionEntity> mapping) {
+		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
+	}
+
 	void IAutoMappingOverride<BankAccountEntity>.Override(AutoMapping<BankAccountEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
@@ -31,15 +45,11 @@ public class Overrides :
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
-	void IAutoMappingOverride<FileEntity>.Override(AutoMapping<FileEntity> mapping) {
-		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
-	}
-
-	void IAutoMappingOverride<AuthorizationRolePermissionEntity>.Override(AutoMapping<AuthorizationRolePermissionEntity> mapping) {
-		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
-	}
-
 	void IAutoMappingOverride<ClientEntity>.Override(AutoMapping<ClientEntity> mapping) {
+		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
+	}
+
+	void IAutoMappingOverride<ClientPlatformEntity>.Override(AutoMapping<ClientPlatformEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
@@ -51,15 +61,7 @@ public class Overrides :
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
-	void IAutoMappingOverride<PlatformEntity>.Override(AutoMapping<PlatformEntity> mapping) {
-		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
-	}
-
-	void IAutoMappingOverride<ClientPlatformEntity>.Override(AutoMapping<ClientPlatformEntity> mapping) {
-		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
-	}
-
-	void IAutoMappingOverride<FileVersionPropertyEntity>.Override(AutoMapping<FileVersionPropertyEntity> mapping) {
+	void IAutoMappingOverride<FileEntity>.Override(AutoMapping<FileEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 
@@ -68,6 +70,14 @@ public class Overrides :
 	}
 
 	void IAutoMappingOverride<FileVersionEntity>.Override(AutoMapping<FileVersionEntity> mapping) {
+		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
+	}
+
+	void IAutoMappingOverride<FileVersionPropertyEntity>.Override(AutoMapping<FileVersionPropertyEntity> mapping) {
+		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
+	}
+
+	void IAutoMappingOverride<PlatformEntity>.Override(AutoMapping<PlatformEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 

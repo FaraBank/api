@@ -3,22 +3,22 @@
 public enum Currency
 {
 	/// <summary>
-	/// Iranian RIAL.
+	///     Iranian RIAL.
 	/// </summary>
 	IRR,
 
 	/// <summary>
-	/// US Dollors.
+	///     US Dollors.
 	/// </summary>
 	USD,
 
 	/// <summary>
-	/// EURO.
+	///     EURO.
 	/// </summary>
 	EUR,
 
 	/// <summary>
-	/// Great Britania Pound.
+	///     Great Britania Pound.
 	/// </summary>
 	GBP,
 }

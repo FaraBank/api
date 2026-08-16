@@ -11,7 +11,7 @@ public class CorsTests(IntegrationTestFactory factory)
 	[Fact]
 	public async Task WhenRequestFromAllowedOriginThenGetAllowedResponse() {
 		// Create a customized client for this test only
-		var client = factory.WithWebHostBuilder(builder => {
+		HttpClient client = factory.WithWebHostBuilder(builder => {
 			builder.UseEnvironment("test");
 
 			// Override specific configuration keys for this test
@@ -23,11 +23,11 @@ public class CorsTests(IntegrationTestFactory factory)
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
-		using var request = new HttpRequestMessage(HttpMethod.Options, "/Client/Profile");
+		using HttpRequestMessage request = new(HttpMethod.Options, "/Client/Profile");
 		request.Headers.Add("Origin", "https://the-allowed-origin.com");
 		request.Headers.Add("Access-Control-Request-Method", "GET");
 
-		var response = await client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 		Assert.Contains("https://the-allowed-origin.com", response.Headers.GetValues("Access-Control-Allow-Origin").FirstOrDefault() ?? string.Empty, StringComparison.InvariantCultureIgnoreCase);
@@ -36,7 +36,7 @@ public class CorsTests(IntegrationTestFactory factory)
 	[Fact]
 	public async Task WhenRequestFromDisallowedOriginThenGetDisallowedResponse() {
 		// Create a customized client for this test only
-		var client = factory.WithWebHostBuilder(builder => {
+		HttpClient client = factory.WithWebHostBuilder(builder => {
 			builder.UseEnvironment("test");
 
 			// Override specific configuration keys for this test
@@ -48,11 +48,11 @@ public class CorsTests(IntegrationTestFactory factory)
 		}).CreateClient();
 
 		// Now test with the origin you just allowed
-		using var request = new HttpRequestMessage(HttpMethod.Options, "/Client/Profile");
+		using HttpRequestMessage request = new(HttpMethod.Options, "/Client/Profile");
 		request.Headers.Add("Origin", "https://not-allowed-origin.com");
 		request.Headers.Add("Access-Control-Request-Method", "GET");
 
-		var response = await client.SendAsync(request);
+		HttpResponseMessage response = await client.SendAsync(request);
 
 		Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 		Assert.False(response.Headers.Contains("Access-Control-Allow-Origin"));

@@ -3,12 +3,12 @@
 public enum SortDirection
 {
 	/// <summary>
-	/// Ascending.
+	///     Ascending.
 	/// </summary>
 	Asc,
 
 	/// <summary>
-	/// Descending.
+	///     Descending.
 	/// </summary>
 	Desc,
 }

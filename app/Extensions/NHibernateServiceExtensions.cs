@@ -56,8 +56,8 @@ public static class NHibernateServiceExtensions
 			db.ConnectionString = databaseConfig.ConnectionString;
 			db.Dialect<PostgreSQL83Dialect>();
 			db.Driver<NpgsqlDriver>();
-			db.LogFormattedSql = true;
-			db.LogSqlInConsole = true;
+			db.LogFormattedSql = databaseConfig.LogFormattedSql;
+			db.LogSqlInConsole = databaseConfig.LogSqlInConsole;
 		});
 
 		FluentConfiguration fluentConfig = Fluently

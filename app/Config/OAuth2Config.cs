@@ -9,6 +9,7 @@ public record OAuth2Config(
 	string PublicUrl,
 	string PrivateUrl,
 	string HealthUrl,
+	string[] Issuers,
 	bool RequiresSecureMetadata,
 	IEnumerable<string> Audiences
 ) : IConfig

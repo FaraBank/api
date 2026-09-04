@@ -31,7 +31,8 @@ public static class OAuth2ServiceExtensions
 					ValidateLifetime = true,
 					ValidateIssuerSigningKey = true,
 					ClockSkew = TimeSpan.FromMinutes(5),
-					ValidIssuer = authConfig.PublicUrl,
+					ValidIssuer = authConfig.Issuers.IsUsable() ? null : authConfig.PublicUrl,
+					ValidIssuers = authConfig.Issuers.IsUsable() ? authConfig.Issuers : null,
 					NameClaimType = "preferred_username", // Use preferred_username for IIdentity.Name
 				};
 				options.Events = new JwtBearerEvents {

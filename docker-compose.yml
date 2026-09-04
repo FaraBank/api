@@ -1,5 +1,6 @@
 services:
     apidev:
+        image: ghcr.local/farabank/api:dev
         build:
             context: .
             dockerfile: app/Dockerfile
@@ -23,6 +24,7 @@ services:
             - OAuth2Config__PublicUrl=http://localhost:19999/realms/fb
             - OAuth2Config__PrivateUrl=http://kckc:8080/realms/fb
             - OAuth2Config__HealthUrl=http://kckc:8080/health/ready
+            - OAuth2Config__Issuers__0=http://kckc:8080/realms/fb
             - OpenSearchConfig__HealthUrl=https://oseg:9200/_cluster/health
             - Serilog__WriteTo__1__Name=OpenSearch
             - Serilog__WriteTo__1__Args__nodeUris=https://oseg:9200

@@ -1,4 +1,5 @@
-﻿using DotNet.Testcontainers.Builders;
+﻿using Docker.DotNet.Models;
+using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using DotNet.Testcontainers.Images;
 using DotNet.Testcontainers.Networks;
@@ -17,11 +18,16 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 {
 	private const bool ReuseContainers = true;
 
-	private const bool DatabaseCheck = false;
+	private const bool UseLocalDatabase = false;
+
+#pragma warning disable CS0162 // Unreachable code detected
+	private const string DatabaseImageName = UseLocalDatabase ? "ghcr.local/farabank/pgxdb:dev" : "ghcr.io/farabank/pgxdb:dev";
+	private static readonly Func<ImageInspectResponse, bool> DatabasePullPolicy = UseLocalDatabase ? PullPolicy.Never : PullPolicy.Always;
+#pragma warning restore CS0162 // Unreachable code detected
 
 	private static readonly INetwork TestContainerNetwork = new NetworkBuilder().WithReuse(ReuseContainers).Build();
 
-	private readonly PostgreSqlContainer dbContainer = new PostgreSqlBuilder($"ghcr.{(DatabaseCheck ? "local" : "io")}/farabank/pgxdb:dev")
+	private readonly PostgreSqlContainer dbContainer = new PostgreSqlBuilder(DatabaseImageName)
 		.WithReuse(ReuseContainers)
 		.WithDatabase("testdb")
 		.WithUsername("postgres")
@@ -30,9 +36,7 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		.WithNetworkAliases("pgdb")
 		.WithCommand("-c", "log_statement=all", "-c", "log_destination=stderr", "-c", "logging_collector=off")
 		.WithWaitStrategy(Wait.ForUnixContainer().UntilCommandIsCompleted("pg_isready -U postgres"))
-#pragma warning disable CS0162 // Unreachable code detected
-		.WithImagePullPolicy(DatabaseCheck ? PullPolicy.Never : PullPolicy.Always)
-#pragma warning restore CS0162 // Unreachable code detected
+		.WithImagePullPolicy(DatabasePullPolicy)
 		.Build();
 
 	[SuppressMessage("StyleCop.CSharp.ReadabilityRules", "SA1118:Parameter should not span multiple lines", Justification = "<>")]
@@ -65,11 +69,16 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 	[SuppressMessage("Globalization", "CA1303:Do not pass literals as localized parameters", Justification = "_")]
 	async Task IAsyncLifetime.InitializeAsync() {
 		await TestContainerNetwork.CreateAsync();
+		Console.WriteLine("Network created");
 
 		await dbContainer.StartAsync();
+		Console.WriteLine("Database created");
 
 		await kcContainer.StartAsync();
+		Console.WriteLine("KeyCloak created");
+
 		await swContainer.StartAsync();
+		Console.WriteLine("Seewead created");
 	}
 
 	async Task IAsyncLifetime.DisposeAsync() {

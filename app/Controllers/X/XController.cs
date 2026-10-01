@@ -2,9 +2,9 @@
 using Microsoft.AspNetCore.Mvc;
 using No1.FaraBank.Api.Contracts;
 
-namespace No1.FaraBank.Api.LocalOnly;
+namespace No1.FaraBank.Api.Controllers.X;
 
-[Route("Test/x")]
+[Route("x/x")]
 [ApiController]
 public class XController(IAuthorizationCache authorizationCache) : ControllerBase
 {

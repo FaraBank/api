@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 using NHibernate;
 using NHibernate.Linq;
 using No1.Commons.Extensions;
-using No1.FaraBank.Api.LocalOnly;
+using No1.FaraBank.Api.Controllers.X;
 using No1.FaraBank.Api.Modules.AuthorizationRolePermission;
 using No1.FaraBank.Api.Security;
 using System.Net;

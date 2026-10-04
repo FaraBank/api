@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Http.Json;
-using Microsoft.AspNetCore.HttpLogging;
 using No1.asp.NET.Commons.Extensions;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
@@ -47,18 +46,6 @@ public class Program
 			.AddAspNetCoreInstrumentation()
 			.AddHttpClientInstrumentation()
 		);
-
-		builder.Services.AddHttpLogging(options => {
-			options.LoggingFields = HttpLoggingFields.All;
-
-			options.RequestBodyLogLimit = 10 * 1024;
-			options.ResponseBodyLogLimit = 10 * 1024;
-
-			options.CombineLogs = true;
-
-			// If you specifically want Authorization visible:
-			options.RequestHeaders.Add("Authorization");
-		});
 
 		IWebHostEnvironment environment = builder.Environment;
 		Assembly thisAssembly = Assembly.GetExecutingAssembly();
@@ -110,7 +97,15 @@ public class Program
 		builder.Services.AddAuthorization();
 
 		WebApplication app = builder.Build();
-		app.UseHttpLogging();
+		app.Use(async (context, next) => {
+			Console.WriteLine($"--- {context.Request.Method} {context.Request.Path} ---");
+
+			foreach (var header in context.Request.Headers) {
+				Console.WriteLine($"{header.Key}: {header.Value}");
+			}
+
+			await next();
+		});
 
 		// CORS must run before authentication/authorization so preflight requests
 		// are handled without requiring an authenticated user.

@@ -34,7 +34,7 @@ jobs:
           global-json-file: global.json
 
       - name: Restore dependencies
-        run: dotnet restore Farabank.slnx
+        run: dotnet restore Farabank.NETServer.slnx
         env:
           HUSKY: 0
 
@@ -42,13 +42,13 @@ jobs:
         run: find . -name "*.csproj" -exec dotnet list {} package --vulnerable --include-transitive \;
 
       - name: Check code style
-        run: dotnet format --verify-no-changes --verbosity diagnostic --severity error Farabank.slnx
+        run: dotnet format --verify-no-changes --verbosity diagnostic --severity error Farabank.NETServer.slnx
 
       - name: Build
-        run: dotnet build --no-restore Farabank.slnx
+        run: dotnet build --no-restore Farabank.NETServer.slnx
 
       - name: Test
-        run: dotnet test --no-build --verbosity normal Farabank.slnx
+        run: dotnet test --no-build --verbosity normal Farabank.NETServer.slnx
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4

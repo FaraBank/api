@@ -20,10 +20,10 @@ public static class OAuth2ServiceExtensions
 			options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
 		})
 			.AddJwtBearer(options => {
-				options.Authority = authConfig.PrivateUrl;
+				options.Authority = authConfig.PrivateRealmUrl;
 				options.Audience = authConfig.ClientID;
 				options.RequireHttpsMetadata = authConfig.RequiresSecureMetadata;
-				options.MetadataAddress = $"{authConfig.PrivateUrl}/.well-known/openid-configuration";
+				options.MetadataAddress = $"{authConfig.PrivateRealmUrl}/.well-known/openid-configuration";
 				options.TokenValidationParameters = new TokenValidationParameters {
 					ValidateIssuer = true,
 					ValidateAudience = true,
@@ -31,7 +31,7 @@ public static class OAuth2ServiceExtensions
 					ValidateLifetime = true,
 					ValidateIssuerSigningKey = true,
 					ClockSkew = TimeSpan.FromMinutes(5),
-					ValidIssuer = authConfig.Issuers.IsUsable() ? null : authConfig.PublicUrl,
+					ValidIssuer = authConfig.Issuers.IsUsable() ? null : authConfig.PublicRealmUrl,
 					ValidIssuers = authConfig.Issuers.IsUsable() ? authConfig.Issuers : null,
 					NameClaimType = "preferred_username", // Use preferred_username for IIdentity.Name
 				};
@@ -52,10 +52,10 @@ public static class OAuth2ServiceExtensions
 				};
 			})
 			.AddOpenIdConnect("KeycloakOIDC", options => {
-				options.Authority = authConfig.PrivateUrl;
+				options.Authority = authConfig.PrivateRealmUrl;
 				options.ClientId = authConfig.ClientID;
 				options.ClientSecret = authConfig.ClientSecret;
-				options.MetadataAddress = $"{authConfig.PrivateUrl}/.well-known/openid-configuration";
+				options.MetadataAddress = $"{authConfig.PrivateRealmUrl}/.well-known/openid-configuration";
 				options.RequireHttpsMetadata = authConfig.RequiresSecureMetadata;
 				options.ResponseType = "code";
 				options.SaveTokens = true;

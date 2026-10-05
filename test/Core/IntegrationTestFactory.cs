@@ -101,8 +101,8 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		builder.UseSetting($"{nameof(NHibernateExtendedConfig)}:{nameof(NHibernateExtendedConfig.ConnectionString)}", $"Server=localhost;Port={dbContainer.GetMappedPublicPort(5432)};Database=fb;uid=fb_dml_api;pwd=password");
 
 		string kcUrl = KcUrl();
-		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.PublicUrl)}", $"{kcUrl}/realms/fb");
-		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.PrivateUrl)}", $"{kcUrl}/realms/fb");
+		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.PublicRealmUrl)}", $"{kcUrl}/realms/fb");
+		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.PrivateRealmUrl)}", $"{kcUrl}/realms/fb");
 		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.HealthUrl)}", $"{kcUrl}/health/ready");
 
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.ServiceUrl)}", $"http://localhost:{swContainer.GetMappedPublicPort(8333)}");

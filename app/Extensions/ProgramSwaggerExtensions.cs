@@ -74,8 +74,8 @@ internal static partial class ProgramSwaggerExtensions
 				Type = SecuritySchemeType.OAuth2,
 				Flows = new OpenApiOAuthFlows {
 					AuthorizationCode = new OpenApiOAuthFlow {
-						AuthorizationUrl = new Uri($"{authConfig.PublicUrl}/protocol/openid-connect/auth"),
-						TokenUrl = new Uri($"{authConfig.PublicUrl}/protocol/openid-connect/token"),
+						AuthorizationUrl = new Uri($"{authConfig.PublicRealmUrl}/protocol/openid-connect/auth"),
+						TokenUrl = new Uri($"{authConfig.PublicRealmUrl}/protocol/openid-connect/token"),
 						Scopes = new Dictionary<string, string> {
 							{ "openid", "OpenID Connect" },
 							{ "profile", "User Profile" },

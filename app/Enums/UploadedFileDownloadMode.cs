@@ -5,7 +5,7 @@ public enum UploadedFileDownloadMode
 	/// <summary>
 	///     .
 	/// </summary>
-	DirectLink,
+	Direct,
 
 	/// <summary>
 	///     .

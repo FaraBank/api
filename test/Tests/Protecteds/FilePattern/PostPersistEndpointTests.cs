@@ -33,7 +33,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		// Arrange
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
-		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.DirectLink, "EntityType", "ProppertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
+		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "EntityType", "ProppertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -50,7 +50,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.DirectLink, "EntityType", "ProppertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
+		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "EntityType", "ProppertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
 		await EnsureRoleHasNotPermission(client, "Manager", Permission);
 
 		// Act
@@ -68,7 +68,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.DirectLink, "EntityType", "ProppertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
+		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "EntityType", "ProppertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act
@@ -89,7 +89,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.DirectLink, "NotEntityType", "PropertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
+		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "NotEntityType", "PropertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act
@@ -111,7 +111,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.DirectLink, "FilePatternProtectedParam", "PropertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
+		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "FilePatternProtectedParam", "PropertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act
@@ -133,7 +133,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.DirectLink, "FilePatternEntity", "NonExistedPropertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
+		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "FilePatternEntity", "NonExistedPropertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act
@@ -155,7 +155,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.DirectLink, "FilePatternEntity", "AuthorizationExpression", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
+		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "FilePatternEntity", "AuthorizationExpression", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act
@@ -177,7 +177,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.DirectLink, "BankEnterpriseEntity", "Logo", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
+		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "BankEnterpriseEntity", "Logo", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		FilePatternEntity current = new() { EntityType = typeof(BankEnterpriseEntity).Name, PropertyName = nameof(BankEnterpriseEntity.Logo), Key = "BankEnterpriseEntity.Logo", DownloadMode = UploadedFileDownloadMode.Proxy, };
@@ -204,7 +204,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		Guid globalId = Guid.NewGuid();
-		request.Content = JsonContent.Create(new FilePatternProtectedParam(globalId, UploadedFileDownloadMode.DirectLink, "BankEnterpriseEntity", "Logo", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
+		request.Content = JsonContent.Create(new FilePatternProtectedParam(globalId, UploadedFileDownloadMode.Direct, "BankEnterpriseEntity", "Logo", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act
@@ -226,7 +226,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.DirectLink, "BankEnterpriseEntity", "Logo", "jpg", 10 * 1024 * 1024, "AuthorizationExpression"));
+		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "BankEnterpriseEntity", "Logo", "jpg", 10 * 1024 * 1024, "AuthorizationExpression"));
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
 		// Act

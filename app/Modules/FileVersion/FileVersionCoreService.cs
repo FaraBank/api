@@ -12,6 +12,10 @@ namespace No1.FaraBank.Api.Modules.FileVersion;
 
 public class FileVersionCoreService(ISession session, IClockContract clock, StorageConfig storageConfig, IAmazonS3 s3) : ModelServiceBase<FileVersionEntity>(session), IFileVersionCoreContract
 {
+	private readonly string httpServiceUrl = storageConfig.ServiceUrl.Replace("https://", "http://", StringComparison.InvariantCultureIgnoreCase);
+
+	private readonly string secureServiceUrl = storageConfig.ServiceUrl.Replace("http://", "https://", StringComparison.InvariantCultureIgnoreCase);
+
 	Task<int> IFileVersionCoreContract.DeleteAsync(FileVersionProtectedFilter filter, CancellationToken cancellationToken) {
 		return filter.DeleteResultAsync<FileVersionEntity>(session, cancellationToken);
 	}
@@ -26,11 +30,14 @@ public class FileVersionCoreService(ISession session, IClockContract clock, Stor
 		};
 
 		string? url = await s3.GetPreSignedURLAsync(request);
-		if (url.StartsWith("https://", StringComparison.InvariantCultureIgnoreCase) && storageConfig.PublicUrl.StartsWith("http://", StringComparison.InvariantCultureIgnoreCase)) {
-			url = url.Replace("https://", "http://", StringComparison.InvariantCultureIgnoreCase);
+
+		if (url.StartsWith(httpServiceUrl)) {
+			return url.Replace(httpServiceUrl, storageConfig.PublicUrl);
+		} else if (url.StartsWith(secureServiceUrl)) {
+			return url.Replace(secureServiceUrl, storageConfig.PublicUrl);
 		}
 
-		return url.Replace(storageConfig.ServiceUrl, storageConfig.PublicUrl);
+		return url;
 	}
 
 	async Task<string> IFileVersionCoreContract.PermanentUrl(Guid globalId, CancellationToken cancellationToken) {

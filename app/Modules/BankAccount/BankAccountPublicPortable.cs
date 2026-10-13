@@ -1,14 +1,13 @@
-﻿using No1.FaraBank.Api.Enums;
-using NodaTime;
+﻿using NodaTime;
 
 namespace No1.FaraBank.Api.Modules.BankAccount;
 
-public record BankAccountOwnerPortable(
+public record BankAccountPublicPortable(
 	Guid GlobalID,
 	bool SyncForced,
 	Instant Created,
 	Instant Updated,
-	Currency Currency,
+	string Currency,
 	string? Name,
 	decimal BalanceSigned,
 	decimal BalanceAbsolute,
@@ -19,13 +18,13 @@ public record BankAccountOwnerPortable(
 	string? Comment
 )
 {
-	public static BankAccountOwnerPortable New(BankAccountEntity bankAccount) {
-		return new BankAccountOwnerPortable(
+	public static BankAccountPublicPortable New(BankAccountEntity bankAccount) {
+		return new BankAccountPublicPortable(
 			bankAccount.GlobalID,
 			bankAccount.SyncForced,
 			bankAccount.Created,
 			bankAccount.Updated,
-			bankAccount.Currency,
+			bankAccount.Currency.Key,
 			bankAccount.Name,
 			bankAccount.BalanceSigned,
 			bankAccount.BalanceAbsolute,

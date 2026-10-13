@@ -16,46 +16,46 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="AspNetCore.HealthChecks.Elasticsearch"/>
-		<PackageReference Include="AspNetCore.HealthChecks.NpgSql"/>
-		<PackageReference Include="AspNetCore.HealthChecks.Publisher.ApplicationInsights"/>
-		<PackageReference Include="AspNetCore.HealthChecks.UI.Client"/>
-		<PackageReference Include="AspNetCore.HealthChecks.Uris"/>
-		<PackageReference Include="Autofac.Extensions.DependencyInjection"/>
-		<PackageReference Include="AWSSDK.S3"/>
-		<PackageReference Include="DynamicExpresso.Core"/>
-		<PackageReference Include="FluentNHibernate"/>
-		<PackageReference Include="Humanizer"/>
-		<PackageReference Include="IdentityModel"/>
-		<PackageReference Include="JetBrains.Annotations"/>
-		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer"/>
-		<PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect"/>
-		<PackageReference Include="Microsoft.AspNetCore.OpenApi"/>
-		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets"/>
-		<PackageReference Include="Newtonsoft.Json"/>
-		<PackageReference Include="NHibernate"/>
-		<PackageReference Include="NHibernate.Envers"/>
-		<PackageReference Include="No1.OpenSearchCommons"/>
-		<PackageReference Include="Npgsql"/>
-		<PackageReference Include="Npgsql.OpenTelemetry"/>
-		<PackageReference Include="OpenTelemetry.Extensions.Hosting"/>
-		<PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore"/>
-		<PackageReference Include="OpenTelemetry.Instrumentation.Http"/>
-		<PackageReference Include="Serilog"/>
-		<PackageReference Include="Serilog.AspNetCore"/>
-		<PackageReference Include="Serilog.Settings.Configuration"/>
-		<PackageReference Include="Serilog.Sinks.Console"/>
-		<PackageReference Include="Serilog.Sinks.OpenSearch"/>
-		<PackageReference Include="Swashbuckle.AspNetCore"/>
-		<PackageReference Include="Swashbuckle.AspNetCore.Annotations"/>
-		<PackageReference Include="Swashbuckle.AspNetCore.Filters"/>
-		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI"/>
-		<PackageReference Include="NodaTime"/>
-		<PackageReference Include="KubernetesClient"/>
-		<PackageReference Include="No1.Commons"/>
-		<PackageReference Include="No1.asp.NET.Commons"/>
-		<PackageReference Include="No1.EnvBasedEndpoints"/>
-		<PackageReference Include="No1.NHibernateNodaTime"/>
+		<PackageReference Include="AspNetCore.HealthChecks.Elasticsearch" />
+		<PackageReference Include="AspNetCore.HealthChecks.NpgSql" />
+		<PackageReference Include="AspNetCore.HealthChecks.Publisher.ApplicationInsights" />
+		<PackageReference Include="AspNetCore.HealthChecks.UI.Client" />
+		<PackageReference Include="AspNetCore.HealthChecks.Uris" />
+		<PackageReference Include="Autofac.Extensions.DependencyInjection" />
+		<PackageReference Include="AWSSDK.S3" />
+		<PackageReference Include="DynamicExpresso.Core" />
+		<PackageReference Include="FluentNHibernate" />
+		<PackageReference Include="Humanizer" />
+		<PackageReference Include="IdentityModel" />
+		<PackageReference Include="JetBrains.Annotations" />
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
+		<PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" />
+		<PackageReference Include="Newtonsoft.Json" />
+		<PackageReference Include="NHibernate" />
+		<PackageReference Include="NHibernate.Envers" />
+		<PackageReference Include="No1.OpenSearchCommons" />
+		<PackageReference Include="Npgsql" />
+		<PackageReference Include="Npgsql.OpenTelemetry" />
+		<PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.Http" />
+		<PackageReference Include="Serilog" />
+		<PackageReference Include="Serilog.AspNetCore" />
+		<PackageReference Include="Serilog.Settings.Configuration" />
+		<PackageReference Include="Serilog.Sinks.Console" />
+		<PackageReference Include="Serilog.Sinks.OpenSearch" />
+		<PackageReference Include="Swashbuckle.AspNetCore" />
+		<PackageReference Include="Swashbuckle.AspNetCore.Annotations" />
+		<PackageReference Include="Swashbuckle.AspNetCore.Filters" />
+		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
+		<PackageReference Include="NodaTime" />
+		<PackageReference Include="KubernetesClient" />
+		<PackageReference Include="No1.Commons" />
+		<PackageReference Include="No1.asp.NET.Commons" />
+		<PackageReference Include="No1.EnvBasedEndpoints" />
+		<PackageReference Include="No1.NHibernateNodaTime" />
 	</ItemGroup>
 	<ItemGroup Condition="'$(IsTestProject)' == 'true'">
 		<ResolveConditionalDependency Include="No1.SerilogTestSink">
@@ -64,7 +64,7 @@
 		</ResolveConditionalDependency>
 	</ItemGroup>
 	<ItemGroup>
-		<InternalsVisibleTo Include="test"/>
+		<InternalsVisibleTo Include="test" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -109,8 +109,8 @@
 	</ItemGroup>
 	<Target Name="SetCommitHash" BeforeTargets="GetAssemblyAttributes">
 		<Exec Command="git -C &quot;$(MSBuildThisFileDirectory)..&quot; rev-parse --short HEAD" ConsoleToMSBuild="true" StandardOutputImportance="Low" IgnoreExitCode="true">
-			<Output TaskParameter="ExitCode" PropertyName="_GitExitCode"/>
-			<Output TaskParameter="ConsoleOutput" PropertyName="_CommitHash"/>
+			<Output TaskParameter="ExitCode" PropertyName="_GitExitCode" />
+			<Output TaskParameter="ConsoleOutput" PropertyName="_CommitHash" />
 		</Exec>
 		<PropertyGroup>
 			<_CommitHashTrimmed>$(_CommitHash.Trim())</_CommitHashTrimmed>
@@ -129,7 +129,7 @@
 	<!-- Git hooks: skip in CI/Docker (no .git / not wanted in images). Local dev: run restore from
 	repo root so dotnet-tools.json is found. -->
 	<Target Name="InstallHusky" AfterTargets="Restore" Condition="'$(HUSKY)' != '0' AND '$(CI)' != 'true'">
-		<Exec Command="dotnet tool restore" StandardOutputImportance="Low"/>
-		<Exec Command="dotnet husky install" StandardOutputImportance="Low"/>
+		<Exec Command="dotnet tool restore" StandardOutputImportance="Low" />
+		<Exec Command="dotnet husky install" StandardOutputImportance="Low" />
 	</Target>
 </Project>

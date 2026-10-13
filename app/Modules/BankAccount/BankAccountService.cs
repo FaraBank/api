@@ -1,16 +1,18 @@
 ﻿using NHibernate.Linq;
+using No1.Commons.Exceptions;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Modules.BankEnterprise;
+using No1.FaraBank.Api.Modules.Currency;
 using No1.FaraBank.Api.Services.Core;
 using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Modules.BankAccount;
 
-public class BankAccountService(ISession session, IClockContract clock) : ModelServiceBase<BankAccountEntity>(session), IBankAccountContract
+public class BankAccountService(ISession session, IClockContract clock, ICurrencyCoreContract currencyProvider) : ModelServiceBase<BankAccountEntity>(session), IBankAccountContract
 {
-	Task<BankAccountOwnerPortable> IBankAccountContract.GetAccountAsync(long id, CancellationToken cancellationToken) {
+	Task<BankAccountPublicPortable> IBankAccountContract.GetAccountAsync(long id, CancellationToken cancellationToken) {
 		throw new NotImplementedException();
 	}
 
@@ -18,11 +20,11 @@ public class BankAccountService(ISession session, IClockContract clock) : ModelS
 		return await session.Query<BankAccountEntity>().Where(x => x.ID == id).Select(x => x.OwnerGlobalID).FirstOrDefaultAsync(cancellationToken);
 	}
 
-	Task<PagedOutput<BankAccountOwnerPortable>> IBankAccountContract.GetAccountsAsync(PagedInput pagination, CancellationToken cancellationToken) {
+	Task<PagedOutput<BankAccountPublicPortable>> IBankAccountContract.GetAccountsAsync(PagedInput pagination, CancellationToken cancellationToken) {
 		throw new NotImplementedException();
 	}
 
-	async Task<BankAccountOwnerPortable> IBankAccountContract.PersistAsync(Guid ownerId, BankAccountOwnerInput input, CancellationToken cancellationToken) {
+	async Task<BankAccountPublicPortable> IBankAccountContract.PersistAsync(Guid ownerId, BankAccountOwnerInput input, CancellationToken cancellationToken) {
 		ArgumentNullException.ThrowIfNull(input);
 		Task<BankEnterpriseEntity>? bankEnterprise = session.Query<BankEnterpriseEntity>().Where(x => x.GlobalID == input.GlobalID).FirstOrDefaultAsync(cancellationToken);
 
@@ -37,13 +39,13 @@ public class BankAccountService(ISession session, IClockContract clock) : ModelS
 		}
 
 		bankAccount ??= new BankAccountEntity { OwnerGlobalID = ownerId, Created = clock.Now("BankAccountCreate"), };
-		bankAccount.Currency = input.Currency;
+		bankAccount.Currency = NullExpressionException.Valuable(await currencyProvider.ByKeyAsync(input.Currency, cancellationToken));
 		bankAccount.Updated = clock.Now("BankAccountUpdate");
 		bankAccount.CustomerID = input.CustomerID;
 		bankAccount.Number = input.Number;
 		bankAccount.IBAN = input.IBAN;
 		bankAccount.Name = input.Name;
 		bankAccount.BankEnterprise = await bankEnterprise ?? throw new StaticEntityNotFoundException<BankEnterpriseEntity>(input.BankEnterpriseGlobalID);
-		return BankAccountOwnerPortable.New(bankAccount);
+		return BankAccountPublicPortable.New(bankAccount);
 	}
 }

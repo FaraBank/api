@@ -8,6 +8,7 @@ using NHibernate.Envers.Configuration;
 using NHibernate.Envers.Configuration.Attributes;
 using NHibernate.Tool.hbm2ddl;
 using No1.FaraBank.Api.Config;
+using No1.FaraBank.Api.Data.Conventions;
 using No1.NHibernateNodaTime;
 
 namespace No1.FaraBank.Api.Extensions;
@@ -86,6 +87,7 @@ public static class NHibernateServiceExtensions
 				.Where(t => t.Name.EndsWith("Entity"))
 				.UseOverridesFromAssemblyOf<Program>()
 				.Conventions.AddFromAssemblyOf<NHibernateExtendedConfig>()
+				.Conventions.Add<CultureInfoConvention>()
 				.Conventions.EnableNodaTime()
 			;
 		AutoMappingsContainer? autoMappingsContainer = m.AutoMappings.Add(autoPersistenceModel);

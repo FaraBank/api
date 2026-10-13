@@ -1,5 +1,4 @@
-﻿using No1.FaraBank.Api.Enums;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace No1.FaraBank.Api.Modules.BankAccount;
 
@@ -23,5 +22,5 @@ public record BankAccountOwnerInput(
 	[RegularExpression(@"\w{2}\d{24}")]
 	string IBAN,
 	Guid BankEnterpriseGlobalID,
-	Currency Currency
+	string Currency
 );

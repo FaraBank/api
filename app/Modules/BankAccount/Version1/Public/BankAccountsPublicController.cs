@@ -15,13 +15,13 @@ public class BankAccountsPublicController(IBankAccountContract bankAccountServic
 	[AuthorizationPermission(Permissions.PublicBankAccountRead)]
 	[AuthorizationExpression(@"User.Roles.Contains(""Manager"") || (User.Roles.Contains(""Customer"") && @IBankAccountContract.GetAccountOwnerGlobalIdAsync($id).Result != User.GlobalID)")]
 	[Route("{id:long}")]
-	public BankAccountOwnerPortable? Get([FromRoute] long id) {
+	public BankAccountPublicPortable? Get([FromRoute] long id) {
 		return null;
 	}
 
 	[HttpPost]
 	[AuthorizationPermission(Permissions.PublicBankAccountWrite)]
-	public Task<BankAccountOwnerPortable> Post(BankAccountOwnerInput input, CancellationToken cancellationToken = default) {
+	public Task<BankAccountPublicPortable> Post(BankAccountOwnerInput input, CancellationToken cancellationToken = default) {
 		return bankAccountService.PersistAsync(loggedInUser.GetLoggedInUser()!.GlobalID, input, cancellationToken);
 	}
 }

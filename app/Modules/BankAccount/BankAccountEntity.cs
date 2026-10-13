@@ -1,13 +1,13 @@
 using No1.FaraBank.Api.Contracts;
-using No1.FaraBank.Api.Enums;
 using No1.FaraBank.Api.Modules.BankEnterprise;
+using No1.FaraBank.Api.Modules.Currency;
 using NodaTime;
 
 namespace No1.FaraBank.Api.Modules.BankAccount;
 
 public class BankAccountEntity : EntityBase, IOwnedEntity
 {
-	public virtual Currency Currency { get; set; }
+	public virtual CurrencyEntity Currency { get; set; } = null!;
 
 	public virtual string? Name { get; set; }
 

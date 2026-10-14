@@ -1,6 +1,6 @@
 services:
     apidev:
-        image: ghcr.local/farabank/api:dev
+        image: ghcr.io/farabank/api-local:dev
         build:
             context: .
             dockerfile: app/Dockerfile

@@ -91,7 +91,7 @@ jobs:
             BUILD_CONFIGURATION=Release
 
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}:${{ github.ref_name }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}-dev:${{ github.ref_name }}
 
       - name: Trigger Services rebuild
         uses: peter-evans/repository-dispatch@v4

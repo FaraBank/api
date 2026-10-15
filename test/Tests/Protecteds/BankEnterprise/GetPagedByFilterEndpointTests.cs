@@ -88,7 +88,7 @@ public class GetPagedByFilterEndpointTests(IntegrationTestFactory factory) : End
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		PagedOutput<BankEnterpriseProtectedPortable> result = Deserialize<PagedOutput<BankEnterpriseProtectedPortable>>(response, body);
+		PagedOutput<BankEnterpriseProtectedPortable> result = Deserialize<PagedOutput<BankEnterpriseProtectedPortable>>(response.StatusCode, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
@@ -113,7 +113,7 @@ public class GetPagedByFilterEndpointTests(IntegrationTestFactory factory) : End
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		PagedOutput<BankEnterpriseProtectedPortable> result = Deserialize<PagedOutput<BankEnterpriseProtectedPortable>>(response, body);
+		PagedOutput<BankEnterpriseProtectedPortable> result = Deserialize<PagedOutput<BankEnterpriseProtectedPortable>>(response.StatusCode, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);

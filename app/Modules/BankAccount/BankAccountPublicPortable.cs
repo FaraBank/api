@@ -12,13 +12,13 @@ public record BankAccountPublicPortable(
 	decimal BalanceSigned,
 	decimal BalanceAbsolute,
 	Instant? BalanceLastUpdate,
-	string Number,
+	string? Number,
 	string IBAN,
 	string? CustomerID,
 	string? Comment
 )
 {
-	public static BankAccountPublicPortable New(BankAccountEntity bankAccount) {
+	public static BankAccountPublicPortable Create(BankAccountEntity bankAccount) {
 		return new BankAccountPublicPortable(
 			bankAccount.GlobalID,
 			bankAccount.SyncForced,

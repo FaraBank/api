@@ -1,7 +1,15 @@
 ﻿using NHibernate;
+using No1.FaraBank.Api.Modules.BankAccount;
+using No1.FaraBank.Api.Modules.BankEnterprise;
 using No1.FaraBank.Api.Modules.Client;
+using No1.FaraBank.Api.Modules.ClientPlatform;
 using No1.FaraBank.Api.Modules.ClientVersion;
 using No1.FaraBank.Api.Modules.EndpointsVersionClient;
+using No1.FaraBank.Api.Modules.File;
+using No1.FaraBank.Api.Modules.FilePattern;
+using No1.FaraBank.Api.Modules.FileVersion;
+using No1.FaraBank.Api.Modules.Platform;
+using No1.FaraBank.Api.Modules.Transaction;
 using System.Runtime.CompilerServices;
 
 namespace test.Core;
@@ -43,27 +51,29 @@ internal static class TestUtility
 	}
 
 	private static async Task ClearAsync(ISession session) {
-		await session.DeleteAsync("from TransactionEntity");
+		await session.DeleteAsync($"from {nameof(TransactionEntity)}");
 		await session.FlushAsync();
-		await session.DeleteAsync("from BankEnterpriseEntity");
+		await session.DeleteAsync($"from {nameof(BankAccountEntity)}");
 		await session.FlushAsync();
-		await session.DeleteAsync("from ClientPlatformEntity");
+		await session.DeleteAsync($"from {nameof(BankEnterpriseEntity)}");
 		await session.FlushAsync();
-		await session.DeleteAsync("from EndpointsVersionClientEntity");
+		await session.DeleteAsync($"from {nameof(ClientPlatformEntity)}");
 		await session.FlushAsync();
-		await session.CreateQuery("update ClientEntity set LatestVersion = null").ExecuteUpdateAsync();
+		await session.DeleteAsync($"from {nameof(EndpointsVersionClientEntity)}");
 		await session.FlushAsync();
-		await session.DeleteAsync("from ClientVersionEntity");
+		await session.CreateQuery($"update {nameof(ClientEntity)} set {nameof(ClientEntity.LatestVersion)} = null").ExecuteUpdateAsync();
 		await session.FlushAsync();
-		await session.DeleteAsync("from ClientEntity");
+		await session.DeleteAsync($"from {nameof(ClientVersionEntity)}");
 		await session.FlushAsync();
-		await session.DeleteAsync("from PlatformEntity");
+		await session.DeleteAsync($"from {nameof(ClientEntity)}");
 		await session.FlushAsync();
-		await session.DeleteAsync("from FileVersionEntity");
+		await session.DeleteAsync($"from {nameof(PlatformEntity)}");
 		await session.FlushAsync();
-		await session.DeleteAsync("from FileEntity");
+		await session.DeleteAsync($"from {nameof(FileVersionEntity)}");
 		await session.FlushAsync();
-		await session.DeleteAsync("from FilePatternEntity");
+		await session.DeleteAsync($"from {nameof(FileEntity)}");
+		await session.FlushAsync();
+		await session.DeleteAsync($"from {nameof(FilePatternEntity)}");
 		await session.FlushAsync();
 	}
 }

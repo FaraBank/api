@@ -24,13 +24,13 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<None Remove="Res\farabank_logo.png"/>
-		<None Remove="Res\farabank_logo.svg"/>
+		<None Remove="Res\farabank_logo.png" />
+		<None Remove="Res\farabank_logo.svg" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<EmbeddedResource Include="Res\farabank_logo.png"/>
-		<EmbeddedResource Include="Res\farabank_logo.svg"/>
+		<EmbeddedResource Include="Res\farabank_logo.png" />
+		<EmbeddedResource Include="Res\farabank_logo.svg" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -39,7 +39,7 @@
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
-		<PackageReference Include="SSH.NET"/>
+		<PackageReference Include="SSH.NET" />
 
 		<!-- StyleCop Analyzers -->
 		<PackageReference Include="StyleCop.Analyzers">
@@ -65,34 +65,34 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>
-		<PackageReference Include="FluentAssertions"/>
-		<PackageReference Include="Microsoft.AspNetCore.Mvc.Testing"/>
-		<PackageReference Include="Microsoft.NET.Test.Sdk"/>
-		<PackageReference Include="Testcontainers"/>
-		<PackageReference Include="Testcontainers.Keycloak"/>
-		<PackageReference Include="Testcontainers.PostgreSql"/>
-		<PackageReference Include="xunit"/>
+		<PackageReference Include="FluentAssertions" />
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" />
+		<PackageReference Include="Testcontainers" />
+		<PackageReference Include="Testcontainers.Keycloak" />
+		<PackageReference Include="Testcontainers.PostgreSql" />
+		<PackageReference Include="xunit" />
 		<PackageReference Include="xunit.runner.visualstudio">
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>
-		<PackageReference Include="No1.Commons"/>
-		<PackageReference Include="No1.SerilogTestSink"/>
+		<PackageReference Include="No1.Commons" />
+		<PackageReference Include="No1.SerilogTestSink" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\app\app.csproj"/>
+		<ProjectReference Include="..\app\app.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<Using Include="Xunit"/>
+		<Using Include="Xunit" />
 	</ItemGroup>
 
 	<!-- Git hooks: skip in CI/Docker (no .git / not wanted in images). Local dev: run restore from
 	repo root so dotnet-tools.json is found. -->
 	<Target Name="InstallHusky" AfterTargets="Restore" Condition="'$(HUSKY)' != '0' AND '$(CI)' != 'true'">
-		<Exec Command="dotnet tool restore" StandardOutputImportance="Low"/>
-		<Exec Command="dotnet husky install" StandardOutputImportance="Low"/>
+		<Exec Command="dotnet tool restore" StandardOutputImportance="Low" />
+		<Exec Command="dotnet husky install" StandardOutputImportance="Low" />
 	</Target>
 
 </Project>

@@ -15,17 +15,17 @@ public class BankAccountEntity : EntityBase, IOwnedEntity
 
 	public virtual decimal BalanceAbsolute { get; set; } = 0;
 
-	public virtual string Number { get; set; } = string.Empty;
+	public virtual string? Number { get; set; }
 
 	public virtual string IBAN { get; set; } = string.Empty;
 
-	public virtual string CustomerID { get; set; } = string.Empty;
+	public virtual string? CustomerID { get; set; }
 
-	public virtual string Comment { get; set; } = string.Empty;
+	public virtual string? Comment { get; set; }
 
 	public virtual Instant? BalanceLastUpdate { get; set; }
 
-	public virtual BankEnterpriseEntity? BankEnterprise { get; set; }
+	public virtual BankEnterpriseEntity BankEnterprise { get; set; } = null!;
 
 	public virtual Guid OwnerGlobalID { get; init; }
 }

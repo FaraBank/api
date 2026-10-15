@@ -2,12 +2,13 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using Newtonsoft.Json.Linq;
 using No1.Commons.Exceptions;
 using No1.FaraBank.Api.Config;
 using Serilog;
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Claims;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace No1.FaraBank.Api.Extensions;
 
@@ -80,8 +81,8 @@ public static class OAuth2ServiceExtensions
 	private static void ExtractRealmRoles(JsonWebToken token, ClaimsIdentity claimsIdentity) {
 		Claim? realmAccessClaim = token.Claims.FirstOrDefault(c => c.Type == "realm_access");
 		if (realmAccessClaim != null) {
-			JObject realmAccess = JObject.Parse(realmAccessClaim.Value);
-			List<string>? roles = realmAccess["roles"]?.ToObject<List<string>>();
+			JsonObject realmAccess = JsonNode.Parse(realmAccessClaim.Value)?.AsObject() ?? throw new InvalidOperationException("realm_access claim is not a JSON object.");
+			List<string>? roles = realmAccess["roles"]?.Deserialize<List<string>>();
 
 			if (roles != null) {
 				foreach (string role in roles) {
@@ -94,8 +95,8 @@ public static class OAuth2ServiceExtensions
 	private static void ExtractResourceRoles(JsonWebToken token, ClaimsIdentity claimsIdentity, string clientId) {
 		Claim? resourceAccessClaim = token.Claims.FirstOrDefault(c => c.Type == "resource_access");
 		if (resourceAccessClaim != null) {
-			JObject resourceAccess = JObject.Parse(resourceAccessClaim.Value);
-			List<string>? clientRoles = resourceAccess[clientId]?["roles"]?.ToObject<List<string>>();
+			JsonObject resourceAccess = JsonNode.Parse(resourceAccessClaim.Value)?.AsObject() ?? throw new InvalidOperationException("resource_access claim is not a JSON object.");
+			List<string>? clientRoles = resourceAccess[clientId]?["roles"]?.Deserialize<List<string>>();
 
 			if (clientRoles != null) {
 				foreach (string role in clientRoles) {

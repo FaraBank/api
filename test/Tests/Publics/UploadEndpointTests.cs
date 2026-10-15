@@ -329,7 +329,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(actRequest);
 		string body = await response.Content.ReadAsStringAsync();
-		FileProtectedPortable result = Deserialize<FileProtectedPortable>(response, body);
+		FileProtectedPortable result = Deserialize<FileProtectedPortable>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);

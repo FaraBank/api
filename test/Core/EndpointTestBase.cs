@@ -53,7 +53,7 @@ public abstract class EndpointTestBase(IntegrationTestFactory factory)
 		await ClearAuthorizationCacheAsync(client);
 	}
 
-	protected T Deserialize<T>(HttpResponseMessage response, string body) where T : notnull {
-		return TryCatch(() => Exec(() => JsonSerializer.Deserialize<T>(body, JsonOptions)), x => throw new DeserializeException<T>(response.StatusCode, body, x));
+	protected T Deserialize<T>(HttpStatusCode statusCode, string body) where T : notnull {
+		return TryCatch(() => Exec(() => JsonSerializer.Deserialize<T>(body, JsonOptions)), x => throw new DeserializeException<T>(statusCode, body, x));
 	}
 }

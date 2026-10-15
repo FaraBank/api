@@ -86,7 +86,7 @@ public class DeleteByGlobalIdEndpointTests(IntegrationTestFactory factory) : End
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		FilePatternProtectedPortable result = Deserialize<FilePatternProtectedPortable>(response, body);
+		FilePatternProtectedPortable result = Deserialize<FilePatternProtectedPortable>(response.StatusCode, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);

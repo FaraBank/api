@@ -7,6 +7,7 @@ using No1.FaraBank.Api.Exceptions.Core;
 using No1.FaraBank.Api.Extensions;
 using No1.FaraBank.Api.LocalOnly;
 using No1.FaraBank.Api.Logging;
+using No1.FaraBank.Api.Middlewares;
 using No1.FaraBank.Api.Services.Security.Scope;
 using No1.OpenSearchCommons;
 using OpenTelemetry.Trace;
@@ -97,15 +98,7 @@ public class Program
 		builder.Services.AddAuthorization();
 
 		WebApplication app = builder.Build();
-		app.Use(async (context, next) => {
-			Console.WriteLine($"--- {context.Request.Method} {context.Request.Path} ---");
-
-			foreach (var header in context.Request.Headers) {
-				Console.WriteLine($"{header.Key}: {header.Value}");
-			}
-
-			await next();
-		});
+		app.UseMiddleware<RequestLoggingMiddleware>();
 
 		// CORS must run before authentication/authorization so preflight requests
 		// are handled without requiring an authenticated user.

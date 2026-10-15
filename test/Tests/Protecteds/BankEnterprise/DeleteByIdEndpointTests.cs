@@ -87,7 +87,7 @@ public class DeleteByIdEndpointTests(IntegrationTestFactory factory) : EndpointT
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		BankEnterpriseProtectedPortable result = Deserialize<BankEnterpriseProtectedPortable>(response, body);
+		BankEnterpriseProtectedPortable result = Deserialize<BankEnterpriseProtectedPortable>(response.StatusCode, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);

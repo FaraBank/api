@@ -108,6 +108,7 @@ public class Program
 		await app.PersistSecurityMappings(securityMappingConfig);
 		app.UseSerilogRequestLogging();
 		app.UseExceptionHandler();
+		app.UseMiddleware<RequestCultureMiddleware>();
 
 		app.EnableSwagger(authConfig, swaggerConfig);
 

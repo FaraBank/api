@@ -14,7 +14,7 @@ public class BankAccountPublicService(ISession session, IBankAccountCoreContract
 		throw new NotImplementedException();
 	}
 
-	async Task<BankAccountPublicPortable> IBankAccountPublicContract.PersistAsync(BankAccountInput input, CancellationToken cancellationToken) {
+	async Task<BankAccountPublicPortable> IBankAccountPublicContract.PersistAsync(BankAccountPublicInput input, CancellationToken cancellationToken) {
 		return BankAccountPublicPortable.Create(await bankAccountProvider.PersistAsync(input, cancellationToken));
 	}
 }

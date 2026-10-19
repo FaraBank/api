@@ -15,7 +15,7 @@ public class BankAccountCoreService(ISession session, IClockContract clock, ICur
 		return await session.Query<BankAccountEntity>().Where(x => x.GlobalID == globalId).Select(x => x.OwnerGlobalID).FirstOrDefaultAsync(cancellationToken);
 	}
 
-	async Task<BankAccountEntity> IBankAccountCoreContract.PersistAsync(BankAccountInput input, CancellationToken cancellationToken) {
+	async Task<BankAccountEntity> IBankAccountCoreContract.PersistAsync(BankAccountPublicInput input, CancellationToken cancellationToken) {
 		ArgumentNullException.ThrowIfNull(input);
 		ArgumentNullException.ThrowIfNull(input.OwnerGlobalID);
 		var bankEnterprise = session.Query<BankEnterpriseEntity>().Where(x => x.GlobalID == input.BankEnterpriseGlobalID).FirstOrDefaultAsync(cancellationToken);

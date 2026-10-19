@@ -9,5 +9,5 @@ public interface IBankAccountPublicContract : IContract
 
 	Task<PagedOutput<BankAccountPublicPortable>> GetAccountsAsync(PagedInput pagination, CancellationToken cancellationToken = default);
 
-	Task<BankAccountPublicPortable> PersistAsync(BankAccountInput input, CancellationToken cancellationToken = default);
+	Task<BankAccountPublicPortable> PersistAsync(BankAccountPublicInput input, CancellationToken cancellationToken = default);
 }

@@ -5,7 +5,8 @@ public record BankEnterpriseProtectedPortable(
 	string Name,
 	string BIC,
 	Guid? LogoID,
-	string? LogoUrl
+	string? LogoUrl,
+	int OrderIndex
 )
 {
 	public static BankEnterpriseProtectedPortable Create(BankEnterpriseEntity entity) {
@@ -14,7 +15,8 @@ public record BankEnterpriseProtectedPortable(
 			entity.Name,
 			entity.BIC,
 			entity.Logo?.VersionGlobalID,
-			entity.Logo?.VersionPermanentUrl
+			entity.Logo?.VersionPermanentUrl,
+			entity.OrderIndex
 		);
 	}
 }

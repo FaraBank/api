@@ -13,7 +13,7 @@ namespace No1.FaraBank.Api.Modules.BankAccount;
 /// <param name="BankEnterpriseGlobalID">Bank that holds the account.</param>
 /// <param name="Currency">Currency of Account.</param>
 /// <param name="CustomerID">CustomerID of account.</param>
-public record BankAccountInput(
+public record BankAccountPublicInput(
 	Guid? GlobalID,
 	Guid? OwnerGlobalID,
 	[StringLength(256)] string? Name,

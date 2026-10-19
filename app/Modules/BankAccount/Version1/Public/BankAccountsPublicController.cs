@@ -22,7 +22,7 @@ public class BankAccountsPublicController(IBankAccountPublicContract bankAccount
 	[HttpPost]
 	[AuthorizationPermission(Permissions.PublicBankAccountWrite)]
 	public Task<BankAccountPublicPortable> Post(
-		[ScopedParameterExpression(nameof(BankAccountInput.OwnerGlobalID), "User.GlobalID")] BankAccountInput input,
+		[ScopedParameterExpression(nameof(BankAccountPublicInput.OwnerGlobalID), "User.GlobalID")] BankAccountPublicInput input,
 		CancellationToken cancellationToken = default
 	) {
 		return bankAccountService.PersistAsync(input, cancellationToken);

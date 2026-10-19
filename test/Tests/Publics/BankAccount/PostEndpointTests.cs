@@ -133,7 +133,7 @@ public class PostEndpointTests(IntegrationTestFactory factory) : EndpointTestBas
 	public async Task WhenCreatingAccountThenReturnAccount() {
 		// Arrange
 		BankEnterpriseEntity bank = await BankEnterpriseTestUtility.EnsureBankEnterpriseAsync(Session);
-		BankAccountInput input = BankAccountTestUtility.Input(bank.GlobalID, Iban);
+		BankAccountPublicInput input = BankAccountTestUtility.Input(bank.GlobalID, Iban);
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");

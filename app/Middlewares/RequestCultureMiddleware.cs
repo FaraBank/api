@@ -6,14 +6,12 @@ namespace No1.FaraBank.Api.Middlewares;
 
 public class RequestCultureMiddleware(RequestDelegate next)
 {
+	private static readonly CultureInfo DefaultCulture = CultureInfo.GetCultureInfo("en-US", predefinedOnly: true);
+
 	public async Task InvokeAsync(HttpContext context) {
 		ArgumentNullException.ThrowIfNull(context);
 
-		CultureInfo? culture = ReadAcceptLanguage(context.Request);
-		if (culture is null) {
-			await next(context);
-			return;
-		}
+		CultureInfo culture = ReadAcceptLanguage(context.Request) ?? DefaultCulture;
 
 		CultureInfo previousCulture = CultureInfo.CurrentCulture;
 		CultureInfo previousUICulture = CultureInfo.CurrentUICulture;

@@ -42,7 +42,7 @@ public class RequestCultureMiddlewareTests
 	}
 
 	[Fact]
-	public async Task WhenAcceptLanguageIsMissingThenCultureStaysUnchanged() {
+	public async Task WhenAcceptLanguageIsMissingThenDefaultCultureIsEnUS() {
 		CultureInfo before = CultureInfo.CurrentUICulture;
 		CultureInfo observed = CultureInfo.InvariantCulture;
 		RequestCultureMiddleware middleware = new(_ => {
@@ -55,7 +55,7 @@ public class RequestCultureMiddlewareTests
 
 		await middleware.InvokeAsync(context);
 
-		Assert.Equal(before, observed);
+		Assert.Equal("en-US", observed.Name);
 		Assert.Equal(before, CultureInfo.CurrentUICulture);
 	}
 }

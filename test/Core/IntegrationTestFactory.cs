@@ -109,7 +109,8 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.PublicUrl)}", $"http://localhost:{swContainer.GetMappedPublicPort(8333)}");
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.AccessKey)}", "FILE_S3_KEY");
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.SecretKey)}", "SECRET33");
-		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.BucketName)}", "uploads");
+		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.PrivateBucketName)}", "uploads");
+		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.PublicBucketName)}", "public");
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.DownloadUrlTimeout)}", "00:05:00");
 	}
 }

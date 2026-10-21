@@ -14,6 +14,10 @@ public class FileEntity : EntityBase
 
 	public virtual string? VersionPermanentUrl { get; set; }
 
+	public virtual string? CustomUrl { get; set; }
+
+	public virtual string Bucket { get; set; } = string.Empty;
+
 	[UniqueIndex("Entity")]
 	public virtual FilePatternEntity Pattern { get; init; } = null!;
 

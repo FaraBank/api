@@ -29,7 +29,7 @@ public class FileProtectedService(IFileCoreContract fileService, ISession sessio
 	}
 
 	async Task<FileProtectedPortable?> IFileProtectedContract.ProtectedUploadAsync(FileUploadProtectedParam input, CancellationToken cancellationToken) {
-		FileEntity fileEntity = await fileService.UploadAsync(null, input.GlobalID, input.PatternKey, input.EntityGlobalID, input.File, cancellationToken);
+		FileEntity fileEntity = await fileService.UploadAsync(null, input.GlobalID, input.PatternKey, input.EntityGlobalID, input.File, input.Path, cancellationToken);
 
 		return FileProtectedPortable.Create(fileEntity);
 	}

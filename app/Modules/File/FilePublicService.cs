@@ -1,7 +1,6 @@
 ﻿using Amazon.S3;
 using Amazon.S3.Model;
 using Microsoft.Net.Http.Headers;
-using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Services.Core;
 using No1.FaraBank.Api.Services.Security.Expression;
@@ -15,7 +14,6 @@ public class FilePublicService(
 	IAuthorizationExpressionEvaluatorContract authorizationExpressionEvaluator,
 	IFileCoreContract fileCoreService,
 	ISession session,
-	StorageConfig storageConfig,
 	IAmazonS3 s3
 ) : ModelServiceBase<FileEntity>(session), IFilePublicContract
 {
@@ -29,6 +27,7 @@ public class FilePublicService(
 			input.PatternKey,
 			input.EntityGlobalID,
 			input.File,
+			null,
 			cancellationToken
 		);
 
@@ -42,7 +41,7 @@ public class FilePublicService(
 		}
 
 		GetObjectRequest request = new() {
-			BucketName = storageConfig.BucketName,
+			BucketName = file.Bucket,
 			Key = versionGlobalId.ToString(),
 		};
 

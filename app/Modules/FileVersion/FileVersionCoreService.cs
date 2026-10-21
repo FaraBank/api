@@ -23,7 +23,7 @@ public class FileVersionCoreService(ISession session, IClockContract clock, Stor
 	async Task<string> IFileVersionCoreContract.SignedUrl(Guid globalId, CancellationToken cancellationToken) {
 		FileVersionEntity version = await ((IFileVersionCoreContract)this).GetByGlobalIdAsync(globalId, x => x, cancellationToken) ?? throw new StaticEntityNotFoundException<FileVersionEntity>(globalId);
 		GetPreSignedUrlRequest request = new() {
-			BucketName = storageConfig.BucketName,
+			BucketName = storageConfig.PrivateBucketName,
 			Key = version.GlobalID.ToString(),
 			Verb = HttpVerb.GET,
 			Expires = clock.Now().Plus(storageConfig.DownloadUrlTimeout.ToDuration()).ToDateTimeUtc(),

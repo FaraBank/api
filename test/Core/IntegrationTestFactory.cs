@@ -5,6 +5,7 @@ using DotNet.Testcontainers.Images;
 using DotNet.Testcontainers.Networks;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using No1.Commons.Extensions;
 using No1.Commons.Utility;
 using No1.FaraBank.Api;
 using No1.FaraBank.Api.Config;
@@ -18,16 +19,13 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 {
 	private const bool ReuseContainers = true;
 
-	private const bool UseLocalDatabase = false;
+	private static readonly bool UseLocalDatabase = Environment.GetEnvironmentVariable("FB_TC_LOCAL_IMAGES")?.ParseAs<bool>() ?? true;
 
-#pragma warning disable CS0162 // Unreachable code detected
-	private const string DatabaseImageName = UseLocalDatabase ? "ghcr.local/farabank/pgxdb:dev" : "ghcr.io/farabank/pgxdb:dev";
 	private static readonly Func<ImageInspectResponse, bool> DatabasePullPolicy = UseLocalDatabase ? PullPolicy.Never : PullPolicy.Always;
-#pragma warning restore CS0162 // Unreachable code detected
 
 	private static readonly INetwork TestContainerNetwork = new NetworkBuilder().WithReuse(ReuseContainers).Build();
 
-	private readonly PostgreSqlContainer dbContainer = new PostgreSqlBuilder(DatabaseImageName)
+	private readonly PostgreSqlContainer dbContainer = new PostgreSqlBuilder(PostgreSqlImage())
 		.WithReuse(ReuseContainers)
 		.WithDatabase("testdb")
 		.WithUsername("postgres")
@@ -112,5 +110,34 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.PrivateBucketName)}", "uploads");
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.PublicBucketName)}", "public");
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.DownloadUrlTimeout)}", "00:05:00");
+	}
+
+	[SuppressMessage("Critical Code Smell", "S2692:\"IndexOf\" checks should not be for positive numbers", Justification = "This is ok")]
+	private static string ReadDockerTag() {
+		string tag = string.Empty;
+		string path = Path.GetFullPath(".").Replace("\\", "/", StringComparison.InvariantCultureIgnoreCase).TrimEnd('/');
+		string file = "docker.tag";
+		do {
+			var tagFile = path + "/" + file;
+			if (File.Exists(tagFile)) {
+				var line = File.ReadAllLines(tagFile).FirstOrDefault();
+				if (line.IsUseful() && line.StartsWith("TAG=", StringComparison.OrdinalIgnoreCase)) {
+					tag = line["TAG=".Length..].Trim('"').Trim('\'');
+					if (tag.IsUseful()) {
+						return tag;
+					}
+				}
+			}
+
+			path = path.IndexOf('/', StringComparison.OrdinalIgnoreCase) > 0
+				? path[0..path.LastIndexOf('/')].TrimEnd('/')
+				: throw new InvalidOperationException("value docker.tag file not found");
+		} while (tag.IsUseless());
+
+		throw new InvalidOperationException("value docker.tag file not found");
+	}
+
+	private static string PostgreSqlImage() {
+		return UseLocalDatabase ? $"ghcr.io/farabank/pgxdb-go:{ReadDockerTag()}" : "ghcr.io/farabank/pgxdb:dev";
 	}
 }

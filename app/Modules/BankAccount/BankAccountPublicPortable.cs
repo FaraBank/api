@@ -15,7 +15,8 @@ public record BankAccountPublicPortable(
 	string? Number,
 	string IBAN,
 	string? CustomerID,
-	string? Comment
+	string? Comment,
+	Guid BankEnterpriseGlobalID
 )
 {
 	public static BankAccountPublicPortable Create(BankAccountEntity bankAccount) {
@@ -32,7 +33,8 @@ public record BankAccountPublicPortable(
 			bankAccount.Number,
 			bankAccount.IBAN,
 			bankAccount.CustomerID,
-			bankAccount.Comment
+			bankAccount.Comment,
+			bankAccount.BankEnterprise.GlobalID
 		);
 	}
 }

@@ -14,26 +14,25 @@ public class BankAccountCoreService(Nession session, IClockContract clock, ICurr
 		return await session.Query<BankAccountEntity>().Where(x => x.GlobalID == globalId).Select(x => x.OwnerGlobalID).FirstOrDefaultAsync(cancellationToken);
 	}
 
-	async Task<BankAccountEntity> IBankAccountCoreContract.PersistAsync(BankAccountPublicInput input, CancellationToken cancellationToken) {
+	async Task<BankAccountEntity> IBankAccountCoreContract.PersistAsync(BankAccountCoreInput input, CancellationToken cancellationToken) {
 		ArgumentNullException.ThrowIfNull(input);
-		ArgumentNullException.ThrowIfNull(input.OwnerGlobalID);
 		var bankEnterprise = session.Query<BankEnterpriseEntity>().Where(x => x.GlobalID == input.BankEnterpriseGlobalID).FirstOrDefaultAsync(cancellationToken);
 
 		BankAccountEntity? bankAccount;
 		if (input.GlobalID.HasValue) {
 			bankAccount = await session.Query<BankAccountEntity>().FirstOrDefaultAsync(x => x.GlobalID == input.GlobalID, cancellationToken);
 			if (bankAccount is not null && bankAccount.OwnerGlobalID != input.OwnerGlobalID) {
-				throw new ParameterException<BankAccountPublicInput>(input, x => x.GlobalID!, $"BankAccount with GlobalID {input.GlobalID} already exists & belongs to another user");
+				throw new ParameterException<BankAccountCoreInput>(input, x => x.GlobalID!, $"BankAccount with GlobalID {input.GlobalID} already exists & belongs to another user");
 			}
 		} else {
-			bankAccount = session.Query<BankAccountEntity>().FirstOrDefault(x => x.OwnerGlobalID == input.OwnerGlobalID && x.IBAN == input.IBAN);
+			bankAccount = session.Query<BankAccountEntity>().FirstOrDefault(x => x.OwnerGlobalID != input.OwnerGlobalID && x.IBAN == input.IBAN);
 			if (bankAccount != null) {
 				throw new ArgumentException($"Already there is a BankAccountEntity with IBAN: {input.IBAN} for user: {input.OwnerGlobalID}");
 			}
 		}
 
 		bankAccount ??= new BankAccountEntity {
-			OwnerGlobalID = input.OwnerGlobalID!.Value,
+			OwnerGlobalID = input.OwnerGlobalID,
 			Created = clock.Now("BankAccountCreate"),
 			GlobalID = input.GlobalID ?? Guid.NewGuid(),
 		};
@@ -42,8 +41,9 @@ public class BankAccountCoreService(Nession session, IClockContract clock, ICurr
 		bankAccount.CustomerID = input.CustomerID;
 		bankAccount.Number = input.Number;
 		bankAccount.IBAN = input.IBAN;
-		bankAccount.Name = input.Name;
-		bankAccount.Comment ??= string.Empty;
+		bankAccount.HelperName = input.HelperName;
+		bankAccount.HolderName = input.HolderName;
+		bankAccount.Comment = input.Comment;
 		bankAccount.BankEnterprise = await bankEnterprise ?? throw new StaticEntityNotFoundException<BankEnterpriseEntity>(input.BankEnterpriseGlobalID);
 		await session.SaveOrUpdateAsync(bankAccount, cancellationToken);
 		return bankAccount;

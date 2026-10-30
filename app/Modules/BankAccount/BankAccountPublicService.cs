@@ -14,6 +14,6 @@ public class BankAccountPublicService(Nession session, IBankAccountCoreContract 
 	}
 
 	async Task<BankAccountPublicPortable> IBankAccountPublicContract.PersistAsync(BankAccountPublicInput input, CancellationToken cancellationToken) {
-		return BankAccountPublicPortable.Create(await bankAccountProvider.PersistAsync(input, cancellationToken));
+		return BankAccountPublicPortable.Create(await bankAccountProvider.PersistAsync(input.Core(), cancellationToken));
 	}
 }

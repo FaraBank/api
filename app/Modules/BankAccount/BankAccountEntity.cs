@@ -9,7 +9,9 @@ public class BankAccountEntity : EntityBase, IOwnedEntity
 {
 	public virtual CurrencyEntity Currency { get; set; } = null!;
 
-	public virtual string? Name { get; set; }
+	public virtual string? HelperName { get; set; }
+
+	public virtual string? HolderName { get; set; }
 
 	public virtual decimal BalanceSigned { get; set; } = 0;
 

@@ -147,7 +147,7 @@ public class PostEndpointTests(IntegrationTestFactory factory) : EndpointTestBas
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
 		Assert.Equal(input.IBAN, result.IBAN);
 		Assert.Equal(input.Currency, result.Currency);
-		Assert.Equal(input.Name, result.Name);
+		Assert.Equal(input.HelperName, result.HelperName);
 		Assert.Equal(input.Number, result.Number);
 		Assert.Equal(input.CustomerID, result.CustomerID);
 	}

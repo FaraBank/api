@@ -20,7 +20,7 @@ public class FileCoreService(
 	IAmazonS3 s3,
 	IFilePatternEntityContract patternProvider,
 	ILoggedInUserContract loggedInUserProvider,
-	NHSession session,
+	Nession session,
 	IClockContract clock
 ) : ModelServiceBase<FileEntity>(session), IFileCoreContract
 {

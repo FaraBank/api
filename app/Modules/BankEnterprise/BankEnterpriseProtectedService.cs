@@ -1,10 +1,9 @@
 ﻿using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Data.Shared;
-using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Modules.BankEnterprise;
 
-public class BankEnterpriseProtectedService(IBankEnterpriseCoreContract bankEnterpriseProvider, ISession session) : IBankEnterpriseProtectedContract
+public class BankEnterpriseProtectedService(IBankEnterpriseCoreContract bankEnterpriseProvider, Nession session) : IBankEnterpriseProtectedContract
 {
 	Task<PagedOutput<BankEnterpriseProtectedPortable>> IBankEnterpriseProtectedContract.PagedAsync(BankEnterpriseProtectedFilter filter, PagedInput sortPagination, CancellationToken cancellationToken) {
 		return filter.PagedResultAsync<BankEnterpriseEntity, BankEnterpriseProtectedPortable>(session, sortPagination, BankEnterpriseProtectedPortable.Create, cancellationToken);

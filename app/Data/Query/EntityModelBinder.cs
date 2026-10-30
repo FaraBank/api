@@ -2,11 +2,10 @@
 using No1.Commons.Utility;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Modules;
-using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Data.Query;
 
-public class EntityModelBinder(ISession session) : IModelBinder
+public class EntityModelBinder(Nession session) : IModelBinder
 {
 	public Task BindModelAsync(ModelBindingContext bindingContext) {
 		Type entityType = bindingContext.ModelMetadata.ModelType;

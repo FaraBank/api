@@ -3,7 +3,7 @@ using No1.FaraBank.Api.Services.Core;
 
 namespace No1.FaraBank.Api.Modules.Currency;
 
-public class CurrencyCoreService(NHSession session) : ModelServiceBase<CurrencyEntity>(session), ICurrencyCoreContract
+public class CurrencyCoreService(Nession session) : ModelServiceBase<CurrencyEntity>(session), ICurrencyCoreContract
 {
 	async Task<IEnumerable<CurrencyEntity>> ICurrencyCoreContract.All(CancellationToken cancellationToken) {
 		return await session.Query<CurrencyEntity>().OrderBy(x => x.OrderIndex).ToListAsync(cancellationToken: cancellationToken);

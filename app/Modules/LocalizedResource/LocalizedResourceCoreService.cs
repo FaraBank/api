@@ -4,7 +4,7 @@ using System.Globalization;
 
 namespace No1.FaraBank.Api.Modules.LocalizedResource;
 
-public class LocalizedResourceCoreService(NHSession session) : ModelServiceBase<LocalizedResourceEntity>(session), ILocalizedResourceCoreContract
+public class LocalizedResourceCoreService(Nession session) : ModelServiceBase<LocalizedResourceEntity>(session), ILocalizedResourceCoreContract
 {
 	async Task<LocalizedResourceEntity?> ILocalizedResourceCoreContract.ByEntityGlobalIdAndKeyAndCurrentCultureAsync(Guid entityGlobalId, string key, CancellationToken cancellationToken) {
 		return await session.Query<LocalizedResourceEntity>().Where(x => x.EntityGlobalID == entityGlobalId && x.Key == key).SingleOrDefaultAsync(cancellationToken);

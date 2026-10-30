@@ -4,11 +4,10 @@ using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Modules;
-using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Services.Core;
 
-public abstract class ModelServiceBase<TEntity>(ISession session) : IModelServiceContract<TEntity>
+public abstract class ModelServiceBase<TEntity>(Nession session) : IModelServiceContract<TEntity>
 	where TEntity : EntityBase
 {
 	public async Task<TOutput?> GetByIdAsync<TOutput>(long id, Func<TEntity, TOutput> converter, CancellationToken cancellationToken = default) {

@@ -6,11 +6,10 @@ using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Services.Core;
 using NodaTime.Extensions;
-using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Modules.FileVersion;
 
-public class FileVersionCoreService(ISession session, IClockContract clock, StorageConfig storageConfig, IAmazonS3 s3) : ModelServiceBase<FileVersionEntity>(session), IFileVersionCoreContract
+public class FileVersionCoreService(Nession session, IClockContract clock, StorageConfig storageConfig, IAmazonS3 s3) : ModelServiceBase<FileVersionEntity>(session), IFileVersionCoreContract
 {
 	private readonly string httpServiceUrl = storageConfig.ServiceUrl.Replace("https://", "http://", StringComparison.InvariantCultureIgnoreCase);
 

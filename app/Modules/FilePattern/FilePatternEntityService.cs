@@ -6,11 +6,10 @@ using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Modules.File;
 using No1.FaraBank.Api.Services.Core;
 using System.Reflection;
-using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Modules.FilePattern;
 
-public class FilePatternEntityService(ISessionFactory sessionFactory, ISession session) : ModelServiceBase<FilePatternEntity>(session), IFilePatternEntityContract
+public class FilePatternEntityService(ISessionFactory sessionFactory, Nession session) : ModelServiceBase<FilePatternEntity>(session), IFilePatternEntityContract
 {
 	async Task<FilePatternEntity?> IFilePatternEntityContract.PersistAsync(FilePatternProtectedParam input, CancellationToken cancellationToken) {
 		Type entityType = TypeUtility.ResolveType(input.EntityType) ?? throw new ParameterException<FilePatternProtectedParam>(input, x => x.EntityType, "Type can not be loaded.");

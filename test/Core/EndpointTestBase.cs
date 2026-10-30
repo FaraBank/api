@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using NHibernate;
 using NHibernate.Linq;
 using No1.Commons.Extensions;
 using No1.FaraBank.Api.Controllers.X;
@@ -14,7 +13,7 @@ namespace test.Core;
 
 public abstract class EndpointTestBase(IntegrationTestFactory factory)
 {
-	protected ISession Session { get; } = factory.Services.GetRequiredService<ISession>();
+	protected Nession Session { get; } = factory.Services.GetRequiredService<Nession>();
 
 	protected JsonSerializerOptions JsonOptions { get; } = factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions;
 

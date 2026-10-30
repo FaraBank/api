@@ -4,4 +4,4 @@ global using static No1.Commons.Extensions.KotlinExtensions;
 global using static No1.Commons.Extensions.StringExtensionMethods;
 global using static No1.Commons.Extensions.TypeExtensionMethods;
 global using static No1.Commons.Utility.ExceptionUtility;
-global using NHSession = NHibernate.ISession;
+global using Nession = NHibernate.ISession;

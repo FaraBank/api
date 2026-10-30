@@ -1,4 +1,3 @@
-using NHibernate;
 using NHibernate.Linq;
 using No1.FaraBank.Api.Modules.BankAccount;
 using No1.FaraBank.Api.Modules.BankEnterprise;
@@ -15,7 +14,7 @@ internal static class BankAccountTestUtility
 		return new BankAccountPublicInput(globalId, OwnerGlobalId, "Salary", "100", "cust", iban, bankEnterpriseGlobalId, currency);
 	}
 
-	public static async Task<BankAccountEntity> EnsureAccountAsync(ISession session, Guid ownerGlobalId, string iban) {
+	public static async Task<BankAccountEntity> EnsureAccountAsync(Nession session, Guid ownerGlobalId, string iban) {
 		ArgumentNullException.ThrowIfNull(session);
 		CurrencyEntity currency = await session.Query<CurrencyEntity>().Where(x => x.Key == "IRR").SingleAsync();
 		BankEnterpriseEntity bank = await BankEnterpriseTestUtility.EnsureBankEnterpriseAsync(session);

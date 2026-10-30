@@ -1,11 +1,10 @@
 ﻿using NHibernate;
-using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Extensions;
 
 public class NHibernateWorkUnitMiddleware(RequestDelegate next)
 {
-	public async Task InvokeAsync(HttpContext context, ISession session) {
+	public async Task InvokeAsync(HttpContext context, Nession session) {
 		using ITransaction? tx = session.BeginTransaction();
 
 		try {

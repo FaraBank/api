@@ -2,11 +2,10 @@
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Modules.FilePattern;
 using No1.FaraBank.Api.Services.Core;
-using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Modules.File;
 
-public class FileProtectedService(IFileCoreContract fileService, ISession session) : ModelServiceBase<FileEntity>(session), IFileProtectedContract
+public class FileProtectedService(IFileCoreContract fileService, Nession session) : ModelServiceBase<FileEntity>(session), IFileProtectedContract
 {
 	Task<FileProtectedPortable> IFileProtectedContract.DeleteByGlobalIdAsync(Guid globalId, CancellationToken cancellationToken) {
 		return fileService.DeleteByGlobalIdAsync(globalId, FileProtectedPortable.Create, cancellationToken);

@@ -5,11 +5,10 @@ using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Modules.BankEnterprise;
 using No1.FaraBank.Api.Modules.Currency;
 using No1.FaraBank.Api.Services.Core;
-using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Modules.BankAccount;
 
-public class BankAccountCoreService(ISession session, IClockContract clock, ICurrencyCoreContract currencyProvider) : ModelServiceBase<BankAccountEntity>(session), IBankAccountCoreContract
+public class BankAccountCoreService(Nession session, IClockContract clock, ICurrencyCoreContract currencyProvider) : ModelServiceBase<BankAccountEntity>(session), IBankAccountCoreContract
 {
 	async Task<Guid> IBankAccountCoreContract.GetAccountOwnerGlobalIdAsync(Guid globalId, CancellationToken cancellationToken) {
 		return await session.Query<BankAccountEntity>().Where(x => x.GlobalID == globalId).Select(x => x.OwnerGlobalID).FirstOrDefaultAsync(cancellationToken);

@@ -6,14 +6,13 @@ using No1.FaraBank.Api.Services.Core;
 using No1.FaraBank.Api.Services.Security.Expression;
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
-using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Modules.File;
 
 public class FilePublicService(
 	IAuthorizationExpressionEvaluatorContract authorizationExpressionEvaluator,
 	IFileCoreContract fileCoreService,
-	ISession session,
+	Nession session,
 	IAmazonS3 s3
 ) : ModelServiceBase<FileEntity>(session), IFilePublicContract
 {

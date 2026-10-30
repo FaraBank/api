@@ -12,7 +12,7 @@ public class CurrencyCoreTests(IntegrationTestFactory factory)
 	public async Task WhenCurrencyKeyDiffersOnlyByCaseThenReturnThatCurrency() {
 		// Arrange
 		await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
-		ISession session = scope.ServiceProvider.GetRequiredService<ISession>();
+		Nession session = scope.ServiceProvider.GetRequiredService<Nession>();
 		ICurrencyCoreContract service = new CurrencyCoreService(session);
 		const string key = "ZZT";
 		using ITransaction transaction = session.BeginTransaction();
@@ -34,7 +34,7 @@ public class CurrencyCoreTests(IntegrationTestFactory factory)
 	public async Task WhenCurrencyKeyDoesNotExistThenReturnNull() {
 		// Arrange
 		await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
-		ISession session = scope.ServiceProvider.GetRequiredService<ISession>();
+		Nession session = scope.ServiceProvider.GetRequiredService<Nession>();
 		ICurrencyCoreContract service = new CurrencyCoreService(session);
 
 		// Act

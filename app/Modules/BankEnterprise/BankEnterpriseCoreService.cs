@@ -1,11 +1,10 @@
 ﻿using NHibernate.Linq;
 using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Services.Core;
-using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Modules.BankEnterprise;
 
-public class BankEnterpriseCoreService(ISession session) : ModelServiceBase<BankEnterpriseEntity>(session), IBankEnterpriseCoreContract
+public class BankEnterpriseCoreService(Nession session) : ModelServiceBase<BankEnterpriseEntity>(session), IBankEnterpriseCoreContract
 {
 	async Task<IEnumerable<TOutput>> IBankEnterpriseCoreContract.AllAsync<TOutput>(Func<BankEnterpriseEntity, TOutput> converter, CancellationToken cancellationToken) {
 		return (await session.Query<BankEnterpriseEntity>().ToListAsync(cancellationToken)).Select(converter);

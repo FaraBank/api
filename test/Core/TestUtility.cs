@@ -1,5 +1,4 @@
-﻿using NHibernate;
-using No1.FaraBank.Api.Modules.BankAccount;
+﻿using No1.FaraBank.Api.Modules.BankAccount;
 using No1.FaraBank.Api.Modules.BankEnterprise;
 using No1.FaraBank.Api.Modules.Client;
 using No1.FaraBank.Api.Modules.ClientPlatform;
@@ -37,7 +36,7 @@ internal static class TestUtility
 		return val;
 	}
 
-	public static async Task ResetAsync(ISession session) {
+	public static async Task ResetAsync(Nession session) {
 		session.Clear();
 		await ClearAsync(session);
 
@@ -50,7 +49,7 @@ internal static class TestUtility
 		await session.FlushAsync();
 	}
 
-	private static async Task ClearAsync(ISession session) {
+	private static async Task ClearAsync(Nession session) {
 		await session.DeleteAsync($"from {nameof(TransactionEntity)}");
 		await session.FlushAsync();
 		await session.DeleteAsync($"from {nameof(BankAccountEntity)}");

@@ -5,7 +5,6 @@ using No1.FaraBank.Api.Modules.AuthorizationRolePermission;
 using No1.FaraBank.Api.Security;
 using System.Collections.Concurrent;
 using System.Configuration;
-using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Extensions;
 
@@ -23,7 +22,7 @@ public static class SecurityMappingExtensions
 		}
 
 		await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
-		using ISession session = NullExpressionException.Exec(() => scope.ServiceProvider.GetService<ISession>());
+		using Nession session = NullExpressionException.Exec(() => scope.ServiceProvider.GetService<Nession>());
 
 		IAuthorizationRolePermissionContract rolePermissionService = scope.ServiceProvider.GetRequiredService<IAuthorizationRolePermissionContract>();
 

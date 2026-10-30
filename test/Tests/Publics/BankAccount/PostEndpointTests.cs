@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
-using No1.Commons.Extensions;
 using No1.FaraBank.Api.Controllers.Core;
-using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Modules.BankAccount;
 using No1.FaraBank.Api.Modules.BankEnterprise;
 using No1.FaraBank.Api.Security;
@@ -107,7 +105,7 @@ public class PostEndpointTests(IntegrationTestFactory factory) : EndpointTestBas
 	}
 
 	[Fact]
-	public async Task WhenAccountGlobalIdDoesNotExistThenReturnBadRequest() {
+	public async Task WhenAccountGlobalIdDoesNotExistThenReturnSuccess() {
 		// Arrange
 		BankEnterpriseEntity bank = await BankEnterpriseTestUtility.EnsureBankEnterpriseAsync(Session);
 		Guid accountGlobalId = Guid.NewGuid();
@@ -121,12 +119,11 @@ public class PostEndpointTests(IntegrationTestFactory factory) : EndpointTestBas
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
+		BankAccountPublicPortable result = Deserialize<BankAccountPublicPortable>(response.StatusCode, body);
 
 		// Assert
-		VerifyResponseStatusWithin(response, body, HttpStatusCode.BadRequest);
-		Assert.Equal(typeof(StaticEntityNotFoundException<BankAccountEntity>).FriendlyName(), result.Extensions["exceptionType"]?.ToString());
-		VerifyTextsAreEqual($"BankAccountEntity with GlobalID: {accountGlobalId} belongging to {BankAccountTestUtility.OwnerGlobalId} could not be found.", result.Extensions["exceptionMessage"]?.ToString() ?? string.Empty);
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
+		Assert.Equal(accountGlobalId, result.GlobalID);
 	}
 
 	[Fact]

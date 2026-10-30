@@ -17,7 +17,7 @@ namespace test.Core;
 [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "_")]
 public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-	private const bool ReuseContainers = true;
+	private const bool ReuseContainers = false;
 
 	private static readonly bool UseLocalDatabase = Environment.GetEnvironmentVariable("FB_TC_LOCAL_IMAGES")?.ParseAs<bool>() ?? true;
 

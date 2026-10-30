@@ -265,7 +265,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 
 		IAmazonS3 s3 = factory.Services.GetNeededService<IAmazonS3>();
 		StorageConfig storageConfig = factory.Services.GetNeededService<StorageConfig>();
-		GetObjectResponse? fileResponse = await s3.GetObjectAsync(storageConfig.PrivateBucketName, result.VersionGlobalID.ToString());
+		GetObjectResponse? fileResponse = await s3.GetObjectAsync(storageConfig.BucketName(filePattern.DownloadMode), result.VersionGlobalID.ToString());
 		using StreamReader fileReader = new(fileResponse.ResponseStream);
 		string fileContent = await fileReader.ReadToEndAsync();
 		Assert.Equal(20_526, fileContent.Length);
@@ -302,7 +302,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 
 		IAmazonS3 s3 = factory.Services.GetNeededService<IAmazonS3>();
 		StorageConfig storageConfig = factory.Services.GetNeededService<StorageConfig>();
-		GetObjectResponse? fileResponse = await s3.GetObjectAsync(storageConfig.PrivateBucketName, result.VersionGlobalID.ToString());
+		GetObjectResponse? fileResponse = await s3.GetObjectAsync(storageConfig.BucketName(filePattern.DownloadMode), result.VersionGlobalID.ToString());
 		using StreamReader fileReader = new(fileResponse.ResponseStream);
 		string fileContent = await fileReader.ReadToEndAsync();
 		Assert.Equal(TestFile.SampleSVGFile.Value.Content.Length, fileContent.Length);

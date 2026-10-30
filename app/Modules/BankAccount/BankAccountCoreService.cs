@@ -22,7 +22,10 @@ public class BankAccountCoreService(ISession session, IClockContract clock, ICur
 
 		BankAccountEntity? bankAccount;
 		if (input.GlobalID.HasValue) {
-			bankAccount = await session.Query<BankAccountEntity>().FirstOrDefaultAsync(x => x.GlobalID == input.GlobalID && x.OwnerGlobalID == input.OwnerGlobalID, cancellationToken) ?? throw new StaticEntityNotFoundException<BankAccountEntity>(input.GlobalID!.Value, input.OwnerGlobalID!.Value);
+			bankAccount = await session.Query<BankAccountEntity>().FirstOrDefaultAsync(x => x.GlobalID == input.GlobalID, cancellationToken);
+			if (bankAccount is not null && bankAccount.OwnerGlobalID != input.OwnerGlobalID) {
+				throw new ParameterException<BankAccountPublicInput>(input, x => x.GlobalID!, $"BankAccount with GlobalID {input.GlobalID} already exists & belongs to another user");
+			}
 		} else {
 			bankAccount = session.Query<BankAccountEntity>().FirstOrDefault(x => x.OwnerGlobalID == input.OwnerGlobalID && x.IBAN == input.IBAN);
 			if (bankAccount != null) {
@@ -30,7 +33,11 @@ public class BankAccountCoreService(ISession session, IClockContract clock, ICur
 			}
 		}
 
-		bankAccount ??= new BankAccountEntity { OwnerGlobalID = input.OwnerGlobalID!.Value, Created = clock.Now("BankAccountCreate"), };
+		bankAccount ??= new BankAccountEntity {
+			OwnerGlobalID = input.OwnerGlobalID!.Value,
+			Created = clock.Now("BankAccountCreate"),
+			GlobalID = input.GlobalID ?? Guid.NewGuid(),
+		};
 		bankAccount.Currency = NullExpressionException.Valuable(await currencyProvider.ByKeyAsync(input.Currency, cancellationToken));
 		bankAccount.Updated = clock.Now("BankAccountUpdate");
 		bankAccount.CustomerID = input.CustomerID;

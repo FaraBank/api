@@ -117,21 +117,27 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		string tag = string.Empty;
 		string path = Path.GetFullPath(".").Replace("\\", "/", StringComparison.InvariantCultureIgnoreCase).TrimEnd('/');
 		string file = "docker.tag";
+		var logs = new List<string>();
 		do {
 			var tagFile = path + "/" + file;
 			if (File.Exists(tagFile)) {
+				Console.WriteLine($"Tag file `{tagFile}` found.");
 				var line = File.ReadAllLines(tagFile).FirstOrDefault();
 				if (line.IsUseful() && line.StartsWith("TAG=", StringComparison.OrdinalIgnoreCase)) {
 					tag = line["TAG=".Length..].Trim('"').Trim('\'');
 					if (tag.IsUseful()) {
 						return tag;
+					} else {
+						logs.Add($"Tag file `{tagFile}` contains invalid value: {line}");
 					}
 				}
+			} else {
+				logs.Add($"Tag file `{tagFile}` does not exist.");
 			}
 
-			path = path.IndexOf('/', StringComparison.OrdinalIgnoreCase) > 0
-				? path[0..path.LastIndexOf('/')].TrimEnd('/')
-				: throw new InvalidOperationException("value docker.tag file not found");
+			path = path.LastIndexOf('/') > 0
+				? path[..path.LastIndexOf('/')].TrimEnd('/')
+				: throw new InvalidOperationException("value docker.tag file not found. logs:\n" + string.Join("\n", logs));
 		} while (tag.IsUseless());
 
 		throw new InvalidOperationException("value docker.tag file not found");

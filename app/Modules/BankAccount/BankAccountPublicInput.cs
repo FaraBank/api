@@ -12,7 +12,7 @@ public record BankAccountPublicInput(
 	[StringLength(256)] string? HolderName,
 	[StringLength(32)] string? Number,
 	[StringLength(32)] string? CustomerID,
-	[StringLength(32)] string? Comment
+	[StringLength(1024)] string? Comment
 )
 {
 	internal BankAccountCoreInput Core() => new(

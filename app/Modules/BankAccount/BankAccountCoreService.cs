@@ -10,7 +10,7 @@ namespace No1.FaraBank.Api.Modules.BankAccount;
 
 public class BankAccountCoreService(Nession session, IClockContract clock, ICurrencyCoreContract currencyProvider) : ModelServiceBase<BankAccountEntity>(session), IBankAccountCoreContract
 {
-	async Task<Guid> IBankAccountCoreContract.GetAccountOwnerGlobalIdAsync(Guid globalId, CancellationToken cancellationToken) {
+	async Task<Guid?> IBankAccountCoreContract.GetAccountOwnerGlobalIdAsync(Guid globalId, CancellationToken cancellationToken) {
 		return await session.Query<BankAccountEntity>().Where(x => x.GlobalID == globalId).Select(x => x.OwnerGlobalID).FirstOrDefaultAsync(cancellationToken);
 	}
 

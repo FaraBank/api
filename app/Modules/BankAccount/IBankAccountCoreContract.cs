@@ -4,7 +4,7 @@ namespace No1.FaraBank.Api.Modules.BankAccount;
 
 public interface IBankAccountCoreContract : IModelServiceContract<BankAccountEntity>
 {
-	Task<Guid> GetAccountOwnerGlobalIdAsync(Guid globalId, CancellationToken cancellationToken = default);
+	Task<Guid?> GetAccountOwnerGlobalIdAsync(Guid globalId, CancellationToken cancellationToken = default);
 
 	Task<BankAccountEntity> PersistAsync(BankAccountCoreInput input, CancellationToken cancellationToken = default);
 }

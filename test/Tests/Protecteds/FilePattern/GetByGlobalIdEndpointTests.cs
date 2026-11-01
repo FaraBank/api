@@ -3,7 +3,6 @@ using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Modules.FilePattern;
 using No1.FaraBank.Api.Security;
 using System.Net;
-using System.Text.Json;
 using test.Core;
 
 namespace test.Tests.Protecteds.FilePattern;
@@ -102,7 +101,7 @@ public class GetByGlobalIdEndpointTests(IntegrationTestFactory factory) : Endpoi
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		FilePatternProtectedPortable result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FilePatternProtectedPortable>(body, JsonOptions)), x => throw new DeserializeException<FilePatternProtectedPortable>(response.StatusCode, body, x));
+		FilePatternProtectedPortable result = Deserialize<FilePatternProtectedPortable>(response.StatusCode, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);

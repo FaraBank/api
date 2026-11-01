@@ -38,7 +38,7 @@ public class FileCoreService(
 		var bucket = pattern.AuthorizationExpression.IsUseless() ? storageConfig.PublicBucketName : storageConfig.PrivateBucketName;
 
 		if (path.IsUseful() && pattern.DownloadMode == Enums.UploadedFileDownloadMode.Proxy) {
-			throw new EmptyFileUploadedException();
+			throw new PathOnProxiedFileException();
 		}
 
 		if (path.IsUseful()) {
@@ -50,7 +50,7 @@ public class FileCoreService(
 		}
 
 		if (file.Length <= 0) {
-			throw new PathOnProxiedFileException();
+			throw new EmptyFileUploadedException();
 		}
 
 		if (pattern.MaxLength < file.Length) {

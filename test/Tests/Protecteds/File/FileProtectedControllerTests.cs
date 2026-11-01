@@ -3,7 +3,6 @@ using No1.FaraBank.Api.Controllers.Core;
 using No1.FaraBank.Api.Modules.File;
 using No1.FaraBank.Api.Security;
 using System.Net;
-using System.Text.Json;
 using test.Core;
 
 namespace test.Tests.Protecteds.File;
@@ -87,7 +86,7 @@ public class FileProtectedControllerTests(IntegrationTestFactory factory) : Endp
 
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		FileProtectedPortable result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FileProtectedPortable>(body, JsonOptions)), x => throw new DeserializeException<FileProtectedPortable>(response.StatusCode, body, x));
+		FileProtectedPortable result = Deserialize<FileProtectedPortable>(response.StatusCode, body);
 
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
 		Assert.Equal(result.GlobalID, entity.GlobalID);

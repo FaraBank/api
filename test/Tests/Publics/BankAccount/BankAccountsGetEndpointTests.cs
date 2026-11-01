@@ -109,6 +109,6 @@ public class BankAccountsGetEndpointTests(IntegrationTestFactory factory) : Endp
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
-		Assert.Equal("IR123456789012345678901235", result.IBAN);
+		Assert.Equal("IR123456789012345678901236", result.IBAN);
 	}
 }

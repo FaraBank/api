@@ -80,7 +80,7 @@ public class BankAccountsPostEndpointTests(IntegrationTestFactory factory) : End
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.BadRequest);
-		Assert.Equal("IBAN", result.Extensions["IBAN"]);
+		VerifyTextsAreEqual("The field IBAN must match the regular expression '\\w{2}\\d{24}'.", ParameterErrorMessage(result, "IBAN"));
 	}
 
 	[Fact]

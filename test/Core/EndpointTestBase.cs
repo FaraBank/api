@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using IdentityModel.Client;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using NHibernate.Linq;
@@ -16,6 +17,24 @@ public abstract class EndpointTestBase(IntegrationTestFactory factory)
 	protected Nession Session { get; } = factory.Services.GetRequiredService<Nession>();
 
 	protected JsonSerializerOptions JsonOptions { get; } = factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions;
+
+	protected static string[] ParameterErrorMessages(ProblemDetails problemDetails, string parameter) {
+		ArgumentNullException.ThrowIfNull(problemDetails);
+
+		if (!problemDetails.Extensions.TryGetValue("errors", out var errors)) {
+			throw new InvalidOperationException();
+		}
+
+		if (errors is not JsonElement errorsElement) {
+			throw new InvalidOperationException();
+		}
+
+		return [.. errorsElement.TryGetStringArray(parameter)];
+	}
+
+	protected static string ParameterErrorMessage(ProblemDetails problemDetails, string parameter) {
+		return ParameterErrorMessages(problemDetails, parameter)[0];
+	}
 
 	protected static void VerifyResponseStatusWithin(HttpResponseMessage response, string body, params HttpStatusCode[] statuses) {
 		ArgumentNullException.ThrowIfNull(response);

@@ -74,7 +74,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, JsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.BadRequest);

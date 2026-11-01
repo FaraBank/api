@@ -106,7 +106,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, JsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -129,7 +129,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, JsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -152,7 +152,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, JsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -176,7 +176,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, JsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -201,7 +201,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, JsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -226,7 +226,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		FileProtectedPortable result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FileProtectedPortable>(body, JsonOptions)), x => throw new DeserializeException<FileProtectedPortable>(response.StatusCode, body, x));
+		FileProtectedPortable result = Deserialize<FileProtectedPortable>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -263,7 +263,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(actRequest);
 		string body = await response.Content.ReadAsStringAsync();
-		FileProtectedPortable result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FileProtectedPortable>(body, JsonOptions)), x => throw new DeserializeException<FileProtectedPortable>(response.StatusCode, body, x));
+		FileProtectedPortable result = Deserialize<FileProtectedPortable>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -324,7 +324,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(actRequest);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, JsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -348,7 +348,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<ProblemDetails>(body, JsonOptions)), x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);

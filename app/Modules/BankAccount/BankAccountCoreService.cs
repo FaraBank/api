@@ -18,20 +18,26 @@ public class BankAccountCoreService(Nession session, IClockContract clock, ICurr
 		ArgumentNullException.ThrowIfNull(input);
 		var bankEnterprise = session.Query<BankEnterpriseEntity>().Where(x => x.GlobalID == input.BankEnterpriseGlobalID).FirstOrDefaultAsync(cancellationToken);
 
-		BankAccountEntity? bankAccount;
+		BankAccountEntity? bankAccountByGlobalId;
 		if (input.GlobalID.HasValue) {
-			bankAccount = await session.Query<BankAccountEntity>().FirstOrDefaultAsync(x => x.GlobalID == input.GlobalID, cancellationToken);
-			if (bankAccount is not null && bankAccount.OwnerGlobalID != input.OwnerGlobalID) {
+			bankAccountByGlobalId = await session.Query<BankAccountEntity>().FirstOrDefaultAsync(x => x.GlobalID == input.GlobalID, cancellationToken);
+			if (bankAccountByGlobalId is not null && bankAccountByGlobalId.OwnerGlobalID != input.OwnerGlobalID) {
 				throw new ParameterException<BankAccountCoreInput>(input, x => x.GlobalID!, $"BankAccount with GlobalID {input.GlobalID} already exists & belongs to another user");
 			}
 		} else {
-			bankAccount = session.Query<BankAccountEntity>().FirstOrDefault(x => x.OwnerGlobalID != input.OwnerGlobalID && x.IBAN == input.IBAN);
-			if (bankAccount != null) {
-				throw new ArgumentException($"Already there is a BankAccountEntity with IBAN: {input.IBAN} for user: {input.OwnerGlobalID}");
-			}
+			bankAccountByGlobalId = null;
 		}
 
-		bankAccount ??= new BankAccountEntity {
+		var bankAccountByIban = session.Query<BankAccountEntity>().FirstOrDefault(x => x.IBAN == input.IBAN);
+		if (bankAccountByIban?.OwnerGlobalID != input.OwnerGlobalID) {
+			throw new BadHttpRequestException($"Already there is a BankAccountEntity with IBAN: {input.IBAN} for user: {input.OwnerGlobalID}");
+		}
+
+		if (bankAccountByGlobalId.HasValue() && bankAccountByIban.HasValue() && bankAccountByGlobalId?.GlobalID != bankAccountByIban?.GlobalID) {
+			throw new InvalidOperationException();
+		}
+
+		var bankAccount = bankAccountByGlobalId ?? bankAccountByIban ?? new BankAccountEntity {
 			OwnerGlobalID = input.OwnerGlobalID,
 			Created = clock.Now("BankAccountCreate"),
 			GlobalID = input.GlobalID ?? Guid.NewGuid(),

@@ -52,9 +52,9 @@ internal static class TestUtility
 	private static async Task ClearAsync(Nession session) {
 		await session.DeleteAsync($"from {nameof(TransactionEntity)}");
 		await session.FlushAsync();
-		await session.DeleteAsync($"from {nameof(BankAccountEntity)}");
-		await session.FlushAsync();
 		await session.DeleteAsync($"from {nameof(BankEnterpriseEntity)}");
+		await session.FlushAsync();
+		await session.DeleteAsync($"from {nameof(BankAccountEntity)}");
 		await session.FlushAsync();
 		await session.DeleteAsync($"from {nameof(ClientPlatformEntity)}");
 		await session.FlushAsync();

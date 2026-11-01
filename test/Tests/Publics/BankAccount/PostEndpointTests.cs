@@ -21,8 +21,6 @@ public class PostEndpointTests(IntegrationTestFactory factory) : EndpointTestBas
 	private const string Iban = "IR123456789012345678901234";
 
 	public async Task InitializeAsync() {
-		await Session.DeleteAsync($"from {nameof(BankAccountEntity)}");
-		await Session.FlushAsync();
 		await ResetAsync(Session);
 	}
 

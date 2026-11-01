@@ -11,7 +11,7 @@ internal static class BankAccountTestUtility
 	public static readonly Guid OwnerGlobalId = Guid.Parse("bcf62c5d-8cf2-4f9f-9d0e-4b27adfee035");
 
 	public static BankAccountPublicInput Input(Guid bankEnterpriseGlobalId, string iban, Guid? globalId = null, string currency = "IRR") {
-		return new BankAccountPublicInput(globalId, OwnerGlobalId, bankEnterpriseGlobalId, "Salary", "Mine", "100", "cust", null, iban, currency);
+		return new BankAccountPublicInput(globalId, OwnerGlobalId, bankEnterpriseGlobalId, iban, currency, "Salary", "Mine", "100", "cust", null);
 	}
 
 	public static async Task<BankAccountEntity> EnsureAccountAsync(Nession session, Guid ownerGlobalId, string iban) {

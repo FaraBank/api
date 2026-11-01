@@ -7,7 +7,7 @@ public record CurrencyPublicPortable(Guid GlobalID, string Flag, string Name, st
 	public static CurrencyPublicPortable Create(CurrencyEntity entity, IEnumerable<LocalizedResourceProtectedPortable> currentCultureLocalizedResources) => new(
 		entity.GlobalID,
 		entity.Flag,
-		currentCultureLocalizedResources.FirstOrDefault(x => x.Key == nameof(Name))?.Value ?? "Name",
+		currentCultureLocalizedResources.FirstOrDefault(x => x.Key == nameof(Name))?.Value ?? "[Unspecified Name]",
 		entity.Key,
 		entity.Symbol,
 		entity.OrderIndex

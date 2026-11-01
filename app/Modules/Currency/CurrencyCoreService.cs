@@ -5,7 +5,7 @@ namespace No1.FaraBank.Api.Modules.Currency;
 
 public class CurrencyCoreService(Nession session) : ModelServiceBase<CurrencyEntity>(session), ICurrencyCoreContract
 {
-	async Task<IEnumerable<CurrencyEntity>> ICurrencyCoreContract.All(CancellationToken cancellationToken) {
+	async Task<IEnumerable<CurrencyEntity>> ICurrencyCoreContract.AllAsync(CancellationToken cancellationToken) {
 		return await session.Query<CurrencyEntity>().OrderBy(x => x.OrderIndex).ToListAsync(cancellationToken: cancellationToken);
 	}
 

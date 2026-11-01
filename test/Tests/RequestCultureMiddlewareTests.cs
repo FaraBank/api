@@ -50,8 +50,6 @@ public class RequestCultureMiddlewareTests
 			return Task.CompletedTask;
 		});
 		DefaultHttpContext context = new();
-		context.Request.Headers["X-FB-CULTURE"] = "de-DE";
-		context.Request.QueryString = new QueryString("?culture=de-DE");
 
 		await middleware.InvokeAsync(context);
 

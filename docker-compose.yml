@@ -95,7 +95,7 @@ services:
             - sw-s3
     
     pgdb:
-        image: ghcr.io/farabank/pgxdb:mobile
+        image: ghcr.io/farabank/pgxdb:${TAG}
         pull_policy: always
         container_name: fb__api__pg_db
         restart: always

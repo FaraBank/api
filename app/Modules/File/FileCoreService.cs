@@ -50,7 +50,7 @@ public class FileCoreService(
 		}
 
 		if (file.Length <= 0) {
-			throw new EmptyFileUploadedException();
+			throw new PathOnProxiedFileException();
 		}
 
 		if (pattern.MaxLength < file.Length) {

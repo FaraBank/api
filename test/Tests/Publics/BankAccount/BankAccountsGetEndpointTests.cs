@@ -8,15 +8,13 @@ using test.Core;
 namespace test.Tests.Publics.BankAccount;
 
 [Collection(nameof(IntegrationTestCollectionDefinition))]
-public class GetEndpointTests(IntegrationTestFactory factory) : EndpointTestBase(factory), IAsyncLifetime
+public class BankAccountsGetEndpointTests(IntegrationTestFactory factory) : EndpointTestBase(factory), IAsyncLifetime
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Public.Prefix}/BankAccounts";
 
 	private const Permissions Permission = Permissions.PublicBankAccountRead;
 
 	public async Task InitializeAsync() {
-		await Session.DeleteAsync($"from {nameof(BankAccountEntity)}");
-		await Session.FlushAsync();
 		await ResetAsync(Session);
 	}
 
@@ -87,9 +85,11 @@ public class GetEndpointTests(IntegrationTestFactory factory) : EndpointTestBase
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
+		var result = Deserialize<BankAccountPublicPortable>(response.StatusCode, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
+		Assert.Equal("IR123456789012345678901235", result.IBAN);
 	}
 
 	[Fact]
@@ -105,8 +105,10 @@ public class GetEndpointTests(IntegrationTestFactory factory) : EndpointTestBase
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
+		var result = Deserialize<BankAccountPublicPortable>(response.StatusCode, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
+		Assert.Equal("IR123456789012345678901235", result.IBAN);
 	}
 }

@@ -22,7 +22,7 @@ public class FileVersionCoreService(Nession session, IClockContract clock, Stora
 	async Task<string> IFileVersionCoreContract.SignedUrl(Guid globalId, CancellationToken cancellationToken) {
 		FileVersionEntity version = await ((IFileVersionCoreContract)this).GetByGlobalIdAsync(globalId, x => x, cancellationToken) ?? throw new StaticEntityNotFoundException<FileVersionEntity>(globalId);
 		GetPreSignedUrlRequest request = new() {
-			BucketName = storageConfig.PrivateBucketName,
+			BucketName = storageConfig.BucketName(version.File.Pattern.DownloadMode),
 			Key = version.GlobalID.ToString(),
 			Verb = HttpVerb.GET,
 			Expires = clock.Now().Plus(storageConfig.DownloadUrlTimeout.ToDuration()).ToDateTimeUtc(),
@@ -34,9 +34,9 @@ public class FileVersionCoreService(Nession session, IClockContract clock, Stora
 			return url.Replace(httpServiceUrl, storageConfig.PublicUrl);
 		} else if (url.StartsWith(secureServiceUrl)) {
 			return url.Replace(secureServiceUrl, storageConfig.PublicUrl);
+		} else {
+			throw new InvalidOperationException($"Url `{url}` is not starting with neigher {httpServiceUrl} nor {secureServiceUrl}");
 		}
-
-		return url;
 	}
 
 	async Task<string> IFileVersionCoreContract.PermanentUrl(Guid globalId, CancellationToken cancellationToken) {

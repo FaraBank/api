@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
+using No1.Commons.Extensions;
 using No1.FaraBank.Api.Controllers.Core;
+using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Modules.BankAccount;
 using No1.FaraBank.Api.Modules.BankEnterprise;
 using No1.FaraBank.Api.Security;
@@ -12,7 +14,7 @@ using test.Tests.Protecteds.BankEnterprise;
 namespace test.Tests.Publics.BankAccount;
 
 [Collection(nameof(IntegrationTestCollectionDefinition))]
-public class PostEndpointTests(IntegrationTestFactory factory) : EndpointTestBase(factory), IAsyncLifetime
+public class BankAccountsPostEndpointTests(IntegrationTestFactory factory) : EndpointTestBase(factory), IAsyncLifetime
 {
 	private const string EndpointUrl = $"{VersionedAudiencedEndpoint.Version1Public.Prefix}/BankAccounts";
 
@@ -74,10 +76,11 @@ public class PostEndpointTests(IntegrationTestFactory factory) : EndpointTestBas
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
+		var result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.BadRequest);
-		Assert.Contains("IBAN", body, StringComparison.Ordinal);
+		Assert.Equal("IBAN", result.Extensions["IBAN"]);
 	}
 
 	[Fact]
@@ -98,7 +101,7 @@ public class PostEndpointTests(IntegrationTestFactory factory) : EndpointTestBas
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.BadRequest);
-		Assert.Equal($"StaticEntityNotFoundException<{nameof(BankEnterpriseEntity)}>", result.Extensions["exceptionType"]?.ToString());
+		Assert.Equal(typeof(StaticEntityNotFoundException<BankEnterpriseEntity>).FriendlyName(), result.Extensions["exceptionType"]?.ToString());
 		Assert.Equal($"{nameof(BankEnterpriseEntity)} with GlobalID: {bankEnterpriseGlobalId} could not be found.", result.Extensions["exceptionMessage"]?.ToString());
 	}
 

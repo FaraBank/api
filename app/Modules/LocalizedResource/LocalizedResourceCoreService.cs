@@ -7,7 +7,7 @@ namespace No1.FaraBank.Api.Modules.LocalizedResource;
 public class LocalizedResourceCoreService(Nession session) : ModelServiceBase<LocalizedResourceEntity>(session), ILocalizedResourceCoreContract
 {
 	async Task<LocalizedResourceEntity?> ILocalizedResourceCoreContract.ByEntityGlobalIdAndKeyAndCurrentCultureAsync(Guid entityGlobalId, string key, CancellationToken cancellationToken) {
-		return await session.Query<LocalizedResourceEntity>().Where(x => x.EntityGlobalID == entityGlobalId && x.Key == key).SingleOrDefaultAsync(cancellationToken);
+		return await session.Query<LocalizedResourceEntity>().Where(x => x.EntityGlobalID == entityGlobalId && x.Key == key && x.Culture == CultureInfo.CurrentCulture).SingleOrDefaultAsync(cancellationToken);
 	}
 
 	async Task<IEnumerable<LocalizedResourceEntity>> ILocalizedResourceCoreContract.ByEntityGlobalIdAsync(Guid entityGlobalId, CancellationToken cancellationToken) {

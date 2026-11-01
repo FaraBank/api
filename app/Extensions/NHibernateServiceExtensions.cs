@@ -18,11 +18,14 @@ namespace No1.FaraBank.Api.Extensions;
 /// </summary>
 public static class NHibernateServiceExtensions
 {
+	internal static Configuration? BuiltConfiguration { get; private set; }
+
 	public static IServiceCollection AddNHibernate(this IServiceCollection services, IConfiguration configuration) {
 		NHibernateExtendedConfig databaseSettings = NHibernateExtendedConfig.Get(configuration);
 		services.AddSingleton(databaseSettings);
 
 		Configuration nhibernateConfig = NHibernateConfiguration(databaseSettings);
+		BuiltConfiguration = nhibernateConfig;
 
 		// Optionally print generated DDL to the application output without executing it.
 		// Enable by setting configuration key "NHibernate:PrintSchema" = true (e.g., in appsettings.Development.json)

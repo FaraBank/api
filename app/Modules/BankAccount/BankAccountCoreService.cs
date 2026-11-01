@@ -29,8 +29,8 @@ public class BankAccountCoreService(Nession session, IClockContract clock, ICurr
 		}
 
 		var bankAccountByIban = session.Query<BankAccountEntity>().FirstOrDefault(x => x.IBAN == input.IBAN);
-		if (bankAccountByIban?.OwnerGlobalID != input.OwnerGlobalID) {
-			throw new BadHttpRequestException($"Already there is a BankAccountEntity with IBAN: {input.IBAN} for user: {input.OwnerGlobalID}");
+		if (bankAccountByIban.HasValue() && bankAccountByIban.OwnerGlobalID != input.OwnerGlobalID) {
+			throw new BadHttpRequestException($"Already there is a BankAccountEntity with IBAN: {input.IBAN} belongs to another user.");
 		}
 
 		if (bankAccountByGlobalId.HasValue() && bankAccountByIban.HasValue() && bankAccountByGlobalId?.GlobalID != bankAccountByIban?.GlobalID) {

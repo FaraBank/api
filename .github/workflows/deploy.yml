@@ -7,7 +7,6 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     permissions:
       contents: read
       packages: write
@@ -27,6 +26,17 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify pgxdb-go:mobile is available
+        run: |
+          image=ghcr.io/farabank/pgxdb-go:mobile
+          export DOCKER_CLI_EXPERIMENTAL=enabled
+          if docker manifest inspect "$image" > /dev/null; then
+            echo "$image exists and is available"
+          else
+            echo "$image is not available" >&2
+            exit 1
+          fi
 
       - name: Create .env file
         run: cp +env .env

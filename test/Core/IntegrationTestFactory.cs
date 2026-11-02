@@ -9,6 +9,7 @@ using No1.Commons.Extensions;
 using No1.Commons.Utility;
 using No1.FaraBank.Api;
 using No1.FaraBank.Api.Config;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using Testcontainers.PostgreSql;
 
@@ -25,7 +26,7 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 
 	private static readonly INetwork TestContainerNetwork = new NetworkBuilder().WithReuse(ReuseContainers).Build();
 
-	private readonly PostgreSqlContainer dbContainer = new PostgreSqlBuilder(PostgreSqlImage())
+	private readonly PostgreSqlContainer dbContainer = new PostgreSqlBuilder($"ghcr.io/farabank/pgxdb-go:{ReadDockerTag()}")
 		.WithReuse(ReuseContainers)
 		.WithDatabase("testdb")
 		.WithUsername("postgres")
@@ -114,6 +115,10 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 
 	[SuppressMessage("Critical Code Smell", "S2692:\"IndexOf\" checks should not be for positive numbers", Justification = "This is ok")]
 	private static string ReadDockerTag() {
+		if (IsMainBranch()) {
+			return "main";
+		}
+
 		string tag = string.Empty;
 		string path = Path.GetFullPath(".").Replace("\\", "/", StringComparison.InvariantCultureIgnoreCase).TrimEnd('/');
 		string file = "docker.tag";
@@ -143,7 +148,32 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		throw new InvalidOperationException("value docker.tag file not found");
 	}
 
-	private static string PostgreSqlImage() {
-		return UseLocalDatabase ? $"ghcr.io/farabank/pgxdb-go:{ReadDockerTag()}" : "ghcr.io/farabank/pgxdb:dev";
+	private static bool IsMainBranch() {
+		string? githubRef = Environment.GetEnvironmentVariable("GITHUB_REF");
+		if (githubRef.IsUseful()) {
+			return string.Equals(githubRef, "refs/heads/main", StringComparison.Ordinal);
+		}
+
+		return string.Equals(GitCurrentBranch(), "main", StringComparison.Ordinal);
+	}
+
+	private static string GitCurrentBranch() {
+		try {
+			using var process = new Process();
+			process.StartInfo = new ProcessStartInfo {
+				FileName = "git",
+				RedirectStandardOutput = true,
+				UseShellExecute = false,
+				CreateNoWindow = true,
+			};
+			process.StartInfo.ArgumentList.Add("branch");
+			process.StartInfo.ArgumentList.Add("--show-current");
+			process.Start();
+			string branch = process.StandardOutput.ReadToEnd().Trim();
+			process.WaitForExit();
+			return process.ExitCode == 0 ? branch : string.Empty;
+		} catch (System.ComponentModel.Win32Exception) {
+			return string.Empty;
+		}
 	}
 }

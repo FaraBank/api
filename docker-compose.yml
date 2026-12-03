@@ -1,5 +1,6 @@
 services:
     apidev:
+        image: ghcr.io/farabank/api-local:dev
         build:
             context: .
             dockerfile: app/Dockerfile
@@ -20,9 +21,11 @@ services:
             - CorsConfig__Methods__0=*
             - CorsConfig__Headers__0=*
             - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PG_FB_DML_API_PWD}
-            - OAuth2Config__PublicUrl=http://localhost:19999/realms/fb
-            - OAuth2Config__PrivateUrl=http://kckc:8080/realms/fb
+            - OAuth2Config__PublicRealmUrl=http://localhost:19999/realms/fb
+            - OAuth2Config__PrivateRealmUrl=http://kckc:8080/realms/fb
             - OAuth2Config__HealthUrl=http://kckc:8080/health/ready
+            - OAuth2Config__Issuers__0=http://kckc:8080/realms/fb
+            - OAuth2Config__Issuers__1=http://localhost:19999/realms/fb
             - OpenSearchConfig__HealthUrl=https://oseg:9200/_cluster/health
             - Serilog__WriteTo__1__Name=OpenSearch
             - Serilog__WriteTo__1__Args__nodeUris=https://oseg:9200
@@ -92,7 +95,7 @@ services:
             - sw-s3
     
     pgdb:
-        image: ghcr.io/farabank/pgxdb:dev
+        image: ghcr.io/farabank/pgxdb:${TAG}
         pull_policy: always
         container_name: fb__api__pg_db
         restart: always

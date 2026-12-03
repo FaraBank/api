@@ -88,7 +88,7 @@ public class DeleteManyEndpointTests(IntegrationTestFactory factory) : EndpointT
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		string[] result = Deserialize<string[]>(response, body);
+		string[] result = Deserialize<string[]>(response.StatusCode, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);

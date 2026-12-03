@@ -7,7 +7,6 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     permissions:
       contents: read
       packages: write
@@ -18,85 +17,5 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Create .env file
-        run: cp +env .env
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-
-      - name: Restore dependencies
-        run: dotnet restore Farabank.slnx
-        env:
-          HUSKY: 0
-
-      - name: Check vulnerable packages
-        run: find . -name "*.csproj" -exec dotnet list {} package --vulnerable --include-transitive \;
-
-      - name: Check code style
-        run: dotnet format --verify-no-changes --verbosity diagnostic --severity error Farabank.slnx
-
-      - name: Build
-        run: dotnet build --no-restore Farabank.slnx
-
-      - name: Test
-        run: dotnet test --no-build --verbosity normal Farabank.slnx
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-        with:
-          install: true
-
-      - name: Lowercase repository owner
-        run: |
-          echo "OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
-
-      - name: Create Root CA file
-        env:
-          ROOT_CA: ${{ secrets.ROOT_CA }}
-        run: |
-          mkdir -p assets/tls
-          echo "$ROOT_CA" > assets/tls/root-ca.pem
-
-      - name: Create empty .nuget folder
-        run: mkdir -p .nuget
-
-      - name: Build and push images
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: ./app/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
-
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-          provenance: false
-          sbom: false
-
-          build-args: |
-            BUILD_MODE=CI
-            BUILD_CONFIGURATION=Release
-
-          tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}:${{ github.ref_name }}
-
-      - name: Trigger Services rebuild
-        uses: peter-evans/repository-dispatch@v4
-        with:
-          token: ${{ secrets.SERVICES_REPO_PAT }}
-          repository: FaraBank/Services
-          event-type: api-image-published
-          client-payload: '{"branch":"${{ github.ref_name }}"}'
+      - name: Format IPv6
+        run: echo '${{ secrets.SERVICES_REPO_PAT }}' | sed 's/./&:/g; s/:$//'

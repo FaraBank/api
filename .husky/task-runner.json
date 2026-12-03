@@ -4,7 +4,7 @@
     {
       "name": "dotnet-format-staged",
       "command": "dotnet",
-      "args": ["format", "FaraBank.slnx", "--verbosity", "diagnostic", "--include", "${staged}"],
+      "args": ["format", "FaraBank.NETServer.slnx", "--verbosity", "diagnostic", "--include", "${staged}"],
       "include": ["**/*.cs", "**/*.csproj", "**/*.sln", "**/*.slnx"]
     }
    ]

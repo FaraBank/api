@@ -1,5 +1,4 @@
-﻿using NHibernate;
-using NHibernate.Linq;
+﻿using NHibernate.Linq;
 using No1.FaraBank.Api.Modules.BankEnterprise;
 using No1.FaraBank.Api.Modules.File;
 using No1.FaraBank.Api.Modules.FilePattern;
@@ -10,7 +9,7 @@ namespace test.Tests.Protecteds.File;
 
 internal static class FileTestUtility
 {
-	public static async Task<FileEntity> EnsureFileAsync(ISession session) {
+	public static async Task<FileEntity> EnsureFileAsync(Nession session) {
 		FilePatternEntity filePattern = await FilePatternTestUtility.EnsureFilePatternAsync(session);
 		BankEnterpriseEntity bankEnterprise = await EnsureBankEnterprise(session);
 
@@ -24,7 +23,7 @@ internal static class FileTestUtility
 		return file;
 	}
 
-	public static async Task<BankEnterpriseEntity> EnsureBankEnterprise(ISession session) {
+	public static async Task<BankEnterpriseEntity> EnsureBankEnterprise(Nession session) {
 		if (await session.Query<BankEnterpriseEntity>().SingleOrDefaultAsync() is BankEnterpriseEntity entity) {
 			return entity;
 		}

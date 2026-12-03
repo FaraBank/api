@@ -1,5 +1,4 @@
-﻿using NHibernate;
-using NHibernate.Linq;
+﻿using NHibernate.Linq;
 using No1.FaraBank.Api.Modules.BankEnterprise;
 
 namespace test.Tests.Protecteds.BankEnterprise;
@@ -7,7 +6,7 @@ namespace test.Tests.Protecteds.BankEnterprise;
 internal static class BankEnterpriseTestUtility
 {
 	public static async Task<BankEnterpriseEntity> EnsureBankEnterpriseAsync(
-		ISession session,
+		Nession session,
 		string name = "Bank",
 		string bic = "Enterprise"
 	) {

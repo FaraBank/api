@@ -130,7 +130,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -155,7 +155,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -180,7 +180,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -205,7 +205,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -230,7 +230,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -255,7 +255,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		FilePublicPortable result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FilePublicPortable>(body, jsonOptions)), x => throw new DeserializeException<FilePublicPortable>(response.StatusCode, body, x));
+		FilePublicPortable result = Deserialize<FilePublicPortable>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -265,7 +265,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 
 		IAmazonS3 s3 = factory.Services.GetNeededService<IAmazonS3>();
 		StorageConfig storageConfig = factory.Services.GetNeededService<StorageConfig>();
-		GetObjectResponse? fileResponse = await s3.GetObjectAsync(storageConfig.BucketName, result.VersionGlobalID.ToString());
+		GetObjectResponse? fileResponse = await s3.GetObjectAsync(storageConfig.BucketName(filePattern.DownloadMode), result.VersionGlobalID.ToString());
 		using StreamReader fileReader = new(fileResponse.ResponseStream);
 		string fileContent = await fileReader.ReadToEndAsync();
 		Assert.Equal(20_526, fileContent.Length);
@@ -292,7 +292,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(actRequest);
 		string body = await response.Content.ReadAsStringAsync();
-		FilePublicPortable result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<FilePublicPortable>(body, jsonOptions)), x => throw new DeserializeException<FilePublicPortable>(response.StatusCode, body, x));
+		FilePublicPortable result = Deserialize<FilePublicPortable>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -302,7 +302,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 
 		IAmazonS3 s3 = factory.Services.GetNeededService<IAmazonS3>();
 		StorageConfig storageConfig = factory.Services.GetNeededService<StorageConfig>();
-		GetObjectResponse? fileResponse = await s3.GetObjectAsync(storageConfig.BucketName, result.VersionGlobalID.ToString());
+		GetObjectResponse? fileResponse = await s3.GetObjectAsync(storageConfig.BucketName(filePattern.DownloadMode), result.VersionGlobalID.ToString());
 		using StreamReader fileReader = new(fileResponse.ResponseStream);
 		string fileContent = await fileReader.ReadToEndAsync();
 		Assert.Equal(TestFile.SampleSVGFile.Value.Content.Length, fileContent.Length);
@@ -329,7 +329,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(actRequest);
 		string body = await response.Content.ReadAsStringAsync();
-		FileProtectedPortable result = Deserialize<FileProtectedPortable>(response, body);
+		FileProtectedPortable result = Deserialize<FileProtectedPortable>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -353,7 +353,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(actRequest);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -378,7 +378,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(actRequest);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -402,7 +402,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		ProblemDetails result = TryCatch(() => JsonSerializer.Deserialize<ProblemDetails>(body, jsonOptions)!, x => throw new DeserializeException<ProblemDetails>(response.StatusCode, body, x));
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 
 		// Assert
 		Assert.NotNull(result);
@@ -455,7 +455,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 			return filePattern;
 		}
 
-		await Session.SaveOrUpdateAsync(Out(new FilePatternEntity { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType.Name, Extensions = Extensions, Key = key, PropertyName = propertyName, DownloadMode = UploadedFileDownloadMode.DirectLink, }, out FilePatternEntity fp));
+		await Session.SaveOrUpdateAsync(Out(new FilePatternEntity { MaxLength = maxSize, AuthorizationExpression = string.Empty, EntityType = entityType.Name, Extensions = Extensions, Key = key, PropertyName = propertyName, DownloadMode = UploadedFileDownloadMode.Direct, }, out FilePatternEntity fp));
 		return fp;
 	}
 

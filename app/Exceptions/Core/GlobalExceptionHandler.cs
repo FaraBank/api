@@ -51,6 +51,8 @@ public class GlobalExceptionHandler(
 			return true;
 		}
 
+		logger.LogError(exception, "Problem on processing request");
+
 		if (httpContext.Response.HasStarted) {
 			logger.LogWarning("Problem details response could not be written because the response has already started.");
 			return true;

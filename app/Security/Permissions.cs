@@ -40,4 +40,6 @@ public enum Permissions
 	ProtectedFileVersionWrite,
 
 	PublicBankEnterpriseRead,
+
+	PublicCurrenciesRead,
 }

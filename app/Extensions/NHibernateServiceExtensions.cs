@@ -8,6 +8,7 @@ using NHibernate.Envers.Configuration;
 using NHibernate.Envers.Configuration.Attributes;
 using NHibernate.Tool.hbm2ddl;
 using No1.FaraBank.Api.Config;
+using No1.FaraBank.Api.Data.Conventions;
 using No1.NHibernateNodaTime;
 
 namespace No1.FaraBank.Api.Extensions;
@@ -17,11 +18,14 @@ namespace No1.FaraBank.Api.Extensions;
 /// </summary>
 public static class NHibernateServiceExtensions
 {
+	internal static Configuration? BuiltConfiguration { get; private set; }
+
 	public static IServiceCollection AddNHibernate(this IServiceCollection services, IConfiguration configuration) {
 		NHibernateExtendedConfig databaseSettings = NHibernateExtendedConfig.Get(configuration);
 		services.AddSingleton(databaseSettings);
 
 		Configuration nhibernateConfig = NHibernateConfiguration(databaseSettings);
+		BuiltConfiguration = nhibernateConfig;
 
 		// Optionally print generated DDL to the application output without executing it.
 		// Enable by setting configuration key "NHibernate:PrintSchema" = true (e.g., in appsettings.Development.json)
@@ -86,6 +90,7 @@ public static class NHibernateServiceExtensions
 				.Where(t => t.Name.EndsWith("Entity"))
 				.UseOverridesFromAssemblyOf<Program>()
 				.Conventions.AddFromAssemblyOf<NHibernateExtendedConfig>()
+				.Conventions.Add<CultureInfoConvention>()
 				.Conventions.EnableNodaTime()
 			;
 		AutoMappingsContainer? autoMappingsContainer = m.AutoMappings.Add(autoPersistenceModel);

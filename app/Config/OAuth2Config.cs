@@ -6,9 +6,10 @@ public record OAuth2Config(
 	string Realm,
 	string ClientID,
 	string ClientSecret,
-	string PublicUrl,
-	string PrivateUrl,
+	string PublicRealmUrl,
+	string PrivateRealmUrl,
 	string HealthUrl,
+	string[] Issuers,
 	bool RequiresSecureMetadata,
 	IEnumerable<string> Audiences
 ) : IConfig

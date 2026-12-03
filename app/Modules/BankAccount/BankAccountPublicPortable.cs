@@ -1,39 +1,42 @@
-﻿using No1.FaraBank.Api.Enums;
-using NodaTime;
+﻿using NodaTime;
 
 namespace No1.FaraBank.Api.Modules.BankAccount;
 
-public record BankAccountOwnerPortable(
+public record BankAccountPublicPortable(
 	Guid GlobalID,
 	bool SyncForced,
 	Instant Created,
 	Instant Updated,
-	Currency Currency,
-	string? Name,
+	string Currency,
+	string? HelperName,
+	string? HolderName,
 	decimal BalanceSigned,
 	decimal BalanceAbsolute,
 	Instant? BalanceLastUpdate,
-	string Number,
+	string? Number,
 	string IBAN,
 	string? CustomerID,
-	string? Comment
+	string? Comment,
+	Guid BankEnterpriseGlobalID
 )
 {
-	public static BankAccountOwnerPortable New(BankAccountEntity bankAccount) {
-		return new BankAccountOwnerPortable(
+	public static BankAccountPublicPortable Create(BankAccountEntity bankAccount) {
+		return new BankAccountPublicPortable(
 			bankAccount.GlobalID,
 			bankAccount.SyncForced,
 			bankAccount.Created,
 			bankAccount.Updated,
-			bankAccount.Currency,
-			bankAccount.Name,
+			bankAccount.Currency.Key,
+			bankAccount.HelperName,
+			bankAccount.HolderName,
 			bankAccount.BalanceSigned,
 			bankAccount.BalanceAbsolute,
 			bankAccount.BalanceLastUpdate,
 			bankAccount.Number,
 			bankAccount.IBAN,
 			bankAccount.CustomerID,
-			bankAccount.Comment
+			bankAccount.Comment,
+			bankAccount.BankEnterprise.GlobalID
 		);
 	}
 }

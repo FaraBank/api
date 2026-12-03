@@ -4,7 +4,6 @@ using No1.Commons.Exceptions;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Exceptions;
 using System.Reflection;
-using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Data.Query;
 
@@ -12,7 +11,7 @@ public static class QueryUtility
 {
 	public static async Task<PagedOutput<TPortable>> PagedResultAsync<TEntity, TPortable>(
 		this EntityFilterBase filter,
-		ISession session,
+		Nession session,
 		PagedInput sortPagination,
 		Func<TEntity, TPortable> func,
 		CancellationToken cancellationToken = default
@@ -54,7 +53,7 @@ public static class QueryUtility
 
 	public static async Task<TEntity?> UniqueResultAsync<TEntity>(
 		this EntityFilterBase filter,
-		ISession session,
+		Nession session,
 		CancellationToken cancellationToken = default
 	) {
 		List<IQueryPart> queryParts = filter.Queries();
@@ -77,7 +76,7 @@ public static class QueryUtility
 
 	public static async Task<int> DeleteResultAsync<TEntity>(
 		this EntityFilterBase filter,
-		ISession session,
+		Nession session,
 		CancellationToken cancellationToken = default
 	) {
 		List<IQueryPart> queryParts = filter.Queries();

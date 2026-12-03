@@ -1,10 +1,9 @@
 ﻿using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Data.Shared;
-using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Modules.FileVersion;
 
-public class FileVersionProtectedService(IFileVersionCoreContract fileVersionProvider, ISession session) : IFileVersionProtectedContract
+public class FileVersionProtectedService(IFileVersionCoreContract fileVersionProvider, Nession session) : IFileVersionProtectedContract
 {
 	Task<PagedOutput<FileVersionProtectedPortable>> IFileVersionProtectedContract.PagedAsync(FileVersionProtectedFilter filter, PagedInput sortPagination, CancellationToken cancellationToken) {
 		return filter.PagedResultAsync<FileVersionEntity, FileVersionProtectedPortable>(session, sortPagination, FileVersionProtectedPortable.Create, cancellationToken);

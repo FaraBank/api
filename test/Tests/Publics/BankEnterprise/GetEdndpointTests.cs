@@ -84,7 +84,7 @@ public class GetEdndpointTests(IntegrationTestFactory factory) : EndpointTestBas
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		IEnumerable<BankEnterprisePublicPortable> result = Deserialize<IEnumerable<BankEnterprisePublicPortable>>(response, body);
+		IEnumerable<BankEnterprisePublicPortable> result = Deserialize<IEnumerable<BankEnterprisePublicPortable>>(response.StatusCode, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);

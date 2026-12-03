@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using NHibernate;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.LocalOnly;
 using No1.FaraBank.Api.Modules.Client;
@@ -27,7 +26,7 @@ public class ClientVersionTests : IAsyncLifetime
 
 	private readonly JsonSerializerOptions jsonOptions;
 
-	private readonly ISession session;
+	private readonly Nession session;
 
 	public ClientVersionTests(IntegrationTestFactory factory) {
 		ArgumentNullException.ThrowIfNull(factory);
@@ -39,7 +38,7 @@ public class ClientVersionTests : IAsyncLifetime
 		}).CreateClient();
 		jsonOptions = factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions;
 		clientsVersions = factory.Services.GetRequiredService<IClientsVersionsCache>();
-		session = factory.Services.GetRequiredService<ISession>();
+		session = factory.Services.GetRequiredService<Nession>();
 	}
 
 	public async Task InitializeAsync() {

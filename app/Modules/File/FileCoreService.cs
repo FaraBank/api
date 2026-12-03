@@ -11,11 +11,18 @@ using No1.FaraBank.Api.Exceptions;
 using No1.FaraBank.Api.Modules.FilePattern;
 using No1.FaraBank.Api.Modules.FileVersion;
 using No1.FaraBank.Api.Services.Core;
-using ISession = NHibernate.ISession;
 
 namespace No1.FaraBank.Api.Modules.File;
 
-public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageConfig storageConfig, IAmazonS3 s3, IFilePatternEntityContract patternProvider, ILoggedInUserContract loggedInUserProvider, ISession session, IClockContract clock) : ModelServiceBase<FileEntity>(session), IFileCoreContract
+public class FileCoreService(
+	IFileVersionCoreContract fileVersionCore,
+	StorageConfig storageConfig,
+	IAmazonS3 s3,
+	IFilePatternEntityContract patternProvider,
+	ILoggedInUserContract loggedInUserProvider,
+	Nession session,
+	IClockContract clock
+) : ModelServiceBase<FileEntity>(session), IFileCoreContract
 {
 	async Task<FileEntity> IFileCoreContract.UploadAsync(
 		Guid? ownerGlobalId,
@@ -23,9 +30,24 @@ public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageCo
 		string patternKey,
 		Guid entityGlobalId,
 		IFormFile file,
+		string? path,
 		CancellationToken cancellationToken
 	) {
 		FilePatternEntity pattern = await patternProvider.GetByKeyAsync(patternKey, cancellationToken) ?? throw new StaticEntityNotFoundException<FilePatternEntity>(x => x.Key, patternKey);
+
+		var bucket = pattern.AuthorizationExpression.IsUseless() ? storageConfig.PublicBucketName : storageConfig.PrivateBucketName;
+
+		if (path.IsUseful() && pattern.DownloadMode == Enums.UploadedFileDownloadMode.Proxy) {
+			throw new PathOnProxiedFileException();
+		}
+
+		if (path.IsUseful()) {
+			path = path.Trim().Trim('/');
+			string bucketPrefix = $"{bucket}/";
+			if (path.StartsWith(bucketPrefix, StringComparison.Ordinal)) {
+				path = path[bucketPrefix.Length..];
+			}
+		}
 
 		if (file.Length <= 0) {
 			throw new EmptyFileUploadedException();
@@ -82,6 +104,7 @@ public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageCo
 
 		current ??= new FileEntity { Created = clock.Now(), EntityGlobalID = entityGlobalId, OwnerGlobalID = ownerGlobalId, Pattern = pattern, };
 
+		current.Bucket = bucket;
 		current.DownloadsCount = 0;
 		current.FileName = Path.GetFileName(file.FileName);
 		current.LastDownloaded = null;
@@ -98,6 +121,7 @@ public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageCo
 		current.VersionGlobalID = version.GlobalID;
 		current.VersionPermanentUrl = null;
 		current.Versions.Add(version);
+		current.CustomUrl = path.IsUsable() ? $"/{bucket}/{path}" : null;
 
 		NullExpressionException.Valuable(entityType.GetProperty(pattern.PropertyName)).SetValue(entity, current);
 
@@ -108,14 +132,17 @@ public class FileCoreService(IFileVersionCoreContract fileVersionCore, StorageCo
 		await using Stream uploadedFileStream = file.OpenReadStream();
 
 		await s3.PutObjectAsync(
-			new PutObjectRequest { BucketName = storageConfig.BucketName, Key = version.GlobalID.ToString(), InputStream = uploadedFileStream, ContentType = file.ContentType, },
+			new PutObjectRequest {
+				BucketName = bucket,
+				Key = path.Otherwise(version.GlobalID.ToString()),
+				InputStream = uploadedFileStream,
+				ContentType = file.ContentType,
+			},
 			cancellationToken
 		);
 
-		if (current.Pattern.AuthorizationExpression.IsUseless()) {
-			current.VersionPermanentUrl = await fileVersionCore.PermanentUrl(version.GlobalID, cancellationToken);
-			await session.SaveOrUpdateAsync(current, cancellationToken);
-		}
+		current.VersionPermanentUrl = await fileVersionCore.PermanentUrl(version.GlobalID, cancellationToken);
+		await session.SaveOrUpdateAsync(current, cancellationToken);
 
 		return current;
 	}

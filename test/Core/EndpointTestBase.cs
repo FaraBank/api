@@ -1,10 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using IdentityModel.Client;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using NHibernate;
 using NHibernate.Linq;
 using No1.Commons.Extensions;
-using No1.FaraBank.Api.LocalOnly;
+using No1.FaraBank.Api.Controllers.X;
 using No1.FaraBank.Api.Modules.AuthorizationRolePermission;
 using No1.FaraBank.Api.Security;
 using System.Net;
@@ -14,9 +14,27 @@ namespace test.Core;
 
 public abstract class EndpointTestBase(IntegrationTestFactory factory)
 {
-	protected ISession Session { get; } = factory.Services.GetRequiredService<ISession>();
+	protected Nession Session { get; } = factory.Services.GetRequiredService<Nession>();
 
 	protected JsonSerializerOptions JsonOptions { get; } = factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions;
+
+	protected static string[] ParameterErrorMessages(ProblemDetails problemDetails, string parameter) {
+		ArgumentNullException.ThrowIfNull(problemDetails);
+
+		if (!problemDetails.Extensions.TryGetValue("errors", out var errors)) {
+			throw new InvalidOperationException();
+		}
+
+		if (errors is not JsonElement errorsElement) {
+			throw new InvalidOperationException();
+		}
+
+		return [.. errorsElement.TryGetStringArray(parameter)];
+	}
+
+	protected static string ParameterErrorMessage(ProblemDetails problemDetails, string parameter) {
+		return ParameterErrorMessages(problemDetails, parameter)[0];
+	}
 
 	protected static void VerifyResponseStatusWithin(HttpResponseMessage response, string body, params HttpStatusCode[] statuses) {
 		ArgumentNullException.ThrowIfNull(response);
@@ -53,7 +71,7 @@ public abstract class EndpointTestBase(IntegrationTestFactory factory)
 		await ClearAuthorizationCacheAsync(client);
 	}
 
-	protected T Deserialize<T>(HttpResponseMessage response, string body) where T : notnull {
-		return TryCatch(() => Exec(() => JsonSerializer.Deserialize<T>(body, JsonOptions)), x => throw new DeserializeException<T>(response.StatusCode, body, x));
+	protected T Deserialize<T>(HttpStatusCode statusCode, string body) where T : notnull {
+		return TryCatch(() => Exec(() => JsonSerializer.Deserialize<T>(body, JsonOptions)), x => throw new DeserializeException<T>(statusCode, body, x));
 	}
 }

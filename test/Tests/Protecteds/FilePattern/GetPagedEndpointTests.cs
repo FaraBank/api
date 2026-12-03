@@ -5,7 +5,6 @@ using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Modules.FilePattern;
 using No1.FaraBank.Api.Security;
 using System.Net;
-using System.Text.Json;
 using test.Core;
 
 namespace test.Tests.Protecteds.FilePattern;
@@ -90,7 +89,7 @@ public class GetPagedEndpointTests(IntegrationTestFactory factory) : EndpointTes
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		PagedOutput<FilePatternProtectedPortable> result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<PagedOutput<FilePatternProtectedPortable>>(body, JsonOptions)), x => throw new DeserializeException<PagedOutput<FilePatternProtectedPortable>>(response.StatusCode, body, x));
+		PagedOutput<FilePatternProtectedPortable> result = Deserialize<PagedOutput<FilePatternProtectedPortable>>(response.StatusCode, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
@@ -114,7 +113,7 @@ public class GetPagedEndpointTests(IntegrationTestFactory factory) : EndpointTes
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		PagedOutput<FilePatternProtectedPortable> result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<PagedOutput<FilePatternProtectedPortable>>(body, JsonOptions)), x => throw new DeserializeException<PagedOutput<FilePatternProtectedPortable>>(response.StatusCode, body, x));
+		PagedOutput<FilePatternProtectedPortable> result = Deserialize<PagedOutput<FilePatternProtectedPortable>>(response.StatusCode, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);
@@ -138,7 +137,7 @@ public class GetPagedEndpointTests(IntegrationTestFactory factory) : EndpointTes
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
-		PagedOutput<FilePatternProtectedPortable> result = TryCatch(() => Exec(() => JsonSerializer.Deserialize<PagedOutput<FilePatternProtectedPortable>>(body, JsonOptions)), x => throw new DeserializeException<PagedOutput<FilePatternProtectedPortable>>(response.StatusCode, body, x));
+		PagedOutput<FilePatternProtectedPortable> result = Deserialize<PagedOutput<FilePatternProtectedPortable>>(response.StatusCode, body);
 
 		// Assert
 		VerifyResponseStatusWithin(response, body, HttpStatusCode.OK);

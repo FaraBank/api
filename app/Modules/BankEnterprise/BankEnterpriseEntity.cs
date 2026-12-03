@@ -9,4 +9,6 @@ public class BankEnterpriseEntity : EntityBase
 	public virtual string BIC { get; set; } = string.Empty;
 
 	public virtual FileEntity? Logo { get; set; }
+
+	public virtual int OrderIndex { get; set; }
 }

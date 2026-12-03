@@ -1,11 +1,23 @@
 {
-   "$schema": "https://alirezanet.github.io/Husky.Net/schema.json",
-   "tasks": [
+  "$schema": "https://alirezanet.github.io/Husky.Net/schema.json",
+  "tasks": [
     {
       "name": "dotnet-format-staged",
       "command": "dotnet",
-      "args": ["format", "FaraBank.NETServer.slnx", "--verbosity", "diagnostic", "--include", "${staged}"],
-      "include": ["**/*.cs", "**/*.csproj", "**/*.sln", "**/*.slnx"]
+      "args": [
+        "format",
+        "Farabank.NETServer.slnx",
+        "--verbosity",
+        "diagnostic",
+        "--include",
+        "${staged}"
+      ],
+      "include": [
+        "**/*.cs",
+        "**/*.csproj",
+        "**/*.sln",
+        "**/*.slnx"
+      ]
     }
-   ]
+  ]
 }

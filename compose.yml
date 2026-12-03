@@ -4,7 +4,7 @@ services:
         build:
             context: .
             dockerfile: app/Dockerfile
-        container_name: fb__api__api
+        container_name: fab__api__api
         restart: always
         ports:
             - "10000:8080"
@@ -46,14 +46,14 @@ services:
     sw-mt:
         image: chrislusf/seaweedfs:latest
         pull_policy: always
-        container_name: fb__api__sw_master
+        container_name: fab__api__sw_master
         hostname: fb-sw-master
         command: master
     
     sw-vl:
         image: chrislusf/seaweedfs:latest
         pull_policy: always
-        container_name: fb__api__sw_volume
+        container_name: fab__api__sw_volume
         hostname: fb-sw-volume
         command: volume -mserver=sw-mt:9333 -dir=/data
         depends_on:
@@ -64,7 +64,7 @@ services:
     sw-fl:
         image: chrislusf/seaweedfs:latest
         pull_policy: always
-        container_name: fb__api__sw_filer
+        container_name: fab__api__sw_filer
         hostname: fb-sw-filer
         command: filer -master=sw-mt:9333
         depends_on:
@@ -73,7 +73,7 @@ services:
     sw-s3:
         image: chrislusf/seaweedfs:latest
         pull_policy: always
-        container_name: fb__api__sw_s3
+        container_name: fab__api__sw_s3
         hostname: fb-sw-s3
         command: s3 -filer=sw-fl:8888
         environment:
@@ -87,7 +87,7 @@ services:
     nginx:
         image: ghcr.io/farabank/nginx:main
         pull_policy: always
-        container_name: fb__api__nginx
+        container_name: fab__api__nginx
         restart: always
         ports:
             - "19994:80"
@@ -97,7 +97,7 @@ services:
     pgdb:
         image: ghcr.io/farabank/pgxdb:${TAG}
         pull_policy: always
-        container_name: fb__api__pg_db
+        container_name: fab__api__pg_db
         restart: always
         healthcheck:
             test: [ "CMD-SHELL", "pg_isready -U pg -d fb" ]
@@ -106,7 +106,7 @@ services:
             retries: 5
     
     pgeg:
-        image: ghcr.local/farabank/pgxdb:_
+        image: ghcr.io/farabank/pgxdb:_
         build:
             context: ../Services/Postgres/Engine/
             dockerfile: Dockerfile
@@ -120,7 +120,7 @@ services:
                 PG_FB_DDL_FW_PWD: ${PG_FB_DDL_FW_PWD}
                 PG_FB_DML_API_PWD: ${PG_FB_DML_API_PWD}
                 PG_KC_OWNER_PWD: ${PG_KC_OWNER_PWD}
-        container_name: fb__api__pg_eg
+        container_name: fab__api__pg_eg
         restart: always
         healthcheck:
             test: [ "CMD-SHELL", "pg_isready -U pg -d fb" ]
@@ -129,7 +129,7 @@ services:
             retries: 5
     pgui:
         image: ghcr.io/farabank/pgxui:_
-        container_name: fb__api__pg_ui
+        container_name: fab__api__pg_ui
         restart: always
         ports:
             - "19998:80"
@@ -152,7 +152,7 @@ services:
                 PG_FB_DDL_FW_PWD: ${PG_FB_DDL_FW_PWD}
                 PG_FB_DML_API_PWD: ${PG_FB_DML_API_PWD}
                 PG_KC_OWNER_PWD: ${PG_KC_OWNER_PWD}
-        container_name: fb__api__pg_ux
+        container_name: fab__api__pg_ux
         restart: always
         ports:
             - "19993:80"
@@ -162,7 +162,7 @@ services:
     kckc:
         image: ghcr.io/farabank/kcxkc:dev
         pull_policy: always
-        container_name: fb__api__kc_eg
+        container_name: fab__api__kc_eg
         restart: always
         ports:
             - "19999:8080"
@@ -182,7 +182,7 @@ services:
     oseg:
         image: ghcr.io/farabank/osxeg:dev
         pull_policy: always
-        container_name: fb__api__os_eg
+        container_name: fab__api__os_eg
         restart: always
         ports:
             - "19996:9200"
@@ -199,7 +199,7 @@ services:
     osui:
         image: ghcr.io/farabank/osxui:dev
         pull_policy: always
-        container_name: fb__api__os_ui
+        container_name: fab__api__os_ui
         restart: always
         ports:
             - "19997:5601"
@@ -208,4 +208,4 @@ services:
                 condition: service_healthy
 volumes:
     sw_vl:
-        name: fb__api__sw_vl
+        name: fab__api__sw_vl

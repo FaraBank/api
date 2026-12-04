@@ -79,14 +79,15 @@ jobs:
           mkdir -p assets/tls
           echo "$ROOT_CA" > assets/tls/root-ca.pem
 
-      - name: Create empty .nuget folder
-        run: mkdir -p .nuget
+      - name: Prepare NuGet local build context
+        run: mkdir -p .n2x-empty
 
       - name: Build and push images
         uses: docker/build-push-action@v7
         with:
           context: .
           file: ./app/Dockerfile
+          build-contexts: n2x=${{ github.workspace }}/.n2x-empty
           platforms: linux/amd64,linux/arm64
           push: true
 

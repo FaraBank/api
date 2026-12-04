@@ -24,7 +24,7 @@ namespace test.Core;
 
 internal static class TestUtility
 {
-	private const string DdlUserName = "fb_ddl_fw";
+	private const string DdlUserName = "fab_ddl_fw";
 
 	private const ResetSterategies ResetSterategy = ResetSterategies.Recreate;
 

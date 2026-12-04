@@ -1,7 +1,9 @@
 ﻿using NHibernate.Envers.Configuration.Attributes;
 using No1.FaraBank.Api.Contracts;
 using No1.FaraBank.Api.Modules.BankAccount;
+using No1.FaraBank.Api.Modules.Currency;
 using No1.FaraBank.Api.Modules.File;
+using No1.FaraBank.Api.Modules.TransactionReference;
 using NodaTime;
 
 namespace No1.FaraBank.Api.Modules.Transaction;
@@ -17,6 +19,12 @@ public class TransactionEntity : EntityBase, IOwnedEntity
 
 	public virtual decimal AmountSigned { get; init; }
 
+	public virtual decimal OriginalAmount { get; init; }
+
+	[Audited(TargetAuditMode = RelationTargetAuditMode.NotAudited)]
+	public virtual CurrencyEntity OriginalCurrency { get; init; } = null!;
+
+	[Audited(TargetAuditMode = RelationTargetAuditMode.NotAudited)]
 	public virtual BankAccountEntity? BankAccount { get; init; }
 
 	public virtual Instant Initialized { get; init; }
@@ -27,17 +35,9 @@ public class TransactionEntity : EntityBase, IOwnedEntity
 
 	public virtual TransactionSource Source { get; init; }
 
-	public virtual string? Reference1 { get; init; }
-
-	public virtual string? Reference2 { get; init; }
-
-	public virtual string? Reference3 { get; init; }
-
-	public virtual string? Reference4 { get; init; }
-
-	public virtual string? Reference5 { get; init; }
-
 	public virtual string? Comment { get; init; }
 
-	public virtual decimal RemainedSigned { get; init; }
+	public virtual decimal? RemainedSigned { get; init; }
+
+	public virtual IList<TransactionReferenceEntity> References { get; init; } = [];
 }

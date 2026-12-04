@@ -43,7 +43,7 @@ COPY app/app.csproj app/
 
 # Restore dependencies (cached)
 RUN --mount=type=cache,target=/root/.nuget/packages \
-    --mount=type=bind,source=.nuget,target=/nuget \
+    --mount=type=bind,from=n2x,target=/nuget \
     if [ "$BUILD_MODE" = "local" ]; then \
         dotnet nuget add source /nuget --name LocalSource && \
         dotnet restore app/app.csproj && \

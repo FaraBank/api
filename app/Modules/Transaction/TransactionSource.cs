@@ -5,6 +5,11 @@ public enum TransactionSource
 	/// <summary>
 	/// .
 	/// </summary>
+	User,
+
+	/// <summary>
+	/// .
+	/// </summary>
 	Payamak,
 
 	/// <summary>

@@ -12,7 +12,7 @@ public class TransactionPublicControler(ITransactionPublicContract transactionPr
 {
 	[HttpPost]
 	[Consumes("multipart/form-data")]
-	[AuthorizationPermission(Permissions.PublicFileUpload)]
+	[AuthorizationPermission(Permissions.PublicTransactionCreate)]
 	[AuthorizationExpression("input.OwnerGlobalID == null")]
 	public async Task<TransactionPublicPortable> Persist(
 		[FromForm] TransactionCreatePublicInput input

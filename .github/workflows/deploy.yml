@@ -127,7 +127,6 @@ jobs:
             BUILD_CONFIGURATION=Release
 
           tags: |
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}:${{ github.ref_name }}
             ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}-dev:${{ env.FAB_TAG }}
 
       - name: Trigger Services rebuild

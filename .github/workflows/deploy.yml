@@ -17,8 +17,37 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Checkout Workspace
+        id: workspace
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          repository: FaraBank/Workspace
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.FAB_REPOS_RO_FG_PAT }}
+          path: .farabank-workspace
+          persist-credentials: false
+          sparse-checkout: |
+            +env
+            .github/scripts
+          sparse-checkout-cone-mode: false
+
+      - name: Checkout Workspace (main)
+        if: steps.workspace.outcome == 'failure'
+        uses: actions/checkout@v7
+        with:
+          repository: FaraBank/Workspace
+          ref: main
+          token: ${{ secrets.FAB_REPOS_RO_FG_PAT }}
+          path: .farabank-workspace
+          persist-credentials: false
+          sparse-checkout: |
+            +env
+            .github/scripts
+          sparse-checkout-cone-mode: false
+
       - name: Resolve TAG
-        run: bash .github/scripts/tag.sh	
+        run: bash .farabank-workspace/.github/scripts/tag.sh
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v4
@@ -27,7 +56,10 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Create .env file
-        run: cp +env .env
+        run: |
+          cleanup() { rm -rf .farabank-workspace; }
+          trap cleanup EXIT
+          cp .farabank-workspace/+env .env
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
@@ -103,7 +135,7 @@ jobs:
 
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}:${{ github.ref_name }}
-            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}-dev:${{ env.TAG }}
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}-dev:${{ env.FAB_TAG }}
 
       - name: Trigger Services rebuild
         uses: peter-evans/repository-dispatch@v4
@@ -112,4 +144,4 @@ jobs:
           repository: FaraBank/Services
           event-type: api-image-published
           client-payload: '{"branch":"${{ github.ref_name }}"}'
-          client-payload: '{"TAG":"${{ env.TAG }}"}'
+          client-payload: '{"TAG":"${{ env.FAB_TAG }}"}'

@@ -17,7 +17,7 @@ public class CurrentProfileTests(IntegrationTestFactory factory)
 		// Arrange
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new(HttpMethod.Get, "/v1/Public/Current/Profile");
-		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, EndpointTestBase.CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		JsonSerializerOptions jsonOptions = factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions;
 
@@ -29,7 +29,7 @@ public class CurrentProfileTests(IntegrationTestFactory factory)
 		// Assert
 		Assert.NotNull(result);
 		Assert.Equal("bcf62c5d-8cf2-4f9f-9d0e-4b27adfee035", result.GlobalID.ToString());
-		Assert.Equal("cm@fb.ir", result.Email);
+		Assert.Equal(EndpointTestBase.CustomerUser, result.Email);
 		Assert.Equal("Fara Bank", result.Name);
 		Assert.Null(result.Phone);
 	}

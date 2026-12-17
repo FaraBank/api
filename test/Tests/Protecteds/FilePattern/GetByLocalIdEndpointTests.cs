@@ -42,7 +42,7 @@ public class GetByLocalIdEndpointTests(IntegrationTestFactory factory) : Endpoin
 		// Arrange
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/1").WithTestName();
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasNotPermission(client, "Manager", Permission);
 
@@ -59,7 +59,7 @@ public class GetByLocalIdEndpointTests(IntegrationTestFactory factory) : Endpoin
 		// Arrange
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/1").WithTestName();
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
@@ -76,7 +76,7 @@ public class GetByLocalIdEndpointTests(IntegrationTestFactory factory) : Endpoin
 		// Arrange
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/1").WithTestName();
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
@@ -94,7 +94,7 @@ public class GetByLocalIdEndpointTests(IntegrationTestFactory factory) : Endpoin
 		FilePatternEntity entity = await FilePatternTestUtility.EnsureFilePatternAsync(Session);
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/" + entity.ID).WithTestName();
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 

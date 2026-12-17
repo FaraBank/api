@@ -43,7 +43,7 @@ public class GetPagedByFilterEndpointTests(IntegrationTestFactory factory) : End
 		// Assert
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl).WithTestName();
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasNotPermission(client, "Manager", Permission);
 
@@ -60,7 +60,7 @@ public class GetPagedByFilterEndpointTests(IntegrationTestFactory factory) : End
 		// Assert
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl).WithTestName();
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
@@ -81,7 +81,7 @@ public class GetPagedByFilterEndpointTests(IntegrationTestFactory factory) : End
 		BankEnterpriseProtectedFilter filter = new() { ID = new ComparableFilter<long>(entity1.ID), };
 		string queryString = QueryStringSerializer.Serialize(filter);
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/?" + queryString).WithTestName();
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 
@@ -106,7 +106,7 @@ public class GetPagedByFilterEndpointTests(IntegrationTestFactory factory) : End
 		BankEnterpriseProtectedFilter filter = new() { GlobalID = new ComparableFilter<Guid>(entity1.GlobalID), };
 		string queryString = QueryStringSerializer.Serialize(filter);
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, EndpointUrl + "/?" + queryString).WithTestName();
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		await EnsureRoleHasPermission(client, "Manager", Permission);
 

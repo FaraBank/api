@@ -130,7 +130,7 @@ public class ClientVersionTests : IAsyncLifetime
 		await session.SaveAsync(testClient);
 		ClientVersionEntity testVersion = new() {
 			Client = testClient,
-			DownloadLink = "http://fb.ir/get/1",
+			DownloadLink = "http://fab.ir/get/1",
 			Deprecation = SystemClock.Instance.GetCurrentInstant(),
 			Expiration = SystemClock.Instance.GetCurrentInstant().Plus(Duration.FromDays(10)),
 			VersionCode = "One",
@@ -139,7 +139,7 @@ public class ClientVersionTests : IAsyncLifetime
 		await session.SaveAsync(testVersion);
 		ClientVersionEntity latestVersion = new() {
 			Client = testClient,
-			DownloadLink = "http://fb.ir/get/2",
+			DownloadLink = "http://fab.ir/get/2",
 			Deprecation = null,
 			Expiration = null,
 			VersionCode = "Two",
@@ -171,7 +171,7 @@ public class ClientVersionTests : IAsyncLifetime
 		await session.SaveAsync(testClient);
 		ClientVersionEntity testVersion = new() {
 			Client = testClient,
-			DownloadLink = "http://fb.ir/get/1",
+			DownloadLink = "http://fab.ir/get/1",
 			Deprecation = SystemClock.Instance.GetCurrentInstant(),
 			Expiration = SystemClock.Instance.GetCurrentInstant(),
 			VersionCode = "One",
@@ -180,7 +180,7 @@ public class ClientVersionTests : IAsyncLifetime
 		await session.SaveAsync(testVersion);
 		ClientVersionEntity latestVersion = new() {
 			Client = testClient,
-			DownloadLink = "http://fb.ir/get/2",
+			DownloadLink = "http://fab.ir/get/2",
 			Deprecation = null,
 			Expiration = null,
 			VersionCode = "Two",

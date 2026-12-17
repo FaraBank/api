@@ -10,7 +10,7 @@ public class SwaggerClientVersionOperationFilter : IOperationFilter
 		operation.Parameters ??= [];
 
 		operation.Parameters.Add(new OpenApiParameter {
-			Name = "X-FB-CLIENT",
+			Name = "X-fab-CLIENT",
 			In = ParameterLocation.Header,
 			Required = false,
 			Schema = new OpenApiSchema {

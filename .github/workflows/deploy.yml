@@ -83,7 +83,7 @@ jobs:
       - name: Test
         run: dotnet test --no-build --verbosity normal Farabank.NETServer.slnx
         env:
-          FB_TC_LOCAL_IMAGES: false
+          FAB_TC_LOCAL_IMAGES: false
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
@@ -133,7 +133,7 @@ jobs:
       - name: Trigger Services rebuild
         uses: peter-evans/repository-dispatch@v4
         with:
-          token: ${{ secrets.SERVICES_REPO_PAT }}
-          repository: FaraBank/Services
+          token: ${{ secrets.FAB_REPOS_RO_FG_PAT }}
+          repository: FaraBank/svc
           event-type: api-image-published
           client-payload: '{"TAG":"${{ env.FAB_TAG }}"}'

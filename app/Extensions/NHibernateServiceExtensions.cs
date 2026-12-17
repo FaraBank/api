@@ -52,7 +52,7 @@ public static class NHibernateServiceExtensions
 		app.UseMiddleware<NHibernateWorkUnitMiddleware>();
 	}
 
-	private static Configuration NHibernateConfiguration(NHibernateExtendedConfig databaseConfig) {
+	internal static Configuration NHibernateConfiguration(NHibernateExtendedConfig databaseConfig) {
 		Configuration nhCfg = new();
 
 		// Base configuration

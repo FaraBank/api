@@ -20,13 +20,15 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 {
 	private const bool ReuseContainers = false;
 
-	private static readonly bool UseLocalDatabase = Environment.GetEnvironmentVariable("FB_TC_LOCAL_IMAGES")?.ParseAs<bool>() ?? true;
+	private static readonly bool UseLocalDatabase = Environment.GetEnvironmentVariable("FAB_TC_LOCAL_IMAGES")?.ParseAs<bool>() ?? true;
 
 	private static readonly Func<ImageInspectResponse, bool> DatabasePullPolicy = UseLocalDatabase ? PullPolicy.Never : PullPolicy.Always;
 
 	private static readonly INetwork TestContainerNetwork = new NetworkBuilder().WithReuse(ReuseContainers).Build();
 
-	private readonly PostgreSqlContainer dbContainer = new PostgreSqlBuilder($"ghcr.io/farabank/pgxdb-go:{ReadDockerTag()}")
+	private static readonly string FabTag = ReadDockerTag();
+
+	private readonly PostgreSqlContainer dbContainer = new PostgreSqlBuilder($"ghcr.io/farabank/pgxdb-go:{FabTag}")
 		.WithReuse(ReuseContainers)
 		.WithDatabase("testdb")
 		.WithUsername("postgres")
@@ -34,18 +36,25 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		.WithNetwork(TestContainerNetwork)
 		.WithNetworkAliases("pgdb")
 		.WithCommand("-c", "log_statement=all", "-c", "log_destination=stderr", "-c", "logging_collector=off")
+
+		// Secret files read by the image's /docker-entrypoint-initdb.d/01-init.sh
+		.WithResourceMapping("password"u8.ToArray(), "/run/secrets/pg_fab_owner_password")
+		.WithResourceMapping("password"u8.ToArray(), "/run/secrets/pg_fab_ddl_fw_password")
+		.WithResourceMapping("password"u8.ToArray(), "/run/secrets/pg_fab_dml_api_password")
+		.WithResourceMapping("password"u8.ToArray(), "/run/secrets/pg_kc_owner_password")
 		.WithWaitStrategy(Wait.ForUnixContainer().UntilCommandIsCompleted("pg_isready -U postgres"))
 		.WithImagePullPolicy(DatabasePullPolicy)
 		.Build();
 
 	[SuppressMessage("StyleCop.CSharp.ReadabilityRules", "SA1118:Parameter should not span multiple lines", Justification = "<>")]
-	private readonly IContainer kcContainer = new ContainerBuilder("ghcr.io/farabank/kcxkc:dev")
+	private readonly IContainer kcContainer = new ContainerBuilder($"ghcr.io/farabank/kcxkc-go:{FabTag}")
 		.WithReuse(ReuseContainers)
 		.WithNetwork(TestContainerNetwork)
+		.WithResourceMapping("password"u8.ToArray(), "/run/secrets/pg_kc_owner_password")
+		.WithResourceMapping("password"u8.ToArray(), "/run/secrets/kc_admin_password")
 		.WithPortBinding(8080, true)
 		.WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r => r.ForPort(8080).ForPath("/health/ready")))
 		.WithOutputConsumer(Consume.RedirectStdoutAndStderrToConsole())
-		.WithImagePullPolicy(PullPolicy.Always)
 		.Build();
 
 	private readonly IContainer swContainer = new ContainerBuilder($"chrislusf/seaweedfs:{EnvUtility.GetEnvFileKey("SW_EG_VER")}")
@@ -73,6 +82,10 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		await dbContainer.StartAsync();
 		Console.WriteLine("Database created");
 
+		// App startup queries mapped tables, so the schema must exist before the host is built.
+		TestUtility.CreateSchema(DbConnectionString());
+		Console.WriteLine("Schema created");
+
 		await kcContainer.StartAsync();
 		Console.WriteLine("KeyCloak created");
 
@@ -97,11 +110,11 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 
 		Console.WriteLine($"PG is available at {dbContainer.GetConnectionString()}");
 
-		builder.UseSetting($"{nameof(NHibernateExtendedConfig)}:{nameof(NHibernateExtendedConfig.ConnectionString)}", $"Server=localhost;Port={dbContainer.GetMappedPublicPort(5432)};Database=fb;uid=fb_dml_api;pwd=password");
+		builder.UseSetting($"{nameof(NHibernateExtendedConfig)}:{nameof(NHibernateExtendedConfig.ConnectionString)}", DbConnectionString());
 
 		string kcUrl = KcUrl();
-		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.PublicRealmUrl)}", $"{kcUrl}/realms/fb");
-		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.PrivateRealmUrl)}", $"{kcUrl}/realms/fb");
+		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.PublicRealmUrl)}", $"{kcUrl}/realms/fab");
+		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.PrivateRealmUrl)}", $"{kcUrl}/realms/fab");
 		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.HealthUrl)}", $"{kcUrl}/health/ready");
 
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.ServiceUrl)}", $"http://localhost:{swContainer.GetMappedPublicPort(8333)}");
@@ -113,48 +126,25 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.DownloadUrlTimeout)}", "00:05:00");
 	}
 
-	[SuppressMessage("Critical Code Smell", "S2692:\"IndexOf\" checks should not be for positive numbers", Justification = "This is ok")]
 	private static string ReadDockerTag() {
-		if (IsMainBranch()) {
-			return "main";
+		// CI: GITHUB_HEAD_REF is set for pull requests, GITHUB_REF_NAME for pushes; locally fall back to git.
+		string? branch = Environment.GetEnvironmentVariable("GITHUB_HEAD_REF");
+		if (branch.IsUseless()) {
+			branch = Environment.GetEnvironmentVariable("GITHUB_REF_NAME");
 		}
 
-		string tag = string.Empty;
-		string path = Path.GetFullPath(".").Replace("\\", "/", StringComparison.InvariantCultureIgnoreCase).TrimEnd('/');
-		string file = "docker.tag";
-		var logs = new List<string>();
-		do {
-			var tagFile = path + "/" + file;
-			if (File.Exists(tagFile)) {
-				Console.WriteLine($"Tag file `{tagFile}` found.");
-				var line = File.ReadAllLines(tagFile).FirstOrDefault();
-				if (line.IsUseful() && line.StartsWith("TAG=", StringComparison.OrdinalIgnoreCase)) {
-					tag = line["TAG=".Length..].Trim('"').Trim('\'');
-					if (tag.IsUseful()) {
-						return tag;
-					} else {
-						logs.Add($"Tag file `{tagFile}` contains invalid value: {line}");
-					}
-				}
-			} else {
-				logs.Add($"Tag file `{tagFile}` does not exist.");
-			}
-
-			path = path.LastIndexOf('/') > 0
-				? path[..path.LastIndexOf('/')].TrimEnd('/')
-				: throw new InvalidOperationException("value docker.tag file not found. logs:\n" + string.Join("\n", logs));
-		} while (tag.IsUseless());
-
-		throw new InvalidOperationException("value docker.tag file not found");
-	}
-
-	private static bool IsMainBranch() {
-		string? githubRef = Environment.GetEnvironmentVariable("GITHUB_REF");
-		if (githubRef.IsUseful()) {
-			return string.Equals(githubRef, "refs/heads/main", StringComparison.Ordinal);
+		if (branch.IsUseless()) {
+			branch = GitCurrentBranch();
 		}
 
-		return string.Equals(GitCurrentBranch(), "main", StringComparison.Ordinal);
+		if (branch.IsUseless()) {
+			throw new InvalidOperationException("Unable to detect current git branch for docker tag.");
+		}
+
+		// Docker tags allow only [A-Za-z0-9_.-]; replace anything else (e.g. '/' in feature/x).
+		string tag = new([.. branch!.Select(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '.' or '-' ? c : '-')]);
+		Console.WriteLine($"Using docker tag `{tag}` from branch `{branch}`.");
+		return tag;
 	}
 
 	private static string GitCurrentBranch() {
@@ -175,5 +165,9 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		} catch (System.ComponentModel.Win32Exception) {
 			return string.Empty;
 		}
+	}
+
+	private string DbConnectionString() {
+		return $"Server=localhost;Port={dbContainer.GetMappedPublicPort(5432)};Database=fab;uid=fab_dml_api;pwd=password";
 	}
 }

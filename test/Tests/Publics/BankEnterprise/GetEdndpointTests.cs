@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Hosting;
 using No1.FaraBank.Api.Modules.BankEnterprise;
-using No1.FaraBank.Api.Modules.BankEnterprise.Version1.Public;
 using No1.FaraBank.Api.Security;
 using System.Net;
 using test.Core;
@@ -11,7 +10,7 @@ namespace test.Tests.Publics.BankEnterprise;
 [Collection(nameof(IntegrationTestCollectionDefinition))]
 public class GetEdndpointTests(IntegrationTestFactory factory) : EndpointTestBase(factory), IAsyncLifetime
 {
-	private const string EndpointUrl = BankEnterprisePublicController.ControllerUrl;
+	private const string EndpointUrl = BankEnterpriseVersion1PublicController.ControllerUrl;
 
 	private const Permissions Permission = Permissions.PublicBankEnterpriseRead;
 

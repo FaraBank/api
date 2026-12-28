@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Hosting;
 using NHibernate.Linq;
 using No1.FaraBank.Api.Modules.BankEnterprise;
-using No1.FaraBank.Api.Modules.BankEnterprise.Version1.Protected;
 using No1.FaraBank.Api.Modules.File;
 using No1.FaraBank.Api.Security;
 using System.Net;
@@ -13,7 +12,7 @@ namespace test.Tests.Protecteds.BankEnterprise;
 [Collection(nameof(IntegrationTestCollectionDefinition))]
 public class DeleteByGlobalIdEndpointTests(IntegrationTestFactory factory) : EndpointTestBase(factory), IAsyncLifetime
 {
-	private const string EndpointUrl = BankEnterpriseProtectedController.ControllerUrl;
+	private const string EndpointUrl = BankEnterpriseVersion1ProtectedController.ControllerUrl;
 
 	private const Permissions Permission = Permissions.ProtectedBankEnterpriseWrite;
 

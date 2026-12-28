@@ -13,13 +13,11 @@ foreach ($name in $envNames) {
     $buildArgs += $name
 }
 
-$buildArgs += "--build-arg"
-$buildArgs += "BUILD_MODE=local"
-
 $homeDirectory = if ($env:HOME) { $env:HOME } else { $env:USERPROFILE }
-$nugetHome = if (-not [string]::IsNullOrWhiteSpace($env:NUGET_HOME)) { $env:NUGET_HOME } else { Join-Path $homeDirectory ".n2x" }
-if (-not (Test-Path -LiteralPath $nugetHome -PathType Container)) {
-    New-Item -ItemType Directory -Force -Path $nugetHome | Out-Null
+$mavenLocal = Join-Path $homeDirectory ".m2x"
+$mavenLocalRepository = Join-Path $mavenLocal "repository"
+if (-not (Test-Path -LiteralPath $mavenLocalRepository)) {
+    New-Item -ItemType Directory -Force -Path $mavenLocalRepository | Out-Null
 }
 
-docker build --load @buildArgs --build-context "n2x=$nugetHome" -t "ghcr.io/farabank/api-local:$fabTag" -f ./app/Dockerfile ./
+docker build --load @buildArgs --build-context "mavenlocal=$mavenLocal" -t "ghcr.io/farabank/api-local:$fabTag" -f ./Dockerfile ./

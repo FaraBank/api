@@ -105,6 +105,7 @@ public class Program
 		app.UseCors();
 		app.UseNHibernate();
 
+		await app.MigrateDatabase();
 		await app.PersistSecurityMappings(securityMappingConfig);
 		app.UseSerilogRequestLogging();
 		app.UseExceptionHandler();

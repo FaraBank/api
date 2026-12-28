@@ -10,13 +10,14 @@ using Swashbuckle.AspNetCore.Filters;
 using System.Configuration;
 using System.Net;
 using System.Reflection;
-using System.Text.RegularExpressions;
 using static No1.FaraBank.Api.Controllers.Core.VersionedAudiencedEndpoint;
 
 namespace No1.FaraBank.Api.Extensions;
 
-internal static partial class ProgramSwaggerExtensions
+internal static class ProgramSwaggerExtensions
 {
+	private const string DefaultDocument = "_";
+
 	private static readonly string[] OAuth2Scopes = ["openid", "profile", "email",];
 
 	internal static void EnableSwagger(this WebApplicationBuilder builder, OAuth2Config authConfig) {
@@ -29,9 +30,9 @@ internal static partial class ProgramSwaggerExtensions
 		builder.Services.AddSwaggerExamplesFromAssemblyOf<Program>();
 		builder.Services.AddSwaggerGen(options => {
 			string desc = $"Built at [**{buildInstant} (UTC)**]. Build hash: [***{buildHash.Trim()}***], Commit hash: [***{commitHash.Trim()}***].";
-			options.SwaggerDoc("_", new OpenApiInfo {
+			options.SwaggerDoc(DefaultDocument, new OpenApiInfo {
 				Title = "Default",
-				Version = "_",
+				Version = DefaultDocument,
 				Description = desc,
 			});
 
@@ -45,26 +46,18 @@ internal static partial class ProgramSwaggerExtensions
 
 			options.DocInclusionPredicate((docName, apiDesc) => {
 				ControllerActionDescriptor descriptor = NullExpressionException.Exec(() => apiDesc.ActionDescriptor as ControllerActionDescriptor);
-				string @namespace = descriptor.ControllerTypeInfo.Namespace!;
-				string controller = descriptor.ControllerTypeInfo.Name.StripEnd("Controller");
+				string controller = descriptor.ControllerTypeInfo.Name;
+				VersionedAudiencedEndpoint? version = Versions.FirstOrDefault(v => v.Matches(controller));
 
-				VersionedAudiencedEndpoint? version = Versions.FirstOrDefault(v => v.Name == docName);
-
-				if (version.HasValue()) {
-					bool namespaceMatched = NamespaceVersionKeyMatch(@namespace, version);
-					string[] words = SplitPascalRegex().Split(controller);
-					bool controllerMatched = words.Any(x => string.Equals(x, version.Audience.ToString()));
-
-					return namespaceMatched && controllerMatched;
-				}
-
-				// Default. When there is no related version.
-				return !Versions.Any(v => NamespaceVersionKeyMatch(@namespace, v));
+				// Controllers without a version in their name go to the default document.
+				return docName == (version?.Name ?? DefaultDocument);
 			});
 
+			options.EnableAnnotations(); // [SwaggerOperation]
 			options.IncludeXmlComments(thisAssembly);
 			options.SchemaFilter<EntitySchemaFilter>();
 			options.ParameterFilter<InstantParameterFilter>();
+			options.RequestBodyFilter<InstantFormFilter>();
 			options.OperationFilter<MultipleExamplesOperationFilter>();
 			options.OperationFilter<SwaggerClientVersionOperationFilter>();
 			options.OperationFilter<AddResponseHeadersFilter>(); // [SwaggerResponseHeader]
@@ -123,17 +116,15 @@ internal static partial class ProgramSwaggerExtensions
 			options.OAuthRealm(authConfig.Realm);
 			options.OAuthAppName("SwaggerUI");
 			options.OAuthUsePkce();
-			options.SwaggerEndpoint("/swagger/_/swagger.json", "Default");
+			options.SwaggerEndpoint($"/swagger/{DefaultDocument}/swagger.json", "Default");
 			foreach (string versionName in Versions.Select(v => v.Name)) {
 				options.SwaggerEndpoint($"/swagger/{versionName}/swagger.json", versionName);
 			}
 		});
-	}
 
-	private static bool NamespaceVersionKeyMatch(string @namespace, VersionedAudiencedEndpoint version) {
-		return @namespace.Split('.').Any(namespacePart => string.Equals(namespacePart, $"Version{version.Version}", StringComparison.InvariantCultureIgnoreCase));
+		// Excluded from the docs: DocInclusionPredicate only supports controller actions.
+		app.MapGet("/", () => Results.Redirect("/swagger"))
+			.AllowAnonymous()
+			.ExcludeFromDescription();
 	}
-
-	[GeneratedRegex(@"(?<!^)(?=[A-Z])")]
-	private static partial Regex SplitPascalRegex();
 }

@@ -8,10 +8,23 @@ services:
                 n2x: ${NUGET_HOME:-${HOME:-${USERPROFILE}}/.n2x}
             args:
                 BUILD_MODE: local
+                DN_VER: ${DN_VER}
         container_name: fab__api__api
+        secrets:
+            - pg_fab_dml_api_password
+            - pg_fab_ddl_fw_password
+        entrypoint:
+            - /bin/sh
+            - -ec
+            - |
+                db_pwd=$$(tr -d '\r\n' < /run/secrets/pg_fab_dml_api_password)
+                export NHibernateExtendedConfig__ConnectionString="Server=pgdb;Port=5432;Database=fab;uid=fab_dml_api;pwd=$$db_pwd"
+                ddl_pwd=$$(tr -d '\r\n' < /run/secrets/pg_fab_ddl_fw_password)
+                export MigrationConfig__ConnectionString="Server=pgdb;Port=5432;Database=fab;uid=fab_ddl_fw;pwd=$$ddl_pwd"
+                exec dotnet No1.FaraBank.Api.dll
         restart: always
         ports:
-            - "10000:8080"
+            - "19390:8080"
         depends_on:
             pgdb:
                 condition: service_healthy
@@ -21,10 +34,10 @@ services:
                 condition: service_healthy
         environment:
             - ASPNETCORE_ENVIRONMENT=DockerDevelopment
+            - MigrationConfig__Enabled=true
             - CorsConfig__Origins__0=http://localhost:5173
             - CorsConfig__Methods__0=*
             - CorsConfig__Headers__0=*
-            - NHibernateExtendedConfig__ConnectionString=Server=pgdb;Port=5432;Database=fb;uid=fb_dml_api;pwd=${PG_FB_DML_API_PWD}
             - OAuth2Config__PublicRealmUrl=http://localhost:19999/realms/fb
             - OAuth2Config__PrivateRealmUrl=http://kckc:8080/realms/fb
             - OAuth2Config__HealthUrl=http://kckc:8080/health/ready
@@ -49,14 +62,12 @@ services:
 
     sw-mt:
         image: chrislusf/seaweedfs:latest
-        pull_policy: always
         container_name: fab__api__sw_master
         hostname: fb-sw-master
         command: master
 
     sw-vl:
         image: chrislusf/seaweedfs:latest
-        pull_policy: always
         container_name: fab__api__sw_volume
         hostname: fb-sw-volume
         command: volume -mserver=sw-mt:9333 -dir=/data
@@ -67,7 +78,6 @@ services:
 
     sw-fl:
         image: chrislusf/seaweedfs:latest
-        pull_policy: always
         container_name: fab__api__sw_filer
         hostname: fb-sw-filer
         command: filer -master=sw-mt:9333
@@ -76,7 +86,6 @@ services:
 
     sw-s3:
         image: chrislusf/seaweedfs:latest
-        pull_policy: always
         container_name: fab__api__sw_s3
         hostname: fb-sw-s3
         command: s3 -filer=sw-fl:8888
@@ -85,43 +94,69 @@ services:
             - AWS_SECRET_ACCESS_KEY=SECRET33
         expose:
             - "8333"
+        ports:
+            - "19389:8333"
         depends_on:
             - sw-fl
 
     nginx:
-        image: ghcr.io/farabank/nginx:main
-        pull_policy: always
+        image: ghcr.io/farabank/nginx-go:${FAB_TAG}
         container_name: fab__api__nginx
         restart: always
         ports:
-            - "19994:80"
+            - "19300:8000"
+            - "19301:8001"
+            - "19302:8002"
+            - "19310:8010"
+            - "19311:8011"
+            - "19312:8012"
+            - "19313:8013"
+            - "19314:8014"
         depends_on:
             - sw-s3
 
     pgdb:
-        image: ghcr.io/farabank/pgxdb:${FAB_TAG}
-        pull_policy: always
+        image: ghcr.io/farabank/pgxdb-go:${FAB_TAG}
         container_name: fab__api__pg_db
+        environment:
+            POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+        secrets:
+            - pg_password
+            - pg_fab_owner_password
+            - pg_fab_ddl_fw_password
+            - pg_fab_dml_api_password
+            - pg_kc_owner_password
         restart: always
+        ports:
+            - "19388:5432"
         healthcheck:
-            test: [ "CMD-SHELL", "pg_isready -U pg -d fb" ]
+            test: ["CMD-SHELL", "pg_isready -U pg -d fb"]
             interval: 5s
             timeout: 5s
             retries: 5
 
     pgui:
-        image: ghcr.io/farabank/pgxui:${FAB_TAG}
+        image: ghcr.io/farabank/pgxui-go:${FAB_TAG}
         container_name: fab__api__pg_ui
+        secrets:
+            - pgadmin_password
+            - pg_password
+            - pg_fab_owner_password
+            - pg_fab_ddl_fw_password
+            - pg_fab_dml_api_password
+            - pg_kc_owner_password
         restart: always
         ports:
-            - "19998:80"
+            - "19384:80"
         depends_on:
             pgdb:
                 condition: service_healthy
     kckc:
-        image: ghcr.io/farabank/kcxkc:${FAB_TAG}
-        pull_policy: always
+        image: ghcr.io/farabank/kcxkc-go:${FAB_TAG}
         container_name: fab__api__kc_eg
+        secrets:
+            - pg_kc_owner_password
+            - kc_admin_password
         restart: always
         ports:
             - "19999:8080"
@@ -129,50 +164,69 @@ services:
             pgdb:
                 condition: service_healthy
         healthcheck:
-            test:
-                [
+            test: [
                     "CMD-SHELL",
                     "exec 3<>/dev/tcp/127.0.0.1/8080;echo -e 'GET /health/ready HTTP/1.1\r
 
-                      host: http://localhost\r
+                    host: http://localhost\r
 
-                      Connection: close\r
+                    Connection: close\r
 
-                      \r
+                    \r
 
-                      ' >&3;if [ $? -eq 0 ]; then echo 'Healthcheck Successful';exit 0;else echo 'Healthcheck Failed';exit 1;fi;"
+                    ' >&3;if [ $? -eq 0 ]; then echo 'Healthcheck Successful';exit 0;else echo 'Healthcheck Failed';exit 1;fi;",
                 ]
             interval: 30s
             timeout: 10s
             retries: 5
             start_period: 60s
     oseg:
-        image: ghcr.io/farabank/osxeg:${FAB_TAG}
-        pull_policy: always
+        image: ghcr.io/farabank/osxeg-go:${FAB_TAG}
         container_name: fab__api__os_eg
+        secrets:
+            - opensearch_password
         restart: always
         ports:
-            - "19996:9200"
-            - "19995:9600"
+            - "19385:9200"
+            - "19386:9600"
         depends_on:
             pgdb:
                 condition: service_healthy
         healthcheck:
-            test: [ "CMD", "curl", "-k", "https://localhost:9200" ]
+            test: ["CMD", "curl", "-k", "https://localhost:9200"]
             interval: 30s
             timeout: 10s
             retries: 12
             start_period: 60s
     osui:
-        image: ghcr.io/farabank/osxui:${FAB_TAG}
-        pull_policy: always
+        image: ghcr.io/farabank/osxui-go:${FAB_TAG}
         container_name: fab__api__os_ui
+        secrets:
+            - opensearch_password
         restart: always
         ports:
-            - "19997:5601"
+            - "19387:5601"
         depends_on:
             oseg:
                 condition: service_healthy
 volumes:
     sw_vl:
         name: fab__api__sw_vl
+
+secrets:
+    pg_password:
+        file: ./.secrets/pg_password
+    pg_fab_owner_password:
+        file: ./.secrets/pg_fab_owner_password
+    pg_fab_ddl_fw_password:
+        file: ./.secrets/pg_fab_ddl_fw_password
+    pg_fab_dml_api_password:
+        file: ./.secrets/pg_fab_dml_api_password
+    pg_kc_owner_password:
+        file: ./.secrets/pg_kc_owner_password
+    pgadmin_password:
+        file: ./.secrets/pgadmin_password
+    kc_admin_password:
+        file: ./.secrets/kc_admin_password
+    opensearch_password:
+        file: ./.secrets/opensearch_password

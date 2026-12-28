@@ -1,24 +1,13 @@
-$ErrorActionPreference = "Stop"
+$fabTag = & (Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) "scripts") "tag.ps1") -Repo $PSScriptRoot
+$savedFabTag = $env:FAB_TAG
+$env:FAB_TAG = $fabTag
 
-$scripts = Join-Path (Split-Path -Parent $PSScriptRoot) "scripts"
-$catTag = & (Join-Path $scripts "tag.ps1") -Repo $PSScriptRoot
-$savedCatTag = $env:CAT_TAG
-$env:CAT_TAG = $catTag
-
-Write-Host $env:CAT_TAG
+$env:FAB_TAG
 
 try {
-	Push-Location $PSScriptRoot
-	try {
-		docker compose rm -sfv pgdb
-		if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-		docker compose up -d
-		if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-	}
-	finally {
-		Pop-Location
-	}
+	docker compose rm -sfv pgdb
+	docker compose up -d
 }
 finally {
-	$env:CAT_TAG = $savedCatTag
+	$env:FAB_TAG = $savedFabTag
 }

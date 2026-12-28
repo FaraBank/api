@@ -2,7 +2,7 @@
 using No1.FaraBank.Api.Modules.BankEnterprise;
 using Swashbuckle.AspNetCore.Filters;
 
-namespace No1.FaraBank.Api.Modules.FilePattern.Version1.Protected;
+namespace No1.FaraBank.Api.Modules.FilePattern;
 
 public class FilePatternPersistExample : IExamplesProvider<FilePatternProtectedParam>
 {

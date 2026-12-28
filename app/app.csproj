@@ -62,6 +62,9 @@
 		</ResolveConditionalDependency>
 	</ItemGroup>
 	<ItemGroup>
+		<EmbeddedResource Include="Migrations\*.sql" LogicalName="Migrations/%(Filename)%(Extension)" />
+	</ItemGroup>
+	<ItemGroup>
 		<InternalsVisibleTo Include="test" />
 	</ItemGroup>
 

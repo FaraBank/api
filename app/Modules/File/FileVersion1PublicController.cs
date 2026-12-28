@@ -5,14 +5,17 @@ using No1.FaraBank.Api.Security;
 using No1.FaraBank.Api.Services.Security.Expression;
 using No1.FaraBank.Api.Services.Security.Permission;
 using No1.FaraBank.Api.Services.Security.Scope;
+using Swashbuckle.AspNetCore.Annotations;
 
-namespace No1.FaraBank.Api.Modules.File.Version1.Public;
+namespace No1.FaraBank.Api.Modules.File;
 
 [Route($"{VersionedAudiencedEndpoint.Version1Public.Prefix}/Files")]
 [ApiController]
-public class FilePublicController(IFilePublicContract fileProvider) : ControllerBase
+[Tags("FileVersion1Public")]
+public class FileVersion1PublicController(IFilePublicContract fileProvider) : ControllerBase
 {
 	[HttpPost]
+	[SwaggerOperation(OperationId = "UploadFile")]
 	[Consumes("multipart/form-data")]
 	[AuthorizationPermission(Permissions.PublicFileUpload)]
 	[AuthorizationExpression("input.OwnerGlobalID == null")]
@@ -22,6 +25,7 @@ public class FilePublicController(IFilePublicContract fileProvider) : Controller
 
 	[AllowAnonymous]
 	[HttpGet("{globalId:guid}")]
+	[SwaggerOperation(OperationId = "StreamFile")]
 	public async Task<IActionResult?> Stream([FromRoute] Guid globalId) {
 		StreamFileOutput result = await fileProvider.Stream(globalId);
 		return File(result.FileStream, result.ContentType, null, result.LastModified, result.EntityTag, result.EnableRangeProcessing);

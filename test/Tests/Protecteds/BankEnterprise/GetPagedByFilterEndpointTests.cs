@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Hosting;
 using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Data.Shared;
 using No1.FaraBank.Api.Modules.BankEnterprise;
-using No1.FaraBank.Api.Modules.BankEnterprise.Version1.Protected;
 using No1.FaraBank.Api.Security;
 using System.Net;
 using test.Core;
@@ -12,7 +11,7 @@ namespace test.Tests.Protecteds.BankEnterprise;
 [Collection(nameof(IntegrationTestCollectionDefinition))]
 public class GetPagedByFilterEndpointTests(IntegrationTestFactory factory) : EndpointTestBase(factory), IAsyncLifetime
 {
-	private const string EndpointUrl = BankEnterpriseProtectedController.ControllerUrl;
+	private const string EndpointUrl = BankEnterpriseVersion1ProtectedController.ControllerUrl;
 
 	private const Permissions Permission = Permissions.ProtectedBankEnterpriseRead;
 

@@ -46,6 +46,9 @@ jobs:
             .github/scripts
           sparse-checkout-cone-mode: false
 
+      - name: Load versions
+        run: grep '_VER=' .farabank-workspace/+env >> $GITHUB_ENV
+
       - name: Resolve TAG
         run: bash .farabank-workspace/.github/scripts/tag.sh
 
@@ -125,6 +128,7 @@ jobs:
           build-args: |
             BUILD_MODE=CI
             BUILD_CONFIGURATION=Release
+            DN_VER=${{ env.DN_VER }}
 
           tags: |
             ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}-dev:${{ env.FAB_TAG }}

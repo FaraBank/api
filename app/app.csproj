@@ -50,7 +50,6 @@
 		<PackageReference Include="Swashbuckle.AspNetCore.Filters" />
 		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
 		<PackageReference Include="NodaTime" />
-		<PackageReference Include="KubernetesClient" />
 		<PackageReference Include="No1.Commons" />
 		<PackageReference Include="No1.asp.NET.Commons" />
 		<PackageReference Include="No1.EnvBasedEndpoints" />

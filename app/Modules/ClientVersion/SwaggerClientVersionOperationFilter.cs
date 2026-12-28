@@ -1,4 +1,5 @@
 ﻿using Microsoft.OpenApi;
+using No1.FaraBank.Api.Modules.Client;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Text.Json.Nodes;
 
@@ -10,7 +11,7 @@ public class SwaggerClientVersionOperationFilter : IOperationFilter
 		operation.Parameters ??= [];
 
 		operation.Parameters.Add(new OpenApiParameter {
-			Name = "X-fab-CLIENT",
+			Name = ClientVersionCheckFilter.ClientVersionHeaderKey,
 			In = ParameterLocation.Header,
 			Required = false,
 			Schema = new OpenApiSchema {

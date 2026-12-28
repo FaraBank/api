@@ -1,4 +1,4 @@
-name: Deploy Development & Production
+name: deploy
 
 on:
   push:

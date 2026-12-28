@@ -14,7 +14,7 @@ public partial class ClientVersionCheckFilter(
 	ClientConfig clientConfig
 ) : IAsyncActionFilter
 {
-	public const string ClientVersionHeaderKey = "X-fab-CLIENT";
+	public const string ClientVersionHeaderKey = "api-client";
 
 	private const int ClientInfoMaxLength = 128;
 

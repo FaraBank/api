@@ -20,6 +20,8 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 {
 	private const bool ReuseContainers = false;
 
+	private const string FallbackTag = "main";
+
 	private static readonly bool UseLocalDatabase = Environment.GetEnvironmentVariable("FAB_TC_LOCAL_IMAGES")?.ParseAs<bool>() ?? true;
 
 	private static readonly Func<ImageInspectResponse, bool> DatabasePullPolicy = UseLocalDatabase ? PullPolicy.Never : PullPolicy.Always;
@@ -28,7 +30,7 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 
 	private static readonly string FabTag = ReadDockerTag();
 
-	private readonly PostgreSqlContainer dbContainer = new PostgreSqlBuilder($"ghcr.io/farabank/pgxdb-go:{FabTag}")
+	private readonly PostgreSqlContainer dbContainer = new PostgreSqlBuilder(ResolveImage("ghcr.io/farabank/pgxdb-go", allowLocal: UseLocalDatabase, allowRemote: !UseLocalDatabase))
 		.WithReuse(ReuseContainers)
 		.WithDatabase("testdb")
 		.WithUsername("postgres")
@@ -47,7 +49,7 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		.Build();
 
 	[SuppressMessage("StyleCop.CSharp.ReadabilityRules", "SA1118:Parameter should not span multiple lines", Justification = "<>")]
-	private readonly IContainer kcContainer = new ContainerBuilder($"ghcr.io/farabank/kcxkc-go:{FabTag}")
+	private readonly IContainer kcContainer = new ContainerBuilder(ResolveImage("ghcr.io/farabank/kcxkc-go", allowLocal: true, allowRemote: true))
 		.WithReuse(ReuseContainers)
 		.WithNetwork(TestContainerNetwork)
 		.WithResourceMapping("password"u8.ToArray(), "/run/secrets/pg_kc_owner_password")
@@ -148,22 +150,40 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 	}
 
 	private static string GitCurrentBranch() {
+		return TryRun("git", out string branch, "branch", "--show-current") ? branch : string.Empty;
+	}
+
+	/// <summary>
+	/// Resolves the image for the current branch, or the `main` one when the branch has no image.
+	/// </summary>
+	private static string ResolveImage(string repository, bool allowLocal, bool allowRemote) {
+		string image = $"{repository}:{FabTag}";
+		if (FabTag == FallbackTag
+			|| (allowLocal && TryRun("docker", out _, "image", "inspect", image))
+			|| (allowRemote && TryRun("docker", out _, "manifest", "inspect", image))) {
+			return image;
+		}
+
+		string fallback = $"{repository}:{FallbackTag}";
+		Console.WriteLine($"Image `{image}` is not available, falling back to `{fallback}`.");
+		return fallback;
+	}
+
+	private static bool TryRun(string fileName, out string output, params string[] arguments) {
+		output = string.Empty;
 		try {
 			using var process = new Process();
-			process.StartInfo = new ProcessStartInfo {
-				FileName = "git",
+			process.StartInfo = new ProcessStartInfo(fileName, arguments) {
 				RedirectStandardOutput = true,
 				UseShellExecute = false,
 				CreateNoWindow = true,
 			};
-			process.StartInfo.ArgumentList.Add("branch");
-			process.StartInfo.ArgumentList.Add("--show-current");
 			process.Start();
-			string branch = process.StandardOutput.ReadToEnd().Trim();
+			output = process.StandardOutput.ReadToEnd().Trim();
 			process.WaitForExit();
-			return process.ExitCode == 0 ? branch : string.Empty;
+			return process.ExitCode == 0;
 		} catch (System.ComponentModel.Win32Exception) {
-			return string.Empty;
+			return false;
 		}
 	}
 

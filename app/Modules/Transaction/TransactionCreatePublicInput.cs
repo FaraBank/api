@@ -1,5 +1,7 @@
-﻿using No1.FaraBank.Api.Modules.TransactionReference;
+﻿using No1.FaraBank.Api.Data;
+using No1.FaraBank.Api.Modules.TransactionReference;
 using NodaTime;
+using System.ComponentModel.DataAnnotations;
 
 namespace No1.FaraBank.Api.Modules.Transaction;
 
@@ -8,7 +10,7 @@ public record TransactionCreatePublicInput(
 	decimal Amount,
 	Guid BackAccountGlobalId,
 	decimal? OriginalAmount,
-	string? OriginalCurrency,
+	[StringLength(FieldLengths.CurrencyKey)] string? OriginalCurrency,
 	Instant Initiated,
 	Instant? Completed,
 	TransactionSource Source,

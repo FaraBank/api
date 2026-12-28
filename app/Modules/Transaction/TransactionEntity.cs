@@ -1,5 +1,7 @@
 ﻿using NHibernate.Envers.Configuration.Attributes;
 using No1.FaraBank.Api.Contracts;
+using No1.FaraBank.Api.Data;
+using No1.FaraBank.Api.Data.Attributes;
 using No1.FaraBank.Api.Modules.BankAccount;
 using No1.FaraBank.Api.Modules.Currency;
 using No1.FaraBank.Api.Modules.File;
@@ -31,10 +33,13 @@ public class TransactionEntity : EntityBase, IOwnedEntity
 
 	public virtual Instant? Finished { get; init; }
 
+	[TextLength(Length = FieldLengths.TransactionStatus)]
 	public virtual TransactionStatus Status { get; init; }
 
+	[TextLength(Length = FieldLengths.TransactionSource)]
 	public virtual TransactionSource Source { get; init; }
 
+	[TextLength(Length = FieldLengths.TransactionComment)]
 	public virtual string? Comment { get; init; }
 
 	public virtual decimal? RemainedSigned { get; init; }

@@ -18,6 +18,6 @@ public static class ProgramMigrationExtensions
 		string connectionString = string.IsNullOrWhiteSpace(config.ConnectionString)
 			? NHibernateExtendedConfig.Get(app.Configuration).ConnectionString
 			: config.ConnectionString;
-		await new DatabaseMigrator(connectionString, config.Role, Log.Logger).MigrateAsync(Migration.LoadAll());
+		await new DatabaseMigrator(connectionString, config.Role, Log.Logger).MigrateAsync();
 	}
 }

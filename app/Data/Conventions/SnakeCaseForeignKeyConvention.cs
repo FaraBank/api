@@ -9,6 +9,8 @@ namespace No1.FaraBank.Api.Data.Conventions;
 public class SnakeCaseForeignKeyConvention : IReferenceConvention
 {
 	public void Apply(IManyToOneInstance instance) {
-		instance.Column(instance.Property.Name.SnakeCase() + "_id");
+		string column = instance.Property.Name.SnakeCase() + "_id";
+		instance.Column(column);
+		instance.ForeignKey($"fk__{TableNameConvention.TableName(instance.EntityType)}__{column}");
 	}
 }

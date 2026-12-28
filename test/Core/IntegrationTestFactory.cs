@@ -106,6 +106,10 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		return $"http://localhost:{kcContainer.GetMappedPublicPort(8080)}";
 	}
 
+	public string AdminConnectionString() {
+		return dbContainer.GetConnectionString();
+	}
+
 	protected override void ConfigureWebHost(IWebHostBuilder builder) {
 		ArgumentNullException.ThrowIfNull(builder);
 		builder.UseEnvironment("test");

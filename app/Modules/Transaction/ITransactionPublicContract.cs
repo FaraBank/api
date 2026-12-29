@@ -1,6 +1,8 @@
-﻿namespace No1.FaraBank.Api.Modules.Transaction;
+﻿using No1.FaraBank.Api.Autofac;
 
-public interface ITransactionPublicContract
+namespace No1.FaraBank.Api.Modules.Transaction;
+
+public interface ITransactionPublicContract : IContract
 {
-	Task<TransactionPublicPortable> CreateAsync(TransactionCreatePublicInput input);
+	Task<TransactionPublicPortable> CreateAsync(TransactionCreatePublicInput input, CancellationToken cancellationToken = default);
 }

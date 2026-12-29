@@ -13,4 +13,20 @@ public record TransactionPublicPortable(
 	Instant? Completed,
 	TransactionSource Source,
 	IEnumerable<TransactionReferenceCreatePublicInput> References
-);
+)
+{
+	public static TransactionPublicPortable Create(TransactionEntity transaction) {
+		ArgumentNullException.ThrowIfNull(transaction);
+		return new TransactionPublicPortable(
+			transaction.GlobalID,
+			transaction.AmountSigned,
+			transaction.BankAccount?.GlobalID ?? Guid.Empty,
+			transaction.OriginalAmount,
+			transaction.OriginalCurrency.Key,
+			transaction.Initialized,
+			transaction.Finished,
+			transaction.Source,
+			[.. transaction.References.Select(x => new TransactionReferenceCreatePublicInput(x.GlobalID, x.Label, x.Reference))]
+		);
+	}
+}

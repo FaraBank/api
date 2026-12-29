@@ -15,8 +15,9 @@ public class TransactionVersion1PublicController(ITransactionPublicContract tran
 	[SwaggerOperation(OperationId = "CreateTransaction")]
 	[AuthorizationPermission(Permissions.PublicTransactionCreate)]
 	public async Task<TransactionPublicPortable> Create(
-		[FromForm] TransactionCreatePublicInput input
+		[FromForm] TransactionCreatePublicInput input,
+		CancellationToken cancellationToken = default
 	) {
-		return await transactionProvider.CreateAsync(input);
+		return await transactionProvider.CreateAsync(input, cancellationToken);
 	}
 }

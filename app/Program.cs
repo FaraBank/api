@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.Json;
 using No1.asp.NET.Commons.Extensions;
 using No1.EnvBasedEndpoints;
 using No1.FaraBank.Api.Config;
+using No1.FaraBank.Api.Data;
 using No1.FaraBank.Api.Data.Query;
 using No1.FaraBank.Api.Exceptions.Core;
 using No1.FaraBank.Api.Extensions;
@@ -129,6 +130,7 @@ public class Program
 
 	private static void ConfigJsonOptions(JsonSerializerOptions jsonSerializerOptions, DevelopmentConfig developmentConfig) {
 		jsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+		jsonSerializerOptions.Converters.Add(new InstantJsonConverter());
 		jsonSerializerOptions.WriteIndented = developmentConfig.WriteIndented;
 	}
 }

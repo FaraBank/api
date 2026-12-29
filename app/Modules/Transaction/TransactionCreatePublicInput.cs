@@ -14,5 +14,5 @@ public record TransactionCreatePublicInput(
 	Instant Initiated,
 	Instant? Completed,
 	TransactionSource Source,
-	IEnumerable<TransactionReferenceCreatePublicInput> References
+	IEnumerable<TransactionReferenceCreatePublicInput>? References
 );

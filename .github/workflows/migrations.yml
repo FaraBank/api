@@ -21,9 +21,21 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          changed="$(git diff --no-renames --name-status --diff-filter=a "$BASE_SHA...HEAD" -- 'app/Migrations/*.sql')"
+          changes() {
+            git diff --no-renames --diff-filter=a "$@" "$BASE_SHA...HEAD" -- 'app/Migrations/*.sql'
+          }
+
+          changed="$(changes --name-status)"
           if [ -n "$changed" ]; then
-            echo "::error::Existing migrations were changed or deleted. Add a new migration instead."
-            echo "$changed"
+            while IFS=$'\t' read -r status file; do
+              case "$status" in
+                D) action="deleted" ;;
+                *) action="changed" ;;
+              esac
+              echo "::error file=$file::Existing migration $file was $action. Add a new migration instead."
+            done <<< "$changed"
+
+            echo "Exact changes:"
+            changes --stat --patch
             exit 1
           fi

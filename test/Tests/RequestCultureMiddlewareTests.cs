@@ -56,4 +56,26 @@ public class RequestCultureMiddlewareTests
 		Assert.Equal("en-US", observed.Name);
 		Assert.Equal(before, CultureInfo.CurrentUICulture);
 	}
+
+	[Theory]
+	[InlineData("en", "en-US")]
+	[InlineData("fa", "fa-IR")]
+	[InlineData("FA-ir", "fa-IR")]
+	[InlineData("en-GB", "en-US")]
+	[InlineData("fr-FR", "en-US")]
+	[InlineData("*", "en-US")]
+	[InlineData("fr-FR,fa;q=0.5", "fa-IR")]
+	public async Task WhenAcceptLanguageIsNotExactlySupportedThenASupportedCultureIsUsed(string acceptLanguage, string expected) {
+		CultureInfo observed = CultureInfo.InvariantCulture;
+		RequestCultureMiddleware middleware = new(_ => {
+			observed = CultureInfo.CurrentUICulture;
+			return Task.CompletedTask;
+		});
+		DefaultHttpContext context = new();
+		context.Request.Headers.AcceptLanguage = acceptLanguage;
+
+		await middleware.InvokeAsync(context);
+
+		Assert.Equal(expected, observed.Name);
+	}
 }

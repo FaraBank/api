@@ -4,12 +4,13 @@ $apiRoot = $PSScriptRoot
 $parentRoot = Split-Path -Parent $apiRoot
 $svcRoot = Join-Path $parentRoot "svc-fab"
 $amnRoot = Join-Path $parentRoot "amn-fab"
+$pwaRoot = Join-Path $parentRoot "pwa-fab"
 
-# Each folder tags its images with its own branch. With different tags, svc-fab and amn-fab
-# would run an older API image instead of the one built here.
+# Each folder tags its images with its own branch. With different tags, svc-fab, amn-fab
+# and pwa-fab would run an older API image instead of the one built here.
 $tagScript = Join-Path $parentRoot "scripts/tag.ps1"
 $tags = [ordered]@{}
-foreach ($root in $apiRoot, $svcRoot, $amnRoot) {
+foreach ($root in $apiRoot, $svcRoot, $amnRoot, $pwaRoot) {
 	$tags[(Split-Path -Leaf $root)] = & $tagScript -Repo $root
 }
 if (@($tags.Values | Select-Object -Unique).Count -ne 1) {
@@ -41,6 +42,16 @@ finally {
 Push-Location $amnRoot
 try {
 	& (Join-Path $amnRoot "recompose.ps1")
+	if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+finally {
+	Pop-Location
+}
+
+# pwa-fab's stack runs the api-go image built above.
+Push-Location $pwaRoot
+try {
+	& (Join-Path $pwaRoot "recompose.ps1")
 	if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 finally {

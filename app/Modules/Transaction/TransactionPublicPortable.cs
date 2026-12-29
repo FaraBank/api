@@ -6,13 +6,13 @@ namespace No1.FaraBank.Api.Modules.Transaction;
 public record TransactionPublicPortable(
 	Guid GlobalId,
 	decimal Amount,
-	Guid BackAccountGlobalId,
+	Guid BankAccountGlobalId,
 	decimal? OriginalAmount,
 	string? OriginalCurrency,
 	Instant Initiated,
-	Instant? Completed,
+	Instant? Finished,
 	TransactionSource Source,
-	IEnumerable<TransactionReferenceCreatePublicInput> References
+	IEnumerable<TransactionReferencePublicPortable> References
 )
 {
 	public static TransactionPublicPortable Create(TransactionEntity transaction) {
@@ -23,10 +23,10 @@ public record TransactionPublicPortable(
 			transaction.BankAccount?.GlobalID ?? Guid.Empty,
 			transaction.OriginalAmount,
 			transaction.OriginalCurrency.Key,
-			transaction.Initialized,
+			transaction.Initiated,
 			transaction.Finished,
 			transaction.Source,
-			[.. transaction.References.Select(x => new TransactionReferenceCreatePublicInput(x.GlobalID, x.Label, x.Reference))]
+			[.. transaction.References.Select(TransactionReferencePublicPortable.Create)]
 		);
 	}
 }

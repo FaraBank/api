@@ -33,14 +33,14 @@ internal static class TransactionTestUtility
 		ArgumentNullException.ThrowIfNull(input);
 		Dictionary<string, string> fields = new() {
 			[nameof(input.Amount)] = input.Amount.ToString(CultureInfo.InvariantCulture),
-			[nameof(input.BackAccountGlobalId)] = input.BackAccountGlobalId.ToString(),
+			[nameof(input.BankAccountGlobalId)] = input.BankAccountGlobalId.ToString(),
 			[nameof(input.Initiated)] = InstantPattern.General.Format(input.Initiated),
 			[nameof(input.Source)] = input.Source.ToString(),
 		};
 		AddIfPresent(fields, nameof(input.GlobalId), input.GlobalId?.ToString());
 		AddIfPresent(fields, nameof(input.OriginalAmount), input.OriginalAmount?.ToString(CultureInfo.InvariantCulture));
 		AddIfPresent(fields, nameof(input.OriginalCurrency), input.OriginalCurrency);
-		AddIfPresent(fields, nameof(input.Completed), input.Completed is { } completed ? InstantPattern.General.Format(completed) : null);
+		AddIfPresent(fields, nameof(input.Finished), input.Finished is { } finished ? InstantPattern.General.Format(finished) : null);
 
 		foreach ((int index, TransactionReferenceCreatePublicInput reference) in (input.References ?? []).Index()) {
 			string prefix = $"{nameof(input.References)}[{index}]";

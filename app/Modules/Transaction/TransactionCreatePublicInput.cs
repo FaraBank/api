@@ -8,11 +8,11 @@ namespace No1.FaraBank.Api.Modules.Transaction;
 public record TransactionCreatePublicInput(
 	Guid? GlobalId,
 	decimal Amount,
-	Guid BackAccountGlobalId,
+	Guid BankAccountGlobalId,
 	decimal? OriginalAmount,
 	[StringLength(FieldLengths.CurrencyKey)] string? OriginalCurrency,
 	Instant Initiated,
-	Instant? Completed,
+	Instant? Finished,
 	TransactionSource Source,
 	IEnumerable<TransactionReferenceCreatePublicInput>? References
 );

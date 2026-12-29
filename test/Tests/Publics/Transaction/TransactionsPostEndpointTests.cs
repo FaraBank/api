@@ -164,13 +164,13 @@ public class TransactionsPostEndpointTests(IntegrationTestFactory factory) : End
 		TransactionPublicPortable result = Deserialize<TransactionPublicPortable>(response.StatusCode, body);
 		Assert.Equal(input.GlobalId, result.GlobalId);
 		Assert.Equal(input.Amount, result.Amount);
-		Assert.Equal(account.GlobalID, result.BackAccountGlobalId);
+		Assert.Equal(account.GlobalID, result.BankAccountGlobalId);
 		Assert.Equal(input.OriginalAmount, result.OriginalAmount);
 		Assert.Equal(input.OriginalCurrency, result.OriginalCurrency);
 		Assert.Equal(input.Initiated, result.Initiated);
-		Assert.Equal(input.Completed, result.Completed);
+		Assert.Equal(input.Finished, result.Finished);
 		Assert.Equal(input.Source, result.Source);
-		Assert.Equal(references.OrderBy(x => x.Label), result.References.OrderBy(x => x.Label));
+		Assert.Equal(references.OrderBy(x => x.Label).Select(x => (x.GlobalId, x.Label, x.Reference)), result.References.OrderBy(x => x.Label).Select(x => ((Guid?)x.GlobalId, x.Label, x.Reference)));
 
 		TransactionEntity persisted = await Session.Query<TransactionEntity>().Where(x => x.GlobalID == result.GlobalId).SingleAsync();
 		Assert.Equal(BankAccountTestUtility.OwnerGlobalId, persisted.OwnerGlobalID);
@@ -178,8 +178,8 @@ public class TransactionsPostEndpointTests(IntegrationTestFactory factory) : End
 		Assert.Equal(input.Amount, persisted.AmountSigned);
 		Assert.Equal(Math.Abs(input.Amount), persisted.AmountAbs);
 		Assert.Equal("USD", persisted.OriginalCurrency.Key);
-		Assert.Equal(input.Initiated, persisted.Initialized);
-		Assert.Equal(input.Completed, persisted.Finished);
+		Assert.Equal(input.Initiated, persisted.Initiated);
+		Assert.Equal(input.Finished, persisted.Finished);
 		Assert.Equal(input.Source, persisted.Source);
 		Assert.Equal(2, await Session.Query<TransactionReferenceEntity>().Where(x => x.Transaction.GlobalID == result.GlobalId).CountAsync());
 	}
@@ -272,6 +272,39 @@ public class TransactionsPostEndpointTests(IntegrationTestFactory factory) : End
 		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
 		Assert.Equal(typeof(ParameterException<TransactionCreatePublicInput>).FriendlyName(), result.Extensions["exceptionType"]?.ToString());
 		Assert.Equal(1, await Session.Query<TransactionEntity>().CountAsync());
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task WhenReferenceGlobalIdIsNotNewThenReturnBadRequest(bool sameRequest) {
+		// Arrange
+		BankAccountEntity account = await BankAccountTestUtility.EnsureAccountAsync(Session, BankAccountTestUtility.OwnerGlobalId, Iban);
+		HttpClient client = CreateClient();
+		await EnsureRoleHasPermission(client, "Customer", Permission);
+		TransactionReferenceCreatePublicInput reference = new(Guid.NewGuid(), "Tracking", "123456");
+		if (!sameRequest) {
+			using HttpRequestMessage firstRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
+			await AuthenticateAsync(firstRequest);
+			firstRequest.Content = TransactionTestUtility.Form(TransactionTestUtility.Input(account.GlobalID, references: reference));
+			HttpResponseMessage firstResponse = await client.SendAsync(firstRequest);
+			VerifyResponseStatusWithin(firstResponse, await firstResponse.Content.ReadAsStringAsync(), HttpStatusCode.OK);
+		}
+
+		TransactionReferenceCreatePublicInput[] references = sameRequest ? [reference, reference] : [reference];
+		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
+		await AuthenticateAsync(request);
+		request.Content = TransactionTestUtility.Form(TransactionTestUtility.Input(account.GlobalID, references: references));
+
+		// Act
+		HttpResponseMessage response = await client.SendAsync(request);
+		string body = await response.Content.ReadAsStringAsync();
+
+		// Assert
+		VerifyResponseStatusWithin(response, body, HttpStatusCode.BadRequest);
+		ProblemDetails result = Deserialize<ProblemDetails>(response.StatusCode, body);
+		Assert.Equal(typeof(ParameterException<TransactionCreatePublicInput>).FriendlyName(), result.Extensions["exceptionType"]?.ToString());
+		Assert.Equal(sameRequest ? 0 : 1, await Session.Query<TransactionEntity>().CountAsync());
 	}
 
 	private HttpClient CreateClient() {

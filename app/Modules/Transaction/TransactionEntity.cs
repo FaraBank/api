@@ -29,7 +29,7 @@ public class TransactionEntity : EntityBase, IOwnedEntity
 	[Audited(TargetAuditMode = RelationTargetAuditMode.NotAudited)]
 	public virtual BankAccountEntity? BankAccount { get; init; }
 
-	public virtual Instant Initialized { get; init; }
+	public virtual Instant Initiated { get; init; }
 
 	public virtual Instant? Finished { get; init; }
 

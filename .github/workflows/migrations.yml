@@ -1,0 +1,29 @@
+name: migrations
+
+# DbUp runs each migration once, by name. Editing an applied one has no effect
+# on existing databases, so a pull request may only add new files.
+on:
+  pull_request:
+
+jobs:
+  unchanged:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check that existing migrations did not change
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed="$(git diff --no-renames --name-status --diff-filter=a "$BASE_SHA...HEAD" -- 'app/Migrations/*.sql')"
+          if [ -n "$changed" ]; then
+            echo "::error::Existing migrations were changed or deleted. Add a new migration instead."
+            echo "$changed"
+            exit 1
+          fi

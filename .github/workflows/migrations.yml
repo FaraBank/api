@@ -6,7 +6,8 @@ on:
   pull_request:
 
 jobs:
-  unchanged:
+  verify-current-migrations-untouched:
+    name: verify current migrations untouched
     runs-on: ubuntu-latest
     permissions:
       contents: read

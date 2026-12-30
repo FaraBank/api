@@ -9,7 +9,8 @@ public record AuthConfig(
 	string PrivateRealmUrl,
 	string HealthUrl,
 	bool RequiresSecureMetadata,
-	IEnumerable<string> Audiences
+	IEnumerable<string> Audiences,
+	IEnumerable<string> Clients
 ) : IConfig
 {
 	public static AuthConfig Get(IConfiguration configuration) {

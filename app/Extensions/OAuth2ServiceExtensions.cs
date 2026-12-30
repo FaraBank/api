@@ -15,14 +15,13 @@ namespace No1.FaraBank.Api.Extensions;
 public static class OAuth2ServiceExtensions
 {
 	[SuppressMessage("Major Code Smell", "S2629:Logging templates should be constant", Justification = "<>")]
-	public static IServiceCollection ConfigAuthentication(this IServiceCollection services, AuthConfig authConfig, SwaggerConfig swaggerConfig) {
+	public static IServiceCollection ConfigAuthentication(this IServiceCollection services, AuthConfig authConfig) {
 		services.AddAuthentication(options => {
 			options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
 			options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
 		})
 			.AddJwtBearer(options => {
 				options.Authority = authConfig.PrivateRealmUrl;
-				options.Audience = swaggerConfig.ClientID;
 				options.RequireHttpsMetadata = authConfig.RequiresSecureMetadata;
 				options.MetadataAddress = $"{authConfig.PrivateRealmUrl}/.well-known/openid-configuration";
 				options.TokenValidationParameters = new TokenValidationParameters {
@@ -45,33 +44,19 @@ public static class OAuth2ServiceExtensions
 					OnTokenValidated = context => {
 						if (context.Principal?.Identity is ClaimsIdentity claimsIdentity) {
 							JsonWebToken token = context.SecurityToken as JsonWebToken ?? throw new NullExpressionException($"context.SecurityToken is not JsonWebToken, is {context.SecurityToken?.GetType()?.Name ?? "NULL"}");
+							if (!authConfig.Clients.Contains(token.Azp, StringComparer.Ordinal)) {
+								Log.Logger.Warning("Token rejected. Client {Client} is not in the valid clients.", token.Azp);
+								context.Fail($"Client `{token.Azp}` is not a valid client.");
+								return Task.CompletedTask;
+							}
+
 							ExtractRealmRoles(token, claimsIdentity);
-							ExtractResourceRoles(token, claimsIdentity, swaggerConfig.ClientID);
+							ExtractResourceRoles(token, claimsIdentity, authConfig.Clients);
 						}
 
 						return Task.CompletedTask;
 					},
 				};
-			})
-			.AddOpenIdConnect("KeycloakOIDC", options => {
-				options.Authority = authConfig.PrivateRealmUrl;
-				options.ClientId = swaggerConfig.ClientID;
-				options.ClientSecret = authConfig.ClientSecret;
-				options.MetadataAddress = $"{authConfig.PrivateRealmUrl}/.well-known/openid-configuration";
-				options.RequireHttpsMetadata = authConfig.RequiresSecureMetadata;
-				options.ResponseType = "code";
-				options.SaveTokens = true;
-				options.Scope.Clear();
-				options.Scope.Add("openid");
-				options.Scope.Add("profile");
-				options.Scope.Add("email");
-				options.Scope.Add("roles");
-				options.TokenValidationParameters = new TokenValidationParameters {
-					NameClaimType = "name",
-					RoleClaimType = "role",
-				};
-				options.CallbackPath = "/signin-oidc";
-				options.SignedOutCallbackPath = "/signout-callback-oidc";
 			});
 
 		services.AddAuthorizationBuilder().SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
@@ -101,18 +86,18 @@ public static class OAuth2ServiceExtensions
 		}
 	}
 
-	private static void ExtractResourceRoles(JsonWebToken token, ClaimsIdentity claimsIdentity, string clientId) {
+	private static void ExtractResourceRoles(JsonWebToken token, ClaimsIdentity claimsIdentity, IEnumerable<string> clients) {
 		Claim? resourceAccessClaim = token.Claims.FirstOrDefault(c => c.Type == "resource_access");
 		if (resourceAccessClaim != null) {
 			JsonObject resourceAccess = JsonNode.Parse(resourceAccessClaim.Value)?.AsObject() ?? throw new InvalidOperationException("resource_access claim is not a JSON object.");
-			List<string>? clientRoles = resourceAccess[clientId]?["roles"]?.Deserialize<List<string>>();
+			IEnumerable<string> clientRoles = clients
+				.SelectMany(client => resourceAccess[client]?["roles"]?.Deserialize<List<string>>() ?? [])
+				.Distinct();
 
-			if (clientRoles != null) {
-				foreach (string role in clientRoles) {
-					// Add as both authority and role
-					claimsIdentity.AddClaim(new Claim("authority", role));
-					claimsIdentity.AddClaim(new Claim(ClaimTypes.Role, role));
-				}
+			foreach (string role in clientRoles) {
+				// Add as both authority and role
+				claimsIdentity.AddClaim(new Claim("authority", role));
+				claimsIdentity.AddClaim(new Claim(ClaimTypes.Role, role));
 			}
 		}
 	}

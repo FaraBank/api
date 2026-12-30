@@ -90,7 +90,7 @@ public class Program
 		builder.EnableSwagger(authConfig);
 
 		builder.Services.AddCors(options => options.AddDefaultPolicy(CorsConfig.Get(builder.Configuration).Config));
-		builder.Services.ConfigAuthentication(authConfig, swaggerConfig);
+		builder.Services.ConfigAuthentication(authConfig);
 		builder.Services.AddNHibernate(builder.Configuration);
 
 		// Allow services to access the current HttpContext and User

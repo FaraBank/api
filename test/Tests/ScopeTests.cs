@@ -42,7 +42,7 @@ public class ScopeTests
 	public async Task WhenScopeAppliedOnParameterThenParameterWillBeChanged() {
 		// Arrange
 		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.ScopedCreate)}?ownerId={Guid.Empty}&title=the");
-		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, EndpointTestBase.CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
@@ -62,7 +62,7 @@ public class ScopeTests
 		request.Content = JsonContent.Create(sampleModel);
 
 		// login with customer that enables GlobalID change.
-		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, EndpointTestBase.CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		JsonSerializerOptions jsonOptions = factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions;
 
@@ -89,7 +89,7 @@ public class ScopeTests
 		request.Content = JsonContent.Create(sampleModel);
 
 		// login with manager that disables GlobalID change.
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, EndpointTestBase.AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		JsonSerializerOptions jsonOptions = factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions;
 

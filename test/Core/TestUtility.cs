@@ -2,6 +2,7 @@
 using NHibernate.Cfg;
 using NHibernate.Connection;
 using NHibernate.Tool.hbm2ddl;
+using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Extensions;
 using No1.FaraBank.Api.Modules.BankAccount;
 using No1.FaraBank.Api.Modules.BankEnterprise;
@@ -24,7 +25,7 @@ namespace test.Core;
 
 internal static class TestUtility
 {
-	private const string DdlUserName = "fb_ddl_fw";
+	private const string DdlUserName = "fab_ddl_fw";
 
 	private const ResetSterategies ResetSterategy = ResetSterategies.Recreate;
 
@@ -32,6 +33,11 @@ internal static class TestUtility
 	{
 		Delete,
 		Recreate,
+	}
+
+	// Builds the schema before the web host starts, since app startup already queries mapped tables.
+	public static void CreateSchema(string connectionString) {
+		RecreateSchema(NHibernateServiceExtensions.NHibernateConfiguration(new NHibernateExtendedConfig(connectionString, string.Empty, false, false, false, false)));
 	}
 
 	public static HttpRequestMessage WithTestName(this HttpRequestMessage request, [CallerMemberName] string testName = "") {
@@ -82,7 +88,10 @@ internal static class TestUtility
 	}
 
 	private static void RecreateSchema() {
-		Configuration configuration = NHibernateServiceExtensions.BuiltConfiguration ?? throw new InvalidOperationException("NHibernate configuration is not initialized.");
+		RecreateSchema(NHibernateServiceExtensions.BuiltConfiguration ?? throw new InvalidOperationException("NHibernate configuration is not initialized."));
+	}
+
+	private static void RecreateSchema(Configuration configuration) {
 		Dictionary<string, string> properties = new(configuration.Properties);
 		if (!properties.TryGetValue(NHibernate.Cfg.Environment.ConnectionString, out string? connectionString) || string.IsNullOrWhiteSpace(connectionString)) {
 			throw new InvalidOperationException("NHibernate configuration has no connection string.");
@@ -105,8 +114,8 @@ internal static class TestUtility
 			throw new AggregateException("NHibernate schema update failed.", update.Exceptions);
 		}
 
-		Execute(connection, "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO fb_dml");
-		Execute(connection, "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO fb_dml");
+		Execute(connection, "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO fab_dml");
+		Execute(connection, "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO fab_dml");
 	}
 
 	private static void EnsureMappedTablesDropped(DbConnection connection, Configuration configuration) {

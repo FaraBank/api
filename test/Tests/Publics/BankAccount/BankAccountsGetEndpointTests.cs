@@ -41,9 +41,9 @@ public class BankAccountsGetEndpointTests(IntegrationTestFactory factory) : Endp
 		// Arrange
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, $"{EndpointUrl}/{Guid.Empty}").WithTestName();
-		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		await EnsureRoleHasNotPermission(client, "Customer", Permission);
+		await EnsureRoleHasNotPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -59,9 +59,9 @@ public class BankAccountsGetEndpointTests(IntegrationTestFactory factory) : Endp
 		BankAccountEntity account = await BankAccountTestUtility.EnsureAccountAsync(Session, Guid.NewGuid(), "IR123456789012345678901234");
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, $"{EndpointUrl}/{account.GlobalID}").WithTestName();
-		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -78,9 +78,9 @@ public class BankAccountsGetEndpointTests(IntegrationTestFactory factory) : Endp
 		BankAccountEntity account = await BankAccountTestUtility.EnsureAccountAsync(Session, BankAccountTestUtility.OwnerGlobalId, "IR123456789012345678901235");
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, $"{EndpointUrl}/{account.GlobalID}").WithTestName();
-		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -98,9 +98,9 @@ public class BankAccountsGetEndpointTests(IntegrationTestFactory factory) : Endp
 		BankAccountEntity account = await BankAccountTestUtility.EnsureAccountAsync(Session, BankAccountTestUtility.OwnerGlobalId, "IR123456789012345678901236");
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, $"{EndpointUrl}/{account.GlobalID}").WithTestName();
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);

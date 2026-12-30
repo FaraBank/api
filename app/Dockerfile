@@ -1,10 +1,12 @@
 # syntax=docker/dockerfile:1.7
 
+ARG DN_VER
+
 # ==========================================================
 # Runtime image
 # ==========================================================
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:${DN_VER} AS base
 
 USER root
 WORKDIR /app
@@ -24,10 +26,17 @@ RUN chmod 644 /usr/local/share/ca-certificates/root-ca.crt \
 USER app
 
 # ==========================================================
+# Local NuGet packages: empty unless overridden with
+# `--build-context n2x=<directory>`
+# ==========================================================
+
+FROM scratch AS n2x
+
+# ==========================================================
 # Build image
 # ==========================================================
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:${DN_VER} AS build
 
 ARG BUILD_MODE=CI
 ARG BUILD_CONFIGURATION=Release
@@ -43,7 +52,7 @@ COPY app/app.csproj app/
 
 # Restore dependencies (cached)
 RUN --mount=type=cache,target=/root/.nuget/packages \
-    --mount=type=bind,source=.nuget,target=/nuget \
+    --mount=type=bind,from=n2x,target=/nuget \
     if [ "$BUILD_MODE" = "local" ]; then \
         dotnet nuget add source /nuget --name LocalSource && \
         dotnet restore app/app.csproj && \

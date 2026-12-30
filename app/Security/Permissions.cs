@@ -42,4 +42,12 @@ public enum Permissions
 	PublicBankEnterpriseRead,
 
 	PublicCurrenciesRead,
+
+	PublicTransactionCreate,
+
+	PublicTransactionFilter,
+
+	PublicTransactionUpdate,
+
+	PublicTransactionDelete,
 }

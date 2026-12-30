@@ -44,9 +44,9 @@ public class DeleteByGlobalIdEndpointTests(IntegrationTestFactory factory) : End
 	public async Task WhenAuthenticatedButWithoutProperPermissionThenReturnForbidden() {
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/" + Guid.NewGuid()).WithTestName();
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		await EnsureRoleHasNotPermission(client, "Manager", Permission);
+		await EnsureRoleHasNotPermission(client, "ADMIN", Permission);
 
 		HttpResponseMessage response = await client.SendAsync(request);
 		string body = await response.Content.ReadAsStringAsync();
@@ -60,9 +60,9 @@ public class DeleteByGlobalIdEndpointTests(IntegrationTestFactory factory) : End
 		// Assert
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/" + Guid.NewGuid()).WithTestName();
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -79,9 +79,9 @@ public class DeleteByGlobalIdEndpointTests(IntegrationTestFactory factory) : End
 		FilePatternEntity entity2 = await FilePatternTestUtility.EnsureFilePatternAsync(Session, propertyName: "Logo2");
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/" + entity1.GlobalID).WithTestName();
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -102,9 +102,9 @@ public class DeleteByGlobalIdEndpointTests(IntegrationTestFactory factory) : End
 		FileEntity file = await FileTestUtility.EnsureFileAsync(Session);
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Delete, EndpointUrl + "/" + file.Pattern.GlobalID).WithTestName();
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);

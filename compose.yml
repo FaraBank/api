@@ -1,0 +1,230 @@
+services:
+    apidev:
+        image: ghcr.io/farabank/api-local:${FAB_TAG}
+        build:
+            context: .
+            dockerfile: app/Dockerfile
+            additional_contexts:
+                n2x: ${NUGET_HOME:-${HOME:-${USERPROFILE}}/.n2x}
+            args:
+                BUILD_MODE: local
+                DN_VER: ${DN_VER}
+        container_name: fab__api__api
+        secrets:
+            - pg_fab_dml_api_password
+            - pg_fab_ddl_fw_password
+        entrypoint:
+            - /bin/sh
+            - -ec
+            - |
+                db_pwd=$$(tr -d '\r\n' < /run/secrets/pg_fab_dml_api_password)
+                export NHibernateExtendedConfig__ConnectionString="Server=pgdb;Port=5432;Database=fab;uid=fab_dml_api;pwd=$$db_pwd"
+                ddl_pwd=$$(tr -d '\r\n' < /run/secrets/pg_fab_ddl_fw_password)
+                export MigrationConfig__ConnectionString="Server=pgdb;Port=5432;Database=fab;uid=fab_ddl_fw;pwd=$$ddl_pwd"
+                exec dotnet No1.FaraBank.Api.dll
+        restart: always
+        ports:
+            - "19390:8080"
+        depends_on:
+            pgdb:
+                condition: service_healthy
+            oseg:
+                condition: service_healthy
+            kckc:
+                condition: service_healthy
+        environment:
+            - ASPNETCORE_ENVIRONMENT=DockerDevelopment
+            - MigrationConfig__Enabled=true
+            - CorsConfig__Origins__0=http://localhost:5173
+            - CorsConfig__Methods__0=*
+            - CorsConfig__Headers__0=*
+            - AuthConfig__PublicRealmUrl=http://localhost:19383/realms/fb
+            - AuthConfig__PrivateRealmUrl=http://kckc:8080/realms/fb
+            - AuthConfig__HealthUrl=http://kckc:8080/health/ready
+            - OpenSearchConfig__HealthUrl=https://oseg:9200/_cluster/health
+            - Serilog__WriteTo__1__Name=OpenSearch
+            - Serilog__WriteTo__1__Args__nodeUris=https://oseg:9200
+            - Serilog__WriteTo__1__Args__indexFormat=fb-api-logs-{0:yyyy.MM.dd}
+            - Serilog__WriteTo__1__Args__emitEventFailure=WriteToSelfLog
+            - Serilog__WriteTo__1__Args__autoRegisterTemplate=true
+            - Serilog__WriteTo__1__Args__connection=No1.OpenSearchCommons.OpenSearchClientCertificateHttpConnection, No1.OpenSearchCommons
+            - StorageConfig__ServiceUrl=http://fb-sw-s3:8333
+            - StorageConfig__PublicUrl=http://localhost:19994
+            - StorageConfig__DownloadUrlTimeout=00:05:00
+            - StorageConfig__AccessKey=FILE_S3_KEY
+            - StorageConfig__SecretKey=SECRET33
+        volumes:
+            - ./assets/tls/root-ca.pem:/usr/share/opensearch/config/root-ca.pem
+            - ./assets/tls/client.pem:/usr/share/opensearch/config/client.pem
+            - ./assets/tls/client-key.pem:/usr/share/opensearch/config/client-key.pem
+
+    sw-mt:
+        image: chrislusf/seaweedfs:latest
+        container_name: fab__api__sw_master
+        hostname: fb-sw-master
+        command: master
+
+    sw-vl:
+        image: chrislusf/seaweedfs:latest
+        container_name: fab__api__sw_volume
+        hostname: fb-sw-volume
+        command: volume -mserver=sw-mt:9333 -dir=/data
+        depends_on:
+            - sw-mt
+        volumes:
+            - sw_vl:/data
+
+    sw-fl:
+        image: chrislusf/seaweedfs:latest
+        container_name: fab__api__sw_filer
+        hostname: fb-sw-filer
+        command: filer -master=sw-mt:9333
+        depends_on:
+            - sw-mt
+
+    sw-s3:
+        image: chrislusf/seaweedfs:latest
+        container_name: fab__api__sw_s3
+        hostname: fb-sw-s3
+        command: s3 -filer=sw-fl:8888
+        environment:
+            - AWS_ACCESS_KEY_ID=FILE_S3_KEY
+            - AWS_SECRET_ACCESS_KEY=SECRET33
+        expose:
+            - "8333"
+        ports:
+            - "19389:8333"
+        depends_on:
+            - sw-fl
+
+    nginx:
+        image: ghcr.io/farabank/nginx-go:${FAB_TAG}
+        container_name: fab__api__nginx
+        restart: always
+        ports:
+            - "19300:8000"
+            - "19301:8001"
+            - "19302:8002"
+            - "19310:8010"
+            - "19311:8011"
+            - "19312:8012"
+            - "19313:8013"
+            - "19314:8014"
+        depends_on:
+            - sw-s3
+
+    pgdb:
+        image: ghcr.io/farabank/pgxdb-go:${FAB_TAG}
+        container_name: fab__api__pg_db
+        environment:
+            POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+        secrets:
+            - pg_password
+            - pg_fab_owner_password
+            - pg_fab_ddl_fw_password
+            - pg_fab_dml_api_password
+            - pg_kc_owner_password
+        restart: always
+        ports:
+            - "19388:5432"
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U pg -d fb"]
+            interval: 5s
+            timeout: 5s
+            retries: 5
+
+    pgui:
+        image: ghcr.io/farabank/pgxui-go:${FAB_TAG}
+        container_name: fab__api__pg_ui
+        secrets:
+            - pgadmin_password
+            - pg_password
+            - pg_fab_owner_password
+            - pg_fab_ddl_fw_password
+            - pg_fab_dml_api_password
+            - pg_kc_owner_password
+        restart: always
+        ports:
+            - "19384:80"
+        depends_on:
+            pgdb:
+                condition: service_healthy
+    kckc:
+        image: ghcr.io/farabank/kcxkc-go:${FAB_TAG}
+        container_name: fab__api__kc_eg
+        secrets:
+            - pg_kc_owner_password
+            - kc_admin_password
+        restart: always
+        ports:
+            - "19383:8080"
+        depends_on:
+            pgdb:
+                condition: service_healthy
+        healthcheck:
+            test: [
+                    "CMD-SHELL",
+                    "exec 3<>/dev/tcp/127.0.0.1/8080;echo -e 'GET /health/ready HTTP/1.1\r
+
+                    host: http://localhost\r
+
+                    Connection: close\r
+
+                    \r
+
+                    ' >&3;if [ $? -eq 0 ]; then echo 'Healthcheck Successful';exit 0;else echo 'Healthcheck Failed';exit 1;fi;",
+                ]
+            interval: 30s
+            timeout: 10s
+            retries: 5
+            start_period: 60s
+    oseg:
+        image: ghcr.io/farabank/osxeg-go:${FAB_TAG}
+        container_name: fab__api__os_eg
+        secrets:
+            - opensearch_password
+        restart: always
+        ports:
+            - "19385:9200"
+            - "19386:9600"
+        depends_on:
+            pgdb:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD", "curl", "-k", "https://localhost:9200"]
+            interval: 30s
+            timeout: 10s
+            retries: 12
+            start_period: 60s
+    osui:
+        image: ghcr.io/farabank/osxui-go:${FAB_TAG}
+        container_name: fab__api__os_ui
+        secrets:
+            - opensearch_password
+        restart: always
+        ports:
+            - "19387:5601"
+        depends_on:
+            oseg:
+                condition: service_healthy
+volumes:
+    sw_vl:
+        name: fab__api__sw_vl
+
+secrets:
+    pg_password:
+        file: ./.secrets/pg_password
+    pg_fab_owner_password:
+        file: ./.secrets/pg_fab_owner_password
+    pg_fab_ddl_fw_password:
+        file: ./.secrets/pg_fab_ddl_fw_password
+    pg_fab_dml_api_password:
+        file: ./.secrets/pg_fab_dml_api_password
+    pg_kc_owner_password:
+        file: ./.secrets/pg_kc_owner_password
+    pgadmin_password:
+        file: ./.secrets/pgadmin_password
+    kc_admin_password:
+        file: ./.secrets/kc_admin_password
+    opensearch_password:
+        file: ./.secrets/opensearch_password

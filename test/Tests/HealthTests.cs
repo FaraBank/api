@@ -29,7 +29,7 @@ public class HealthTests(IntegrationTestFactory factory)
 		// Arrange
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new(HttpMethod.Get, HealthUrl);
-		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, EndpointTestBase.CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
@@ -44,7 +44,7 @@ public class HealthTests(IntegrationTestFactory factory)
 		// Arrange
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
 		using HttpRequestMessage request = new(HttpMethod.Get, HealthUrl);
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, EndpointTestBase.AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act

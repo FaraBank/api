@@ -16,7 +16,7 @@ public class BankAccountCoreService(Nession session, IClockContract clock, ICurr
 
 	async Task<BankAccountEntity> IBankAccountCoreContract.PersistAsync(BankAccountCoreInput input, CancellationToken cancellationToken) {
 		ArgumentNullException.ThrowIfNull(input);
-		var bankEnterprise = session.Query<BankEnterpriseEntity>().Where(x => x.GlobalID == input.BankEnterpriseGlobalID).FirstOrDefaultAsync(cancellationToken);
+		BankEnterpriseEntity? bankEnterprise = await session.Query<BankEnterpriseEntity>().Where(x => x.GlobalID == input.BankEnterpriseGlobalID).FirstOrDefaultAsync(cancellationToken);
 
 		BankAccountEntity? bankAccountByGlobalId;
 		if (input.GlobalID.HasValue) {
@@ -50,7 +50,7 @@ public class BankAccountCoreService(Nession session, IClockContract clock, ICurr
 		bankAccount.HelperName = input.HelperName;
 		bankAccount.HolderName = input.HolderName;
 		bankAccount.Comment = input.Comment;
-		bankAccount.BankEnterprise = await bankEnterprise ?? throw new StaticEntityNotFoundException<BankEnterpriseEntity>(input.BankEnterpriseGlobalID);
+		bankAccount.BankEnterprise = bankEnterprise ?? throw new StaticEntityNotFoundException<BankEnterpriseEntity>(input.BankEnterpriseGlobalID);
 		await session.SaveOrUpdateAsync(bankAccount, cancellationToken);
 		return bankAccount;
 	}

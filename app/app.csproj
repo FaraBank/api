@@ -23,13 +23,13 @@
 		<PackageReference Include="AspNetCore.HealthChecks.Uris" />
 		<PackageReference Include="Autofac.Extensions.DependencyInjection" />
 		<PackageReference Include="AWSSDK.S3" />
+		<PackageReference Include="dbup-postgresql" />
 		<PackageReference Include="DynamicExpresso.Core" />
 		<PackageReference Include="FluentNHibernate" />
 		<PackageReference Include="Humanizer" />
 		<PackageReference Include="IdentityModel" />
 		<PackageReference Include="JetBrains.Annotations" />
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
-		<PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" />
 		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" />
 		<PackageReference Include="NHibernate" />
@@ -50,7 +50,6 @@
 		<PackageReference Include="Swashbuckle.AspNetCore.Filters" />
 		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
 		<PackageReference Include="NodaTime" />
-		<PackageReference Include="KubernetesClient" />
 		<PackageReference Include="No1.Commons" />
 		<PackageReference Include="No1.asp.NET.Commons" />
 		<PackageReference Include="No1.EnvBasedEndpoints" />
@@ -61,6 +60,9 @@
 			<ProjectPath>..\..\..\libs\No1.SerilogTestSink\lib\lib.csproj</ProjectPath>
 			<ImportType>Auto</ImportType>
 		</ResolveConditionalDependency>
+	</ItemGroup>
+	<ItemGroup>
+		<EmbeddedResource Include="Migrations\*.sql" LogicalName="%(Filename)%(Extension)" />
 	</ItemGroup>
 	<ItemGroup>
 		<InternalsVisibleTo Include="test" />

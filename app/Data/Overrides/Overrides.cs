@@ -15,12 +15,14 @@ using No1.FaraBank.Api.Modules.FileVersionProperty;
 using No1.FaraBank.Api.Modules.LocalizedResource;
 using No1.FaraBank.Api.Modules.Platform;
 using No1.FaraBank.Api.Modules.Transaction;
+using No1.FaraBank.Api.Modules.TransactionReference;
 using No1.FaraBank.Api.Repos.Conventions;
 using No1.NHibernateNodaTime;
 
 namespace No1.FaraBank.Api.Data.Overrides;
 
 public class Overrides :
+	IAutoMappingOverride<TransactionReferenceEntity>,
 	IAutoMappingOverride<CurrencyEntity>,
 	IAutoMappingOverride<LocalizedResourceEntity>,
 	IAutoMappingOverride<TransactionEntity>,
@@ -94,6 +96,10 @@ public class Overrides :
 	}
 
 	void IAutoMappingOverride<LocalizedResourceEntity>.Override(AutoMapping<LocalizedResourceEntity> mapping) {
+		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
+	}
+
+	void IAutoMappingOverride<TransactionReferenceEntity>.Override(AutoMapping<TransactionReferenceEntity> mapping) {
 		NodaTimeUtility.OverrideEntity(mapping, NamingConventionsConvertor.SnakeCase);
 	}
 }

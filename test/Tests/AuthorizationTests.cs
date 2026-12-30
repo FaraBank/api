@@ -40,7 +40,7 @@ public class AuthorizationTests
 	public async Task WhenAuthenticatedButPermissionDoesNotExistsThenReturnForbiddenAndLogPermissionAbsence() {
 		// Arrange
 		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.NotExistedPermissionNeeded)}");
-		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, EndpointTestBase.CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
@@ -55,7 +55,7 @@ public class AuthorizationTests
 	public async Task WhenAuthenticatedButHasNotRequiredPermissionThenReturnForbidden() {
 		// Arrange
 		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.ProtectedPermissionNeeded)}");
-		string token = await KeyCloakUtility.Token(factory, "cm@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, EndpointTestBase.CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
@@ -70,7 +70,7 @@ public class AuthorizationTests
 	public async Task WhenAuthenticatedAndHasRequiredPermissionThenReturnSuccess() {
 		// Arrange
 		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.ProtectedPermissionNeeded)}");
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, EndpointTestBase.AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
@@ -84,7 +84,7 @@ public class AuthorizationTests
 	public async Task WhenAuthenticatedAndHasRequiredPermissionButAuthorizationExpressionFailsThenReturnForbidden() {
 		// Arrange
 		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.EvenIdNeeded)}?id=1");
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, EndpointTestBase.AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
@@ -98,7 +98,7 @@ public class AuthorizationTests
 	public async Task WhenAuthenticatedAndHasRequiredPermissionAndAlsoAuthorizationExpressionSucceedsThenReturnSuccess() {
 		// Arrange
 		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.EvenIdNeeded)}?id=2");
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, EndpointTestBase.AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
@@ -112,7 +112,7 @@ public class AuthorizationTests
 	public async Task WhenAuthorizationExpressionNotRecognizedThenLog() {
 		// Arrange
 		using HttpRequestMessage request = new(HttpMethod.Get, $"/LocalOnly/Test/{nameof(TestController.InvalidAuthzExpression)}?id=2");
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, EndpointTestBase.AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 
 		// Act
@@ -126,7 +126,7 @@ public class AuthorizationTests
 	[Fact]
 	public async Task WhenAuthorizationExpressionIsFromBodyThenProcessIt() {
 		// Arrange
-		string token = await KeyCloakUtility.Token(factory, "mg@fb.ir", "password");
+		string token = await KeyCloakUtility.Token(factory, EndpointTestBase.AdminUser, "password");
 		using HttpRequestMessage request = new(HttpMethod.Post, $"/LocalOnly/Test/{nameof(TestController.AuthzOnComplexParam)}");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = JsonContent.Create(new SampleModel(10, Guid.NewGuid(), "Text", LogLevel.Trace));

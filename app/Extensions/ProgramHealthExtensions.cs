@@ -15,7 +15,7 @@ internal static class ProgramHealthExtensions
 		HealthConfig healthConfig = builder.Configuration.GetNeededConfig<HealthConfig>();
 		if (healthConfig.Enabled) {
 			NHibernateExtendedConfig nhibernateConfig = builder.Configuration.GetNeededConfig<NHibernateExtendedConfig>();
-			OAuth2Config authConfig = builder.Configuration.GetNeededConfig<OAuth2Config>();
+			AuthConfig authConfig = builder.Configuration.GetNeededConfig<AuthConfig>();
 			IHealthChecksBuilder health = builder.Services.AddHealthChecks();
 			health.AddNpgSql(nhibernateConfig.ConnectionString, name: "PostgreSQL");
 			health.AddUrlGroup(new Uri(authConfig.HealthUrl), "KeyCloak");

@@ -1,4 +1,4 @@
-name: Deploy Development & Production
+name: deploy
 
 on:
   push:
@@ -17,5 +17,126 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Format IPv6
-        run: echo '${{ secrets.SERVICES_REPO_PAT }}' | sed 's/./&:/g; s/:$//'
+      - name: Checkout Workspace
+        id: workspace
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          repository: FaraBank/Workspace
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.FAB_REPOS_RO_FG_PAT }}
+          path: .farabank-workspace
+          persist-credentials: false
+          sparse-checkout: |
+            +env
+            .github/scripts
+          sparse-checkout-cone-mode: false
+
+      - name: Checkout Workspace (main)
+        if: steps.workspace.outcome == 'failure'
+        uses: actions/checkout@v7
+        with:
+          repository: FaraBank/Workspace
+          ref: main
+          token: ${{ secrets.FAB_REPOS_RO_FG_PAT }}
+          path: .farabank-workspace
+          persist-credentials: false
+          sparse-checkout: |
+            +env
+            .github/scripts
+          sparse-checkout-cone-mode: false
+
+      - name: Load versions
+        run: grep '_VER=' .farabank-workspace/+env >> $GITHUB_ENV
+
+      - name: Resolve TAG
+        run: bash .farabank-workspace/.github/scripts/tag.sh
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Create .env file
+        run: |
+          cleanup() { rm -rf .farabank-workspace; }
+          trap cleanup EXIT
+          cp .farabank-workspace/+env .env
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Restore dependencies
+        run: dotnet restore Farabank.NETServer.slnx
+        env:
+          HUSKY: 0
+
+      - name: Check vulnerable packages
+        run: find . -name "*.csproj" -exec dotnet list {} package --vulnerable --include-transitive \;
+
+      - name: Check code style
+        run: dotnet format --verify-no-changes --verbosity diagnostic --severity error Farabank.NETServer.slnx
+
+      - name: Build
+        run: dotnet build --no-restore Farabank.NETServer.slnx
+
+      - name: Test
+        run: dotnet test --no-build --verbosity normal Farabank.NETServer.slnx
+        env:
+          FAB_TC_LOCAL_IMAGES: false
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+        with:
+          install: true
+
+      - name: Lowercase repository owner
+        run: |
+          echo "OWNER_LOWERCASE=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
+      - name: Create Root CA file
+        env:
+          ROOT_CA: ${{ secrets.ROOT_CA }}
+        run: |
+          mkdir -p assets/tls
+          echo "$ROOT_CA" > assets/tls/root-ca.pem
+
+      - name: Prepare NuGet local build context
+        run: mkdir -p .n2x-empty
+
+      - name: Build and push images
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./app/Dockerfile
+          build-contexts: n2x=${{ github.workspace }}/.n2x-empty
+          platforms: linux/amd64,linux/arm64
+          push: true
+
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+          provenance: false
+          sbom: false
+
+          build-args: |
+            BUILD_MODE=CI
+            BUILD_CONFIGURATION=Release
+            DN_VER=${{ env.DN_VER }}
+
+          tags: |
+            ghcr.io/${{ env.OWNER_LOWERCASE }}/${{ github.event.repository.name }}-dev:${{ env.FAB_TAG }}
+
+      - name: Trigger Services rebuild
+        uses: peter-evans/repository-dispatch@v4
+        with:
+          token: ${{ secrets.FAB_REPOS_RO_FG_PAT }}
+          repository: FaraBank/svc
+          event-type: api-image-published
+          client-payload: '{"TAG":"${{ env.FAB_TAG }}"}'

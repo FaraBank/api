@@ -6,6 +6,7 @@ using NHibernate.Dialect;
 using NHibernate.Driver;
 using NHibernate.Envers.Configuration;
 using NHibernate.Envers.Configuration.Attributes;
+using NHibernate.Mapping;
 using NHibernate.Tool.hbm2ddl;
 using No1.FaraBank.Api.Config;
 using No1.FaraBank.Api.Data.Conventions;
@@ -18,6 +19,8 @@ namespace No1.FaraBank.Api.Extensions;
 /// </summary>
 public static class NHibernateServiceExtensions
 {
+	private const string AuditSchema = "audit";
+
 	internal static Configuration? BuiltConfiguration { get; private set; }
 
 	public static IServiceCollection AddNHibernate(this IServiceCollection services, IConfiguration configuration) {
@@ -52,8 +55,9 @@ public static class NHibernateServiceExtensions
 		app.UseMiddleware<NHibernateWorkUnitMiddleware>();
 	}
 
-	private static Configuration NHibernateConfiguration(NHibernateExtendedConfig databaseConfig) {
+	internal static Configuration NHibernateConfiguration(NHibernateExtendedConfig databaseConfig) {
 		Configuration nhCfg = new();
+		nhCfg.SetNamingStrategy(new SnakeCaseNamingStrategy());
 
 		// Base configuration
 		nhCfg.DataBaseIntegration(db => {
@@ -74,14 +78,25 @@ public static class NHibernateServiceExtensions
 		if (databaseConfig.EnableAudit) {
 			// Integrate Envers after mappings are available so audit mappings are generated
 			builtCfg.SetEnversProperty(ConfigurationKey.StoreDataAtDelete, true);
-			builtCfg.SetEnversProperty(ConfigurationKey.DefaultSchema, "audit");
+			builtCfg.SetEnversProperty(ConfigurationKey.DefaultSchema, AuditSchema);
 			builtCfg.SetEnversProperty(ConfigurationKey.AuditTableSuffix, "_revisions");
 			builtCfg.SetEnversProperty(ConfigurationKey.GlobalWithModifiedFlag, true);
 			builtCfg.SetEnversProperty(ConfigurationKey.ModifiedFlagSuffix, "_Modified");
 			builtCfg.IntegrateWithEnvers(new AttributeConfiguration());
+			NameAuditForeignKeys(builtCfg);
 		}
 
 		return builtCfg;
+	}
+
+	// Envers has no setting for these names. Foreign keys of entities are named by SnakeCaseForeignKeyConvention.
+	private static void NameAuditForeignKeys(Configuration configuration) {
+		configuration.BuildMappings();
+		foreach (Table table in configuration.ClassMappings.Select(mapping => mapping.Table).Where(table => table.Schema == AuditSchema)) {
+			foreach (ForeignKey foreignKey in table.ForeignKeyIterator) {
+				foreignKey.Name = $"fk__{table.Name}__{string.Join("__", foreignKey.Columns.Select(column => column.Name))}";
+			}
+		}
 	}
 
 	private static void AutoMapModel(MappingConfiguration m, string? mappingsExportFolder = null) {

@@ -6,7 +6,14 @@ namespace No1.FaraBank.Api.Middlewares;
 
 public class RequestCultureMiddleware(RequestDelegate next)
 {
+	// Used when the client asks for no supported culture.
 	private static readonly CultureInfo DefaultCulture = CultureInfo.GetCultureInfo("en-US", predefinedOnly: true);
+
+	// Localized resources are stored with exactly these cultures.
+	private static readonly CultureInfo[] SupportedCultures = [
+		DefaultCulture,
+		CultureInfo.GetCultureInfo("fa-IR", predefinedOnly: true),
+	];
 
 	public async Task InvokeAsync(HttpContext context) {
 		ArgumentNullException.ThrowIfNull(context);
@@ -29,11 +36,11 @@ public class RequestCultureMiddleware(RequestDelegate next)
 	private static CultureInfo? ReadAcceptLanguage(HttpRequest request) {
 		foreach (StringWithQualityHeaderValue language in request.GetTypedHeaders().AcceptLanguage.OrderByDescending(static language => language.Quality ?? 1.0)) {
 			string? name = language.Value.Value;
-			if (name.IsUseless() || name.Equals("*", StringComparison.Ordinal)) {
+			if (name.IsUseless()) {
 				continue;
 			}
 
-			CultureInfo? culture = CreateCulture(name);
+			CultureInfo? culture = FindSupportedCulture(name);
 			if (culture is not null) {
 				return culture;
 			}
@@ -42,11 +49,10 @@ public class RequestCultureMiddleware(RequestDelegate next)
 		return null;
 	}
 
-	private static CultureInfo? CreateCulture(string cultureName) {
-		try {
-			return CultureInfo.GetCultureInfo(cultureName, predefinedOnly: true);
-		} catch (CultureNotFoundException) {
-			return null;
-		}
+	// An exact match wins. Otherwise the language decides, so "en" and "en-GB" become "en-US".
+	private static CultureInfo? FindSupportedCulture(string name) {
+		string language = name.Split('-')[0];
+		return SupportedCultures.FirstOrDefault(x => x.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+			?? SupportedCultures.FirstOrDefault(x => x.TwoLetterISOLanguageName.Equals(language, StringComparison.OrdinalIgnoreCase));
 	}
 }

@@ -14,6 +14,10 @@ namespace test.Core;
 
 public abstract class EndpointTestBase(IntegrationTestFactory factory)
 {
+	public const string AdminUser = "appadmin@behzadian.com";
+
+	public const string CustomerUser = "appuser@behzadian.com";
+
 	protected Nession Session { get; } = factory.Services.GetRequiredService<Nession>();
 
 	protected JsonSerializerOptions JsonOptions { get; } = factory.Services.GetRequiredService<IOptions<JsonOptions>>().Value.JsonSerializerOptions;

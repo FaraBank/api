@@ -56,7 +56,7 @@ public class Program
 		Log.Logger.Information("Starting in {Environment} environment. Built at: {BuildInstant} UTC", environment.EnvironmentName, buildInstant);
 
 		DevelopmentConfig devConfig = configuration.GetNeededConfig<DevelopmentConfig>();
-		OAuth2Config authConfig = configuration.GetNeededConfig<OAuth2Config>();
+		AuthConfig authConfig = configuration.GetNeededConfig<AuthConfig>();
 		SwaggerConfig swaggerConfig = configuration.GetNeededConfig<SwaggerConfig>();
 		SecurityMappingConfig securityMappingConfig = configuration.GetNeededConfig<SecurityMappingConfig>();
 
@@ -90,7 +90,7 @@ public class Program
 		builder.EnableSwagger(authConfig);
 
 		builder.Services.AddCors(options => options.AddDefaultPolicy(CorsConfig.Get(builder.Configuration).Config));
-		builder.Services.ConfigAuthentication(authConfig);
+		builder.Services.ConfigAuthentication(authConfig, swaggerConfig);
 		builder.Services.AddNHibernate(builder.Configuration);
 
 		// Allow services to access the current HttpContext and User

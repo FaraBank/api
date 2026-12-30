@@ -20,7 +20,7 @@ internal static class ProgramSwaggerExtensions
 
 	private static readonly string[] OAuth2Scopes = ["openid", "profile", "email",];
 
-	internal static void EnableSwagger(this WebApplicationBuilder builder, OAuth2Config authConfig) {
+	internal static void EnableSwagger(this WebApplicationBuilder builder, AuthConfig authConfig) {
 		Assembly thisAssembly = Assembly.GetExecutingAssembly();
 
 		string buildInstant = thisAssembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(x => x.Key.Equals("BuildInstant"))?.Value?.Otherwise("Unavailable") ?? "Undefined";
@@ -87,7 +87,7 @@ internal static class ProgramSwaggerExtensions
 		});
 	}
 
-	internal static void EnableSwagger(this WebApplication app, OAuth2Config authConfig, SwaggerConfig swaggerConfig) {
+	internal static void EnableSwagger(this WebApplication app, AuthConfig authConfig, SwaggerConfig swaggerConfig) {
 		app.Use(async (context, next) => {
 			if (context.Request.Path.StartsWithSegments("/swagger")) {
 				if (swaggerConfig.AllowedNetworks.IsUsable()) {
@@ -111,7 +111,7 @@ internal static class ProgramSwaggerExtensions
 		});
 		app.UseSwagger();
 		app.UseSwaggerUI(options => {
-			options.OAuthClientId(authConfig.ClientID);
+			options.OAuthClientId(swaggerConfig.ClientID);
 			options.OAuthClientSecret(authConfig.ClientSecret); // Optional
 			options.OAuthRealm(authConfig.Realm);
 			options.OAuthAppName("SwaggerUI");

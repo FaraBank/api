@@ -113,7 +113,7 @@ public partial class TestController(ILogger<TestController> logger, IClockContra
 	[HttpPost(nameof(ScopedList))]
 	[SwaggerOperation(OperationId = "ScopedList")]
 	public Task<SampleModel> ScopedList(
-		[ScopedParameterExpression(@"!User.Roles.Contains(""Manager"")", nameof(SampleModel.GlobalID), "User.GlobalID")]
+		[ScopedParameterExpression(@"!User.Roles.Contains(""ADMIN"")", nameof(SampleModel.GlobalID), "User.GlobalID")]
 		[ScopedParameterExpression(nameof(SampleModel.ID), "42")]
 		SampleModel model
 	) {

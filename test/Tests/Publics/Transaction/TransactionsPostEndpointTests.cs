@@ -55,7 +55,7 @@ public class TransactionsPostEndpointTests(IntegrationTestFactory factory) : End
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		await AuthenticateAsync(request);
 		request.Content = TransactionTestUtility.Form(TransactionTestUtility.Input(Guid.NewGuid()));
-		await EnsureRoleHasNotPermission(client, "Customer", Permission);
+		await EnsureRoleHasNotPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -72,7 +72,7 @@ public class TransactionsPostEndpointTests(IntegrationTestFactory factory) : End
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		await AuthenticateAsync(request);
 		request.Content = TransactionTestUtility.Form(TransactionTestUtility.Input(Guid.NewGuid(), originalCurrency: "USDT"));
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -92,7 +92,7 @@ public class TransactionsPostEndpointTests(IntegrationTestFactory factory) : End
 		await AuthenticateAsync(request);
 		TransactionReferenceCreatePublicInput reference = new(null, new string('a', FieldLengths.TransactionReferenceLabel + 1), "123");
 		request.Content = TransactionTestUtility.Form(TransactionTestUtility.Input(Guid.NewGuid(), references: reference));
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -111,7 +111,7 @@ public class TransactionsPostEndpointTests(IntegrationTestFactory factory) : End
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		await AuthenticateAsync(request);
 		request.Content = TransactionTestUtility.Form(TransactionTestUtility.Input(Guid.NewGuid()));
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -132,7 +132,7 @@ public class TransactionsPostEndpointTests(IntegrationTestFactory factory) : End
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		await AuthenticateAsync(request);
 		request.Content = TransactionTestUtility.Form(TransactionTestUtility.Input(account.GlobalID));
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -153,7 +153,7 @@ public class TransactionsPostEndpointTests(IntegrationTestFactory factory) : End
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		await AuthenticateAsync(request);
 		request.Content = TransactionTestUtility.Form(input);
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -192,7 +192,7 @@ public class TransactionsPostEndpointTests(IntegrationTestFactory factory) : End
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		await AuthenticateAsync(request);
 		request.Content = TransactionTestUtility.Form(TransactionTestUtility.Input(account.GlobalID));
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -213,7 +213,7 @@ public class TransactionsPostEndpointTests(IntegrationTestFactory factory) : End
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		await AuthenticateAsync(request);
 		request.Content = TransactionTestUtility.Form(TransactionTestUtility.Input(account.GlobalID, originalCurrency: "XXX"));
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -234,7 +234,7 @@ public class TransactionsPostEndpointTests(IntegrationTestFactory factory) : End
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		await AuthenticateAsync(request);
 		request.Content = TransactionTestUtility.Form(TransactionTestUtility.Input(account.GlobalID, originalCurrency: null));
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -256,7 +256,7 @@ public class TransactionsPostEndpointTests(IntegrationTestFactory factory) : End
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		await AuthenticateAsync(request);
 		request.Content = TransactionTestUtility.Form(TransactionTestUtility.Input(account.GlobalID, globalId));
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 		using HttpRequestMessage firstRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		await AuthenticateAsync(firstRequest);
 		firstRequest.Content = TransactionTestUtility.Form(TransactionTestUtility.Input(account.GlobalID, globalId));
@@ -281,7 +281,7 @@ public class TransactionsPostEndpointTests(IntegrationTestFactory factory) : End
 		// Arrange
 		BankAccountEntity account = await BankAccountTestUtility.EnsureAccountAsync(Session, BankAccountTestUtility.OwnerGlobalId, Iban);
 		HttpClient client = CreateClient();
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 		TransactionReferenceCreatePublicInput reference = new(Guid.NewGuid(), "Tracking", "123456");
 		if (!sameRequest) {
 			using HttpRequestMessage firstRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();

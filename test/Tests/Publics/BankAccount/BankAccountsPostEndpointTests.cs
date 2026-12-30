@@ -53,7 +53,7 @@ public class BankAccountsPostEndpointTests(IntegrationTestFactory factory) : End
 		string token = await KeyCloakUtility.Token(factory, CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = JsonContent.Create(BankAccountTestUtility.Input(Guid.NewGuid(), Iban));
-		await EnsureRoleHasNotPermission(client, "Customer", Permission);
+		await EnsureRoleHasNotPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -71,7 +71,7 @@ public class BankAccountsPostEndpointTests(IntegrationTestFactory factory) : End
 		string token = await KeyCloakUtility.Token(factory, CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = JsonContent.Create(BankAccountTestUtility.Input(Guid.NewGuid(), "NOT-AN-IBAN"));
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -92,7 +92,7 @@ public class BankAccountsPostEndpointTests(IntegrationTestFactory factory) : End
 		string token = await KeyCloakUtility.Token(factory, CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = JsonContent.Create(BankAccountTestUtility.Input(bankEnterpriseGlobalId, Iban));
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -115,7 +115,7 @@ public class BankAccountsPostEndpointTests(IntegrationTestFactory factory) : End
 		string token = await KeyCloakUtility.Token(factory, CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = JsonContent.Create(BankAccountTestUtility.Input(bank.GlobalID, Iban, accountGlobalId));
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -137,7 +137,7 @@ public class BankAccountsPostEndpointTests(IntegrationTestFactory factory) : End
 		string token = await KeyCloakUtility.Token(factory, CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = JsonContent.Create(input);
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);

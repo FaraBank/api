@@ -15,14 +15,14 @@ namespace No1.FaraBank.Api.Extensions;
 public static class OAuth2ServiceExtensions
 {
 	[SuppressMessage("Major Code Smell", "S2629:Logging templates should be constant", Justification = "<>")]
-	public static IServiceCollection ConfigAuthentication(this IServiceCollection services, OAuth2Config authConfig) {
+	public static IServiceCollection ConfigAuthentication(this IServiceCollection services, AuthConfig authConfig, SwaggerConfig swaggerConfig) {
 		services.AddAuthentication(options => {
 			options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
 			options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
 		})
 			.AddJwtBearer(options => {
 				options.Authority = authConfig.PrivateRealmUrl;
-				options.Audience = authConfig.ClientID;
+				options.Audience = swaggerConfig.ClientID;
 				options.RequireHttpsMetadata = authConfig.RequiresSecureMetadata;
 				options.MetadataAddress = $"{authConfig.PrivateRealmUrl}/.well-known/openid-configuration";
 				options.TokenValidationParameters = new TokenValidationParameters {
@@ -32,8 +32,9 @@ public static class OAuth2ServiceExtensions
 					ValidateLifetime = true,
 					ValidateIssuerSigningKey = true,
 					ClockSkew = TimeSpan.FromMinutes(5),
-					ValidIssuer = authConfig.Issuers.IsUsable() ? null : authConfig.PublicRealmUrl,
-					ValidIssuers = authConfig.Issuers.IsUsable() ? authConfig.Issuers : null,
+
+					// ValidIssuer alone would also accept the issuer from the private realm metadata.
+					IssuerValidator = (issuer, _, _) => ValidateIssuer(issuer, authConfig.PublicRealmUrl),
 					NameClaimType = "preferred_username", // Use preferred_username for IIdentity.Name
 				};
 				options.Events = new JwtBearerEvents {
@@ -45,7 +46,7 @@ public static class OAuth2ServiceExtensions
 						if (context.Principal?.Identity is ClaimsIdentity claimsIdentity) {
 							JsonWebToken token = context.SecurityToken as JsonWebToken ?? throw new NullExpressionException($"context.SecurityToken is not JsonWebToken, is {context.SecurityToken?.GetType()?.Name ?? "NULL"}");
 							ExtractRealmRoles(token, claimsIdentity);
-							ExtractResourceRoles(token, claimsIdentity, authConfig.ClientID);
+							ExtractResourceRoles(token, claimsIdentity, swaggerConfig.ClientID);
 						}
 
 						return Task.CompletedTask;
@@ -54,7 +55,7 @@ public static class OAuth2ServiceExtensions
 			})
 			.AddOpenIdConnect("KeycloakOIDC", options => {
 				options.Authority = authConfig.PrivateRealmUrl;
-				options.ClientId = authConfig.ClientID;
+				options.ClientId = swaggerConfig.ClientID;
 				options.ClientSecret = authConfig.ClientSecret;
 				options.MetadataAddress = $"{authConfig.PrivateRealmUrl}/.well-known/openid-configuration";
 				options.RequireHttpsMetadata = authConfig.RequiresSecureMetadata;
@@ -76,6 +77,14 @@ public static class OAuth2ServiceExtensions
 		services.AddAuthorizationBuilder().SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
 		return services;
+	}
+
+	private static string ValidateIssuer(string issuer, string publicRealmUrl) {
+		if (string.Equals(issuer, publicRealmUrl, StringComparison.Ordinal)) {
+			return issuer;
+		}
+
+		throw new SecurityTokenInvalidIssuerException($"Issuer `{issuer}` is not the public realm url `{publicRealmUrl}`.") { InvalidIssuer = issuer, };
 	}
 
 	private static void ExtractRealmRoles(JsonWebToken token, ClaimsIdentity claimsIdentity) {

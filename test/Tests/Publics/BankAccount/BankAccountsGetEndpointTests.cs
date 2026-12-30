@@ -43,7 +43,7 @@ public class BankAccountsGetEndpointTests(IntegrationTestFactory factory) : Endp
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, $"{EndpointUrl}/{Guid.Empty}").WithTestName();
 		string token = await KeyCloakUtility.Token(factory, CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		await EnsureRoleHasNotPermission(client, "Customer", Permission);
+		await EnsureRoleHasNotPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -61,7 +61,7 @@ public class BankAccountsGetEndpointTests(IntegrationTestFactory factory) : Endp
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, $"{EndpointUrl}/{account.GlobalID}").WithTestName();
 		string token = await KeyCloakUtility.Token(factory, CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -80,7 +80,7 @@ public class BankAccountsGetEndpointTests(IntegrationTestFactory factory) : Endp
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, $"{EndpointUrl}/{account.GlobalID}").WithTestName();
 		string token = await KeyCloakUtility.Token(factory, CustomerUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		await EnsureRoleHasPermission(client, "Customer", Permission);
+		await EnsureRoleHasPermission(client, "USER", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -100,7 +100,7 @@ public class BankAccountsGetEndpointTests(IntegrationTestFactory factory) : Endp
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, $"{EndpointUrl}/{account.GlobalID}").WithTestName();
 		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);

@@ -12,6 +12,7 @@ using No1.FaraBank.Api.Config;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using Testcontainers.PostgreSql;
+using AuthConfig = No1.FaraBank.Api.Config.AuthConfig;
 
 namespace test.Core;
 
@@ -106,6 +107,12 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		return $"http://localhost:{kcContainer.GetMappedPublicPort(8080)}";
 	}
 
+	// Same KeyCloak under another host name, so its tokens have another issuer.
+	[SuppressMessage("Design", "CA1055:URI-like return values should not be strings", Justification = "_")]
+	public string PrivateKcUrl() {
+		return $"http://127.0.0.1:{kcContainer.GetMappedPublicPort(8080)}";
+	}
+
 	protected override void ConfigureWebHost(IWebHostBuilder builder) {
 		ArgumentNullException.ThrowIfNull(builder);
 		builder.UseEnvironment("test");
@@ -115,9 +122,9 @@ public sealed class IntegrationTestFactory : WebApplicationFactory<Program>, IAs
 		builder.UseSetting($"{nameof(NHibernateExtendedConfig)}:{nameof(NHibernateExtendedConfig.ConnectionString)}", DbConnectionString());
 
 		string kcUrl = KcUrl();
-		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.PublicRealmUrl)}", $"{kcUrl}/realms/fab");
-		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.PrivateRealmUrl)}", $"{kcUrl}/realms/fab");
-		builder.UseSetting($"{nameof(OAuth2Config)}:{nameof(OAuth2Config.HealthUrl)}", $"{kcUrl}/health/ready");
+		builder.UseSetting($"{nameof(AuthConfig)}:{nameof(AuthConfig.PublicRealmUrl)}", $"{kcUrl}/realms/fab");
+		builder.UseSetting($"{nameof(AuthConfig)}:{nameof(AuthConfig.PrivateRealmUrl)}", $"{PrivateKcUrl()}/realms/fab");
+		builder.UseSetting($"{nameof(AuthConfig)}:{nameof(AuthConfig.HealthUrl)}", $"{kcUrl}/health/ready");
 
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.ServiceUrl)}", $"http://localhost:{swContainer.GetMappedPublicPort(8333)}");
 		builder.UseSetting($"{nameof(StorageConfig)}:{nameof(StorageConfig.PublicUrl)}", $"http://localhost:{swContainer.GetMappedPublicPort(8333)}");

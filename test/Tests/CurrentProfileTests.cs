@@ -35,6 +35,21 @@ public class CurrentProfileTests(IntegrationTestFactory factory)
 	}
 
 	[Fact]
+	public async Task WhenTokenIsIssuedByPrivateRealmUrlThenItIsRejected() {
+		// Arrange
+		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();
+		using HttpRequestMessage request = new(HttpMethod.Get, "/v1/Public/Current/Profile");
+		string token = await KeyCloakUtility.Token(factory.PrivateKcUrl(), "fab", "SwaggerUI", string.Empty, EndpointTestBase.CustomerUser, "password");
+		request.Headers.Add("Authorization", $"Bearer {token}");
+
+		// Act
+		HttpResponseMessage response = await client.SendAsync(request);
+
+		// Assert
+		Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+	}
+
+	[Fact]
 	public async Task WhenAnonymousRequestThenReturnNoContent() {
 		// Arrange
 		HttpClient client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("test")).CreateClient();

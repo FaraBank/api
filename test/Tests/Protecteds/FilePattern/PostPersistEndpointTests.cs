@@ -51,7 +51,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "EntityType", "ProppertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
-		await EnsureRoleHasNotPermission(client, "Manager", Permission);
+		await EnsureRoleHasNotPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -69,7 +69,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "EntityType", "ProppertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -90,7 +90,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "NotEntityType", "PropertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -112,7 +112,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "FilePatternProtectedParam", "PropertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -134,7 +134,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "FilePatternEntity", "NonExistedPropertyName", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -156,7 +156,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "FilePatternEntity", "AuthorizationExpression", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -178,7 +178,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "BankEnterpriseEntity", "Logo", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		FilePatternEntity current = new() { EntityType = typeof(BankEnterpriseEntity).Name, PropertyName = nameof(BankEnterpriseEntity.Logo), Key = "BankEnterpriseEntity.Logo", DownloadMode = UploadedFileDownloadMode.Proxy, };
 		await Session.SaveAsync(current);
@@ -205,7 +205,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		Guid globalId = Guid.NewGuid();
 		request.Content = JsonContent.Create(new FilePatternProtectedParam(globalId, UploadedFileDownloadMode.Direct, "BankEnterpriseEntity", "Logo", "Extensions", 10 * 1024 * 1024, "AuthorizationExpression"));
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -227,7 +227,7 @@ public class PostPersistEndpointTests(IntegrationTestFactory factory) : Endpoint
 		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = JsonContent.Create(new FilePatternProtectedParam(null, UploadedFileDownloadMode.Direct, "BankEnterpriseEntity", "Logo", "jpg", 10 * 1024 * 1024, "AuthorizationExpression"));
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);

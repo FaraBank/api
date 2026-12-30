@@ -38,11 +38,9 @@ services:
             - CorsConfig__Origins__0=http://localhost:5173
             - CorsConfig__Methods__0=*
             - CorsConfig__Headers__0=*
-            - OAuth2Config__PublicRealmUrl=http://localhost:19383/realms/fb
-            - OAuth2Config__PrivateRealmUrl=http://kckc:8080/realms/fb
-            - OAuth2Config__HealthUrl=http://kckc:8080/health/ready
-            - OAuth2Config__Issuers__0=http://kckc:8080/realms/fb
-            - OAuth2Config__Issuers__1=http://localhost:19383/realms/fb
+            - AuthConfig__PublicRealmUrl=http://localhost:19383/realms/fb
+            - AuthConfig__PrivateRealmUrl=http://kckc:8080/realms/fb
+            - AuthConfig__HealthUrl=http://kckc:8080/health/ready
             - OpenSearchConfig__HealthUrl=https://oseg:9200/_cluster/health
             - Serilog__WriteTo__1__Name=OpenSearch
             - Serilog__WriteTo__1__Args__nodeUris=https://oseg:9200

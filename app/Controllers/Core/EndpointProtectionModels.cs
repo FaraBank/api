@@ -3,7 +3,7 @@
 public enum EndpointProtectionModels
 {
 	/// <summary>
-	///     Users who are manager of application and has role `Manager`. They can access to all resources.
+	///     Users who are manager of application and has role `ADMIN`. They can access to all resources.
 	/// </summary>
 	Protected = 0,
 

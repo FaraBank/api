@@ -65,7 +65,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 			it.Headers.Add("Authorization", $"Bearer {token}");
 			it.Content = Generate(new FileUploadProtectedParam(null, TestFile.SampleTextFile, Guid.NewGuid(), "BankEnterpriseEntity.Logo", null));
 		});
-		await EnsureRoleHasNotPermission(client, "Manager", Permission);
+		await EnsureRoleHasNotPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -84,7 +84,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 			it.Headers.Add("Authorization", $"Bearer {token}");
 			it.Content = Generate(new FileUploadProtectedParam(null, TestFile.SampleTextFile, Guid.NewGuid(), "BankEnterpriseEntity.Logo", null));
 		});
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -102,7 +102,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 			it.Headers.Add("Authorization", $"Bearer {token}");
 			it.Content = Generate(new FileUploadProtectedParam(null, TestFile.SampleTextFile, Guid.NewGuid(), "BankEnterpriseEntity.Logo", null));
 		});
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -125,7 +125,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = Generate(new FileUploadProtectedParam(null, TestFile.SamplePNGFile.Value, Out(Guid.NewGuid(), out Guid entityGlobalId), filePattern.Key, null));
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -148,7 +148,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = Generate(new FileUploadProtectedParam(null, TestFile.SampleEmptyFile, Out(Guid.NewGuid(), out _), filePattern.Key, null));
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -172,7 +172,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		request.Headers.Add("Authorization", $"Bearer {token}");
 		request.Content = Generate(new FileUploadProtectedParam(null, TestFile.SampleTextFile, bankEnterprice.GlobalID, filePattern.Key, null));
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -197,7 +197,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 			it.Headers.Add("Authorization", $"Bearer {token}");
 			it.Content = Generate(new FileUploadProtectedParam(null, TestFile.SampleExtlessFile, bankEnterprice.GlobalID, filePattern.Key, null));
 		});
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -222,7 +222,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 			it.Headers.Add("Authorization", $"Bearer {token}");
 			it.Content = Generate(new FileUploadProtectedParam(null, TestFile.SamplePNGFile.Value, bankEnterprice.GlobalID, filePattern.Key, null));
 		});
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);
@@ -250,7 +250,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		FilePatternEntity filePattern = await EnsureFilePattern();
 		BankEnterpriseEntity bankEnterprise = await EnsureBankEnterprise();
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		using HttpRequestMessage arranegRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		arranegRequest.Headers.Add("Authorization", $"Bearer {token}");
@@ -287,7 +287,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		FilePatternEntity filePattern = await EnsureFilePattern();
 		BankEnterpriseEntity bankEnterprise = await EnsureBankEnterprise();
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		using HttpRequestMessage arrangeRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		arrangeRequest.Headers.Add("Authorization", $"Bearer {token}");
@@ -316,7 +316,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		string token = await KeyCloakUtility.Token(factory, AdminUser, "password");
 		FilePatternEntity filePattern = await EnsureFilePattern(typeof(TransactionEntity), nameof(TransactionEntity.Picture));
 		TransactionEntity transaction = await EnsureTransaction(Guid.NewGuid());
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		using HttpRequestMessage actRequest = new HttpRequestMessage(HttpMethod.Post, EndpointUrl).WithTestName();
 		actRequest.Headers.Add("Authorization", $"Bearer {token}");
@@ -344,7 +344,7 @@ public class UploadEndpointTests(IntegrationTestFactory factory) : EndpointTestB
 		FilePatternEntity filePattern = await EnsureFilePattern(maxSize: 100);
 		BankEnterpriseEntity bankEnterprise = await EnsureBankEnterprise();
 		request.Content = Generate(new FileUploadProtectedParam(null, TestFile.SamplePNGFile.Value, bankEnterprise.GlobalID, filePattern.Key, null));
-		await EnsureRoleHasPermission(client, "Manager", Permission);
+		await EnsureRoleHasPermission(client, "ADMIN", Permission);
 
 		// Act
 		HttpResponseMessage response = await client.SendAsync(request);

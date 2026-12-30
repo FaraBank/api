@@ -16,7 +16,7 @@ public class BankAccountsVersion1PublicController(IBankAccountPublicContract ban
 	[HttpGet]
 	[SwaggerOperation(OperationId = "GetBankAccountByGlobalId")]
 	[AuthorizationPermission(Permissions.PublicBankAccountRead)]
-	[AuthorizationExpression(@"User.Roles.Contains(""Manager"") || (User.Roles.Contains(""Customer"") && @IBankAccountCoreContract.GetAccountOwnerGlobalIdAsync(globalId).Result == User.GlobalID)")]
+	[AuthorizationExpression(@"User.Roles.Contains(""ADMIN"") || (User.Roles.Contains(""USER"") && @IBankAccountCoreContract.GetAccountOwnerGlobalIdAsync(globalId).Result == User.GlobalID)")]
 	[Route("{globalId:guid}")]
 	public async Task<BankAccountPublicPortable?> Get([FromRoute] Guid globalId, CancellationToken cancellationToken = default) {
 		return await bankAccountService.GetAccountAsync(globalId, cancellationToken);
